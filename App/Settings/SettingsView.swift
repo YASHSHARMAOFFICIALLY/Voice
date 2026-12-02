@@ -67,6 +67,8 @@ struct SettingsView: View {
             LanguageTab()
         case .storage:
             StorageTab()
+        case .aiProviders:
+            AIProvidersTab()
         default:
             SettingsPlaceholder(title: tab.title)
         }

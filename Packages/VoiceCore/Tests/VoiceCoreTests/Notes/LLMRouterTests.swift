@@ -81,7 +81,7 @@ final class LLMRouterTests: XCTestCase {
                 settings: { CloudAISettings(isEnabled: enabled, provider: .openai) },
                 apiKey: { [keys] in keys[$0] },
                 localClient: { hasLocal ? local : nil },
-                cloudClient: { _, _ in cloud }
+                cloudClient: { _, _, _ in cloud }
             )
         }
         let onDevice = try XCTUnwrap(router(enabled: false).notesLLM())
@@ -102,5 +102,61 @@ final class LLMRouterTests: XCTestCase {
         XCTAssertEqual(LLMProvider.disclosure(forStored: "anthropic"), "Sent to Anthropic (your key)")
         XCTAssertNil(LLMProvider.disclosure(forStored: nil))
         XCTAssertNil(LLMProvider.disclosure(forStored: "something-else"))
+    }
+
+    func testCloudIsChosenPerFeature() {
+        var settings = CloudAISettings(isEnabled: true, provider: .anthropic)
+        settings.forDictation = false
+        let key: (LLMProvider) -> String? = { _ in "key" }
+
+        XCTAssertEqual(
+            LLMRouter.route(settings: settings, apiKey: key, localAvailable: true, feature: .meetingNotes),
+            .cloud(.anthropic, apiKey: "key")
+        )
+        XCTAssertEqual(
+            LLMRouter.route(settings: settings, apiKey: key, localAvailable: true, feature: .dictation),
+            .local
+        )
+        settings.isEnabled = false
+        XCTAssertFalse(settings.allows(.meetingNotes))
+    }
+
+    func testModelPerProviderAndFeature() throws {
+        var settings = CloudAISettings(isEnabled: true, provider: .anthropic)
+        XCTAssertEqual(settings.model(for: .meetingNotes), AnthropicClient.defaultNotesModel)
+        XCTAssertEqual(settings.model(for: .dictation), AnthropicClient.defaultRewriteModel)
+        settings.provider = .openai
+        XCTAssertEqual(settings.model(for: .dictation), OpenAIClient.defaultModel)
+
+        let name = "voice.test.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
+        defer { defaults.removePersistentDomain(forName: name) }
+        defaults.set("  custom-model ", forKey: SettingsKeys.anthropicModel)
+        defaults.set("", forKey: SettingsKeys.openAIModel)
+        defaults.set(false, forKey: SettingsKeys.cloudForMeetingNotes)
+        let loaded = CloudAISettings.load(defaults)
+        XCTAssertEqual(loaded.anthropicNotesModel, "custom-model")
+        XCTAssertEqual(loaded.openAIModel, OpenAIClient.defaultModel)
+        XCTAssertFalse(loaded.forMeetingNotes)
+        XCTAssertTrue(loaded.forDictation)
+    }
+
+    func testTheRouterPassesTheFeatureModelToTheCloudClient() throws {
+        let seen = Locked<[String]>([])
+        let router = LLMRouter(
+            settings: { CloudAISettings(isEnabled: true, provider: .anthropic) },
+            apiKey: { _ in "key" },
+            localClient: { nil },
+            cloudClient: { _, _, model in
+                seen.withLock { $0.append(model) }
+                return nil
+            }
+        )
+        _ = router.notesLLM()
+        _ = router.notesLLM(for: .dictation)
+        XCTAssertEqual(
+            seen.withLock { $0 },
+            [AnthropicClient.defaultNotesModel, AnthropicClient.defaultRewriteModel]
+        )
     }
 }

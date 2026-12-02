@@ -30,9 +30,9 @@ final class AppServices {
     }
 
     /// Picks the LLM for notes: the downloaded local model, or a cloud provider the user enabled.
-    /// API keys arrive with the Keychain store in M8.7; until then no cloud provider can be chosen.
+    /// The API key is read from the Keychain, and only when cloud AI is on.
     private(set) lazy var router = LLMRouter(
-        apiKey: { _ in nil },
+        apiKey: { CloudKeys.key(for: $0) },
         localClient: { [models, localLLM] in
             let variant = models.selectedLLMVariant
             return models.isLLMDownloaded(variant) ? localLLM.client(for: models.llmFolder(variant)) : nil
@@ -67,7 +67,7 @@ final class AppServices {
     private(set) lazy var dictations = database.map(DictationStore.init(database:))
     private(set) lazy var rewriter = RewriteService(
         cleaner: { Vocabulary.load().cleaner },
-        llm: { [router] in router.notesLLM() }
+        llm: { [router] in router.notesLLM(for: .dictation) }
     )
 
     /// The transcription pipeline for the selected model, or nil while that model is not downloaded.

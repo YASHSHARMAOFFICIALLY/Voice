@@ -467,3 +467,19 @@ Result: _pending_
    with empty history and onboarding's model download needed again.
 
 Result: _pending_
+
+## M8.8 AI Providers settings
+
+Needs your own Anthropic or OpenAI API key.
+
+1. Settings → AI Providers. Expected: "Use cloud AI" is off and nothing else is shown.
+2. Turn it on. Expected: a warning that transcript text is sent to the provider; Cancel leaves it off.
+3. Turn it on, paste a valid key, Save. Expected: the field is replaced by "•••• saved".
+4. Test Connection. Expected: "Connected."
+5. Remove the key, save a wrong one, Test Connection. Expected: "Invalid key".
+6. `defaults read com.example.voice | grep -i sk-` Expected: no output (the key is only in the Keychain,
+   service `com.example.voice.secrets`).
+7. With a valid key, record a short meeting. Expected: the notes show "Sent to Anthropic (your key)".
+   Turn off "Meeting notes" under "Use cloud AI for" and regenerate: "Processed on this Mac".
+
+Result: _pending_

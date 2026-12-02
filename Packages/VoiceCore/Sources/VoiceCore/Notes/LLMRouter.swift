@@ -33,6 +33,12 @@ public enum LLMProvider: String, CaseIterable, Sendable {
     }
 }
 
+/// What the LLM is asked to do. The user allows cloud AI for each one separately.
+public enum LLMFeature: String, CaseIterable, Sendable {
+    case meetingNotes
+    case dictation
+}
+
 /// The user's cloud AI choice. Off unless the user turned it on in Settings.
 public struct CloudAISettings: Equatable, Sendable {
     public static let enabledKey = SettingsKeys.useCloudAI
@@ -40,6 +46,11 @@ public struct CloudAISettings: Equatable, Sendable {
 
     public var isEnabled: Bool
     public var provider: LLMProvider
+    public var forMeetingNotes = true
+    public var forDictation = true
+    public var anthropicNotesModel = AnthropicClient.defaultNotesModel
+    public var anthropicRewriteModel = AnthropicClient.defaultRewriteModel
+    public var openAIModel = OpenAIClient.defaultModel
 
     public init(isEnabled: Bool = false, provider: LLMProvider = .anthropic) {
         self.isEnabled = isEnabled
@@ -48,7 +59,46 @@ public struct CloudAISettings: Equatable, Sendable {
 
     public static func load(_ defaults: UserDefaults = .standard) -> CloudAISettings {
         let stored = defaults.string(forKey: providerKey).flatMap(LLMProvider.init(rawValue:))
-        return CloudAISettings(isEnabled: defaults.bool(forKey: enabledKey), provider: stored ?? .anthropic)
+        let isEnabled = defaults.bool(forKey: enabledKey)
+        var settings = CloudAISettings(isEnabled: isEnabled, provider: stored ?? .anthropic)
+        // A missing key means the default, which is on.
+        settings.forMeetingNotes = defaults.object(forKey: SettingsKeys.cloudForMeetingNotes) as? Bool ?? true
+        settings.forDictation = defaults.object(forKey: SettingsKeys.cloudForDictation) as? Bool ?? true
+        settings.anthropicNotesModel = model(defaults, SettingsKeys.anthropicModel)
+            ?? AnthropicClient.defaultNotesModel
+        settings.anthropicRewriteModel = model(defaults, SettingsKeys.anthropicRewriteModel)
+            ?? AnthropicClient.defaultRewriteModel
+        settings.openAIModel = model(defaults, SettingsKeys.openAIModel) ?? OpenAIClient.defaultModel
+        return settings
+    }
+
+    private static func model(_ defaults: UserDefaults, _ key: String) -> String? {
+        let value = defaults.string(forKey: key)?.trimmingCharacters(in: .whitespacesAndNewlines)
+        return value?.isEmpty == false ? value : nil
+    }
+
+    public func allows(_ feature: LLMFeature) -> Bool {
+        guard isEnabled else {
+            return false
+        }
+        switch feature {
+        case .meetingNotes:
+            return forMeetingNotes
+        case .dictation:
+            return forDictation
+        }
+    }
+
+    /// The model ID the chosen provider uses for `feature`.
+    public func model(for feature: LLMFeature) -> String {
+        switch (provider, feature) {
+        case (.openai, _):
+            return openAIModel
+        case (_, .meetingNotes):
+            return anthropicNotesModel
+        case (_, .dictation):
+            return anthropicRewriteModel
+        }
     }
 }
 
@@ -77,18 +127,18 @@ public struct LLMRouter: Sendable {
     private let settings: @Sendable () -> CloudAISettings
     private let apiKey: @Sendable (LLMProvider) -> String?
     private let localClient: @Sendable () -> LLMClient?
-    private let cloudClient: @Sendable (LLMProvider, String) -> LLMClient?
+    private let cloudClient: CloudClientFactory
 
     /// - Parameters:
     ///   - settings: the current cloud AI choice.
     ///   - apiKey: the provider's key from the Keychain, nil when none is stored.
     ///   - localClient: the MLX client, nil while no local model is downloaded.
-    ///   - cloudClient: builds the client for a cloud provider and key.
+    ///   - cloudClient: builds the client for a cloud provider, key and model ID.
     public init(
         settings: @escaping @Sendable () -> CloudAISettings = { CloudAISettings.load() },
         apiKey: @escaping @Sendable (LLMProvider) -> String?,
         localClient: @escaping @Sendable () -> LLMClient?,
-        cloudClient: @escaping @Sendable (LLMProvider, String) -> LLMClient? = LLMRouter.defaultCloudClient
+        cloudClient: @escaping CloudClientFactory = LLMRouter.defaultCloudClient
     ) {
         self.settings = settings
         self.apiKey = apiKey
@@ -96,12 +146,15 @@ public struct LLMRouter: Sendable {
         self.cloudClient = cloudClient
     }
 
-    public static let defaultCloudClient: @Sendable (LLMProvider, String) -> LLMClient? = { provider, key in
+    /// Builds the client for a cloud provider, API key and model ID.
+    public typealias CloudClientFactory = @Sendable (LLMProvider, String, String) -> LLMClient?
+
+    public static let defaultCloudClient: CloudClientFactory = { provider, key, model in
         switch provider {
         case .anthropic:
-            return AnthropicClient(apiKey: key)
+            return AnthropicClient(apiKey: key, model: model)
         case .openai:
-            return OpenAIClient(apiKey: key)
+            return OpenAIClient(apiKey: key, model: model)
         case .local:
             return nil
         }
@@ -111,9 +164,10 @@ public struct LLMRouter: Sendable {
     public static func route(
         settings: CloudAISettings,
         apiKey: (LLMProvider) -> String?,
-        localAvailable: Bool
+        localAvailable: Bool,
+        feature: LLMFeature = .meetingNotes
     ) -> Route {
-        if settings.isEnabled, settings.provider.isCloud,
+        if settings.allows(feature), settings.provider.isCloud,
            let key = apiKey(settings.provider)?.trimmingCharacters(in: .whitespacesAndNewlines),
            !key.isEmpty {
             return .cloud(settings.provider, apiKey: key)
@@ -122,11 +176,18 @@ public struct LLMRouter: Sendable {
     }
 
     /// The LLM for meeting notes right now, or nil when none is available.
-    public func notesLLM() -> NotesLLM? {
+    public func notesLLM(for feature: LLMFeature = .meetingNotes) -> NotesLLM? {
         let local = localClient()
-        switch Self.route(settings: settings(), apiKey: apiKey, localAvailable: local != nil) {
+        let settings = settings()
+        let route = Self.route(
+            settings: settings,
+            apiKey: apiKey,
+            localAvailable: local != nil,
+            feature: feature
+        )
+        switch route {
         case .cloud(let provider, let key):
-            guard let client = cloudClient(provider, key) else {
+            guard let client = cloudClient(provider, key, settings.model(for: feature)) else {
                 return nil
             }
             return NotesLLM(

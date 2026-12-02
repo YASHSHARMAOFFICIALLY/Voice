@@ -42,6 +42,7 @@ public enum SettingsKeys {
     public static let useCloudAI = "useCloudAI"
     public static let cloudAIProvider = "cloudAIProvider"
     public static let anthropicModel = "anthropicModel"
+    public static let anthropicRewriteModel = "anthropicRewriteModel"
     public static let openAIModel = "openAIModel"
     public static let cloudForMeetingNotes = "cloudForMeetingNotes"
     public static let cloudForDictation = "cloudForDictation"
