@@ -269,3 +269,13 @@ Result: _pending_
 5. Clear the field. Expected: the grouped list returns.
 
 Result: _pending_
+
+## M6.5 Playback from the transcript
+
+1. Open a recorded meeting of at least 10 minutes on the Transcript tab.
+2. Click the timestamp of a row about 10 minutes in. Expected: both tracks play and you hear the words
+   of that row within ±1 s.
+3. Press the pause button (or Space). Expected: playback stops and the position stays; play resumes there.
+4. Expected: the position counter advances while playing, and stops at the end of the recording.
+
+Result: _pending_

@@ -447,7 +447,7 @@ Each task uses this format: **ID Title.** Description. *Files:* the files it lik
   - *Files:* `App/History/MeetingListView.swift`, `App/History/TranscriptTab.swift`
   - *Done when:* (manual) a word said in a past meeting finds it in under 200 ms with 100 meetings in the DB. Use a DEBUG seeding item that inserts 100 fake meetings.
   > Search over 100 seeded meetings (20,000 segments) is covered by `testSearchIsFastWithAHundredMeetings` (under 200 ms); the UI check is in MANUAL_QA.
-- [ ] **M6.5 Playback from the transcript.** Clicking a timestamp plays both tracks from that moment, through `AVAudioPlayer` for each track with the offsets applied. Add play/pause and the current-time position.
+- [x] **M6.5 Playback from the transcript.** Clicking a timestamp plays both tracks from that moment, through `AVAudioPlayer` for each track with the offsets applied. Add play/pause and the current-time position.
   - *Files:* `App/History/PlaybackController.swift`, `TranscriptTab.swift`
   - *Done when:* (manual) clicking a row 10 minutes in plays the matching words within ±1 s.
 - [ ] **M6.6 MarkdownExporter.** A pure function from a meeting, notes, segments and speaker names to Markdown. The output has YAML front matter (title, date, duration, source app), then `## Notes`, `## Summary`, `## Decisions`, `## Action items` (`- [ ]`) and an optional `## Transcript`.

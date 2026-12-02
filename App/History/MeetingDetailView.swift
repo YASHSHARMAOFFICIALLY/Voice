@@ -6,6 +6,7 @@ struct MeetingDetailView: View {
     /// The first search hit in the transcript, when the meeting was opened from a search.
     var scrollToMs: Int?
     @StateObject private var model = MeetingDetailModel()
+    @StateObject private var playback = PlaybackController()
     @State private var title = ""
     @State private var tab = Tab.notes
 
@@ -34,17 +35,19 @@ struct MeetingDetailView: View {
             case .notes:
                 NotesTab(meeting: meeting, model: model)
             case .transcript:
-                TranscriptTab(segments: model.segments, scrollToMs: scrollToMs)
+                TranscriptTab(segments: model.segments, scrollToMs: scrollToMs, playback: playback)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .onAppear {
             sync()
+            playback.load(meeting)
             if scrollToMs != nil {
                 tab = .transcript
             }
         }
         .onChange(of: meeting) { sync() }
+        .onDisappear { playback.stop() }
     }
 
     private var header: some View {

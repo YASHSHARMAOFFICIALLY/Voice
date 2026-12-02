@@ -6,6 +6,7 @@ import VoiceCore
 struct TranscriptTab: View {
     let segments: [TranscriptSegment]
     var scrollToMs: Int?
+    @ObservedObject var playback: PlaybackController
 
     var body: some View {
         if segments.isEmpty {
@@ -13,6 +14,11 @@ struct TranscriptTab: View {
                 .foregroundStyle(.secondary)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else {
+            VStack(spacing: 0) {
+            if playback.hasAudio {
+                PlaybackBar(playback: playback)
+                Divider()
+            }
             ScrollViewReader { proxy in
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 10) {
@@ -20,7 +26,8 @@ struct TranscriptTab: View {
                             TranscriptRow(
                                 segment: segment,
                                 color: Self.color(for: segment.speaker, in: speakers),
-                                isHit: index == hitIndex
+                                isHit: index == hitIndex,
+                                play: playback.hasAudio ? { playback.play(fromMs: segment.startMs) } : nil
                             )
                             .id(index)
                         }
@@ -29,6 +36,7 @@ struct TranscriptTab: View {
                 }
                 .onAppear { scrollToHit(proxy) }
                 .onChange(of: segments.count) { scrollToHit(proxy) }
+            }
             }
         }
     }
@@ -67,13 +75,19 @@ struct TranscriptRow: View {
     let segment: TranscriptSegment
     let color: Color
     var isHit = false
+    var play: (() -> Void)?
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 10) {
-            Text(TranscriptChunker.timestamp(ms: segment.startMs))
-                .font(.caption.monospacedDigit())
-                .foregroundStyle(.secondary)
-                .frame(width: 52, alignment: .trailing)
+            Button(TranscriptChunker.timestamp(ms: segment.startMs)) {
+                play?()
+            }
+            .buttonStyle(.plain)
+            .disabled(play == nil)
+            .font(.caption.monospacedDigit())
+            .foregroundStyle(play == nil ? Color.secondary : Color.accentColor)
+            .frame(width: 52, alignment: .trailing)
+            .help(play == nil ? "No audio for this meeting" : "Play from here")
             VStack(alignment: .leading, spacing: 2) {
                 Text(segment.speaker)
                     .font(.caption.weight(.semibold))
@@ -85,5 +99,32 @@ struct TranscriptRow: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(4)
         .background(isHit ? Color.yellow.opacity(0.25) : .clear, in: RoundedRectangle(cornerRadius: 4))
+    }
+}
+
+/// Play/pause and the current position.
+struct PlaybackBar: View {
+    @ObservedObject var playback: PlaybackController
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Button {
+                playback.togglePlayPause()
+            } label: {
+                Image(systemName: playback.isPlaying ? "pause.fill" : "play.fill")
+            }
+            .buttonStyle(.borderless)
+            .keyboardShortcut(.space, modifiers: [])
+            .accessibilityLabel(playback.isPlaying ? "Pause" : "Play")
+            Text(TranscriptChunker.timestamp(ms: playback.positionMs))
+                .monospacedDigit()
+            ProgressView(value: Double(playback.positionMs), total: Double(max(1, playback.durationMs)))
+            Text(TranscriptChunker.timestamp(ms: playback.durationMs))
+                .monospacedDigit()
+                .foregroundStyle(.secondary)
+        }
+        .font(.caption)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 8)
     }
 }
