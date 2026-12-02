@@ -241,9 +241,10 @@ Each task uses this format: **ID Title.** Description. *Files:* the files it lik
   Add `scripts/lint.sh` (`swiftlint --strict`). Add an XcodeGen pre-build script phase that runs swiftlint if it is installed.
   - *Files:* `.swiftlint.yml`, `scripts/lint.sh`, `project.yml`
   - *Done when:* `./scripts/lint.sh` exits 0 on the repo, and adding `let x = y!` to a source file makes it fail.
-- [ ] **M0.5 Menu bar skeleton.** Add a `MenuBarExtra` with a waveform SF Symbol and the items "Open Voice", "Settings…" and "Quit". Add a `Window("Voice", id: "main")` scene with a placeholder view. Switch `NSApp.setActivationPolicy` to `.regular` while the main window is open and back to `.accessory` when it closes.
+- [x] **M0.5 Menu bar skeleton.** Add a `MenuBarExtra` with a waveform SF Symbol and the items "Open Voice", "Settings…" and "Quit". Add a `Window("Voice", id: "main")` scene with a placeholder view. Switch `NSApp.setActivationPolicy` to `.regular` while the main window is open and back to `.accessory` when it closes.
   - *Files:* `App/VoiceApp.swift`, `App/AppDelegate.swift`, `App/MenuBar/MenuBarView.swift`, `App/History/MainWindowView.swift`
   - *Done when:* (manual) launching shows only a menu bar icon with no Dock icon, "Open Voice" opens a window and a Dock icon, and closing the window removes the Dock icon.
+  > Manual check pending in docs/MANUAL_QA.md
 - [ ] **M0.6 Logging.** Add `Log` with `os.Logger` categories: app, audio, transcription, notes, dictation, storage, licensing. The subsystem is the bundle ID. Never log transcript or dictation text at `.info` or above; use `privacy: .private`.
   - *Files:* `Packages/VoiceCore/Sources/VoiceCore/Support/Log.swift`
   - *Done when:* the app logs "launched" and it appears in `log stream --predicate 'subsystem == "com.example.voice"'`.
