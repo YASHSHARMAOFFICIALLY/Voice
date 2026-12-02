@@ -1,1 +1,69 @@
 # Voice
+
+Voice (working name) is a native macOS menu bar app that does two things privately on your Mac:
+
+1. **Meeting notes without a bot.** It records system audio and the microphone during any call, transcribes
+   on-device, labels lines "You" or "Others", and writes a summary, decisions and action items.
+2. **A voice keyboard.** Hold a hotkey, speak, release. Cleaned-up text is typed into the focused app.
+
+The full build plan, architecture and task list are in [PLAN.md](PLAN.md).
+
+## Privacy
+
+Audio, transcripts, notes and dictation text stay on the Mac by default. Speech-to-text and summarization
+run on Apple Silicon. Cloud LLMs are opt-in and use your own API key. The only other network calls are model
+downloads from Hugging Face, update checks, license validation and opt-in crash reports.
+
+## Requirements
+
+- macOS 14 or later on Apple Silicon
+- Xcode 26 (full Xcode, not only the Command Line Tools)
+- [Homebrew](https://brew.sh), used by `bootstrap.sh` to install XcodeGen and SwiftLint
+
+## Build and run
+
+```sh
+git clone https://github.com/YASHSHARMAOFFICIALLY/Voice.git
+cd Voice
+./scripts/bootstrap.sh   # installs xcodegen + swiftlint if missing, generates Voice.xcodeproj
+./scripts/build.sh       # Debug build into build/ (unsigned unless DEVELOPMENT_TEAM is set)
+open build/Build/Products/Debug/Voice.app
+```
+
+The app appears as a waveform icon in the menu bar; it has no Dock icon until you choose "Open Voice".
+
+| Script | What it does |
+|---|---|
+| `scripts/bootstrap.sh` | Installs build tools and regenerates `Voice.xcodeproj` from `project.yml` |
+| `scripts/build.sh` | Builds the Debug app with `xcodebuild` |
+| `scripts/test.sh` | Runs the VoiceCore unit tests (`swift test`); no network or models needed |
+| `scripts/lint.sh` | Runs `swiftlint --strict` |
+
+`Voice.xcodeproj` is generated and git-ignored. Never edit it by hand: change `project.yml`, then rerun
+`bootstrap.sh`. Rerun it too after adding or removing files under `App/`.
+
+To see the app's logs: `log stream --predicate 'subsystem == "com.example.voice"'`.
+
+## Folder map
+
+```
+PLAN.md                  plan, architecture, task list (source of truth for progress)
+project.yml              XcodeGen project definition
+.swiftlint.yml           lint rules
+.github/workflows/       CI: bootstrap, lint, build, test
+scripts/                 bootstrap, build, test, lint
+App/                     app target: SwiftUI, AppKit glue, system integration
+  MenuBar/ History/      menu bar extra, main window
+  Resources/             Info.plist, entitlements
+Packages/VoiceCore/      Swift package with all unit-testable logic and its tests
+docs/                    MANUAL_QA.md (checks that need a human)
+```
+
+## Status
+
+Progress is tracked by the checkboxes in [PLAN.md](PLAN.md). Checks that need a human (permission dialogs,
+real calls, hardware) are listed in [docs/MANUAL_QA.md](docs/MANUAL_QA.md).
+
+| Milestone | State |
+|---|---|
+| M0 Project setup | in progress |

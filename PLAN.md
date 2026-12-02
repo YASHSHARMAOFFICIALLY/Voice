@@ -252,7 +252,7 @@ Each task uses this format: **ID Title.** Description. *Files:* the files it lik
   - *Files:* `.github/workflows/ci.yml`
   - *Done when:* the YAML validates with `actionlint`, if installed, or by inspection, and the scripts it calls run locally end to end. If no remote exists, add a BLOCKED note for "first green run" only.
   > Note (2026-12-02): validated with actionlint and the scripts run locally end to end. First green run on GitHub not yet observed because pushes from the build machine were rejected (403).
-- [ ] **M0.8 README.** Cover what the app is, its privacy stance, requirements (macOS 14+, Apple Silicon, Xcode 26), `bootstrap`/`build`/`test`/`lint`, the folder map, and a link to PLAN.md.
+- [x] **M0.8 README.** Cover what the app is, its privacy stance, requirements (macOS 14+, Apple Silicon, Xcode 26), `bootstrap`/`build`/`test`/`lint`, the folder map, and a link to PLAN.md.
   - *Files:* `README.md`
   - *Done when:* a new contributor can follow the README from clone to running app with no other docs.
 - [ ] **M0.9 Test audio fixtures.** Add `scripts/make-fixtures.sh`, which uses macOS `say` and `afconvert` to write 16 kHz mono WAV fixtures:
