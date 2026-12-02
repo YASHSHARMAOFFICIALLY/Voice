@@ -59,9 +59,22 @@ public struct WhisperKitDownloader: WhisperModelDownloading {
         downloadBase: URL,
         progress: @escaping @Sendable (Double) -> Void
     ) async throws -> URL {
-        try await WhisperKit.download(variant: variant, downloadBase: downloadBase) { value in
+        let folder = try await WhisperKit.download(variant: variant, downloadBase: downloadBase) { value in
             progress(value.fractionCompleted)
         }
+        // Fetch the tokenizer now, so that loading the model later needs no network.
+        _ = try await ModelUtilities.loadTokenizer(
+            for: Self.tokenizerVariant(for: variant),
+            tokenizerFolder: downloadBase
+        )
+        return folder
+    }
+
+    static func tokenizerVariant(for variant: String) -> ModelVariant {
+        if variant.contains("large-v3") {
+            return .largev3
+        }
+        return variant.contains("tiny") ? .tiny : .small
     }
 }
 
