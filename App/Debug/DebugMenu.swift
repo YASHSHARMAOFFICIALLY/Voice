@@ -6,6 +6,7 @@ import VoiceCore
 /// Developer-only menu items. Compiled out of Release builds.
 struct DebugMenu: View {
     @State private var isRecording = false
+    @State private var isTestingLLM = false
 
     var body: some View {
         Menu("Debug") {
@@ -13,6 +14,35 @@ struct DebugMenu: View {
                 recordTenSeconds()
             }
             .disabled(isRecording)
+            Button(isTestingLLM ? "Running LLM…" : "LLM smoke test") {
+                runLLMSmokeTest()
+            }
+            .disabled(isTestingLLM)
+        }
+    }
+
+    /// Asks the local model for a five-word greeting and shows the answer, or the error.
+    private func runLLMSmokeTest() {
+        isTestingLLM = true
+        Task {
+            let alert = NSAlert()
+            do {
+                let directory = MLXLLMClient.defaultDirectory(paths: AppPaths.current())
+                let client = MLXLLMClient(directory: directory)
+                let request = LLMRequest(
+                    system: "You are a helpful assistant.",
+                    user: "Say hi in 5 words",
+                    maxTokens: 40
+                )
+                alert.messageText = try await client.complete(request)
+                await client.unload()
+            } catch {
+                alert.messageText = "LLM smoke test failed"
+                alert.informativeText = error.localizedDescription
+            }
+            isTestingLLM = false
+            NSApp.activate(ignoringOtherApps: true)
+            alert.runModal()
         }
     }
 

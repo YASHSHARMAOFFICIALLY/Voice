@@ -209,3 +209,15 @@ Needs AirPods (or any Bluetooth headset) and, for step 4, a USB microphone.
 5. Stop. Expected: `mic.caf` plays your voice before and after the switch, the transcript has "You" segments after the switch, and the two tracks stay in step.
 
 Result: _pending_
+
+## M5.2 MLX local client
+
+Needs a Debug build and the notes model on disk at
+`~/Library/Application Support/Voice/Models/llm/mlx-community/Qwen3-4B-Instruct-2507-4bit`
+(downloaded by the onboarding step from M5.3, or copied there by hand).
+
+1. Turn Wi-Fi off.
+2. Menu bar → Debug → "LLM smoke test".
+3. Expected: after a few seconds an alert shows a sensible one-line greeting of about five words. Without the model the alert says the notes model is not downloaded.
+
+Result: _pending_

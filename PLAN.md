@@ -405,9 +405,10 @@ Each task uses this format: **ID Title.** Description. *Files:* the files it lik
   - Both have a 60 s timeout, map errors to typed cases (auth, rate limit, network, bad response), and never log bodies.
   - *Files:* `VoiceCore/Notes/LLMClient.swift`, `AnthropicClient.swift`, `OpenAIClient.swift`, tests using a `URLProtocol` stub
   - *Done when:* tests assert the request URL, headers and body shape for both clients, plus success parsing and the 401 and 429 mappings.
-- [ ] **M5.2 MLX local client.** Add the MLX Swift LM dependency to the **app target**. `MLXLLMClient` conforms to `LLMClient`. It loads lazily from `Models/llm/<repo>`, generates with temperature 0.2, has a `unload()` method, and enforces `maxTokens`.
+- [x] **M5.2 MLX local client.** Add the MLX Swift LM dependency to the **app target**. `MLXLLMClient` conforms to `LLMClient`. It loads lazily from `Models/llm/<repo>`, generates with temperature 0.2, has a `unload()` method, and enforces `maxTokens`.
   - *Files:* `project.yml`, `App/LocalLLM/MLXLLMClient.swift`
   - *Done when:* (manual) a DEBUG menu item "LLM smoke test" returns a sensible one-line answer to "Say hi in 5 words" offline.
+  > Manual check pending in docs/MANUAL_QA.md
 - [ ] **M5.3 LLM model management.** Extend ModelManager with the LLM variants (default and fallback from §2.1), download through the MLX hub API with progress, and delete. Add an optional onboarding step, "Download notes model (~2.3 GB)", which the user can skip.
   - *Files:* `VoiceCore/Transcription/ModelManager.swift`, `App/Onboarding/ModelDownloadStep.swift`, tests
   - *Done when:* tests cover the default LLM choice by RAM and the downloaded-state detection. (Manual) the step downloads the model and can be skipped.

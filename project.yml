@@ -13,6 +13,15 @@ settings:
 packages:
   VoiceCore:
     path: Packages/VoiceCore
+  mlx-swift-lm:
+    url: https://github.com/ml-explore/mlx-swift-lm
+    exactVersion: 3.33.0
+  swift-huggingface:
+    url: https://github.com/huggingface/swift-huggingface
+    exactVersion: 1.0.1
+  swift-transformers:
+    url: https://github.com/huggingface/swift-transformers
+    exactVersion: 1.4.0
 targets:
   Voice:
     type: application
@@ -34,6 +43,16 @@ targets:
           fi
     dependencies:
       - package: VoiceCore
+      - package: mlx-swift-lm
+        product: MLXLLM
+      - package: mlx-swift-lm
+        product: MLXLMCommon
+      - package: mlx-swift-lm
+        product: MLXHuggingFace
+      - package: swift-huggingface
+        product: HuggingFace
+      - package: swift-transformers
+        product: Tokenizers
     info:
       path: App/Resources/Info.plist
       properties:
