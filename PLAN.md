@@ -268,13 +268,14 @@ Each task uses this format: **ID Title.** Description. *Files:* the files it lik
 
 ### M1 — Permissions and onboarding
 
-- [ ] **M1.1 PermissionsService.** Add `enum Permission { microphone, screenRecording, accessibility }` and `status(_:) -> granted | denied | notDetermined`.
+- [x] **M1.1 PermissionsService.** Add `enum Permission { microphone, screenRecording, accessibility }` and `status(_:) -> granted | denied | notDetermined`.
   - The status checks use `AVCaptureDevice.authorizationStatus(for: .audio)`, `CGPreflightScreenCaptureAccess()` and `AXIsProcessTrusted()`.
   - `request(_:)` uses `AVCaptureDevice.requestAccess`, `CGRequestScreenCaptureAccess()`, and `AXIsProcessTrustedWithOptions` with the prompt option.
   - `settingsURL(_:)` returns `x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone`, `Privacy_ScreenCapture` or `Privacy_Accessibility`.
   - Keep the system calls behind a small `PermissionsProbe` protocol so the logic can be tested.
   - *Files:* `VoiceCore/Permissions/PermissionsService.swift`, `Tests/.../PermissionsServiceTests.swift`
   - *Done when:* tests cover the status mapping with a fake probe, and a debug print of all three statuses in the app matches System Settings (manual).
+  > Manual check pending in docs/MANUAL_QA.md
 - [ ] **M1.2 Usage strings.** Add `NSMicrophoneUsageDescription`. It must say plainly that audio stays on the Mac.
   - *Files:* `App/Resources/Info.plist`, `project.yml`
   - *Done when:* the built app's Info.plist contains the key (`plutil -p`) and the first mic request shows that text (manual).

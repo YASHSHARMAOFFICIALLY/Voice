@@ -14,3 +14,13 @@ Build and launch first: `./scripts/bootstrap.sh && ./scripts/build.sh && open bu
 4. Choose "Settings…" and then "Quit". Expect the settings window, then the app to exit.
 
 Result: _pending_
+
+## M1.1 PermissionsService
+
+1. Run `log stream --predicate 'subsystem == "com.example.voice"'` in Terminal, then launch a Debug build.
+2. Expect three lines: `permission microphone: …`, `permission screenRecording: …`, `permission accessibility: …`.
+3. Compare each with System Settings → Privacy & Security (Microphone, Screen & System Audio Recording,
+   Accessibility). `granted` must match an enabled toggle; `denied` or `notDetermined` must match a missing
+   or disabled entry.
+
+Result: _pending_

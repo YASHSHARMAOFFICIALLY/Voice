@@ -5,10 +5,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
         Log.app.notice("launched")
+        logPermissionStatuses()
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
         false
+    }
+
+    private func logPermissionStatuses() {
+        #if DEBUG
+        let service = PermissionsService()
+        for permission in Permission.allCases {
+            let status = service.status(permission).rawValue
+            Log.app.notice("permission \(permission.rawValue, privacy: .public): \(status, privacy: .public)")
+        }
+        #endif
     }
 
     /// Shows the Dock icon while the main window is open.
