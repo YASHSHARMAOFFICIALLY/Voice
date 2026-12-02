@@ -675,9 +675,10 @@ The default free and paid tiers, used unless a human changes them in `docs/RELEA
   - *Files:* `docs/RELEASE.md`, `Config/Release.xcconfig.template`
   - *Done when:* a test-mode purchase emails a key that activates in the app. BLOCKED until a human creates the Dodo Payments account and products.
   > BLOCKED (2026-12-02): the steps are in docs/RELEASE.md ("Dodo Payments setup") and the config keys are in `Config/Release.xcconfig.template` and release CI, but no Dodo Payments account or product exists, so no test purchase was made and no real key has ever been activated. Needs: a human to follow those steps in Test mode, then the M11.3 and M11.6 steps in docs/MANUAL_QA.md.
-- [ ] **M11.7 Launch checklist.** Add `docs/LAUNCH.md` covering the version bump, changelog, `release.sh`, appcast, site deploy, the Sparkle update test from the previous version, and the manual QA sign-off.
+- [x] **M11.7 Launch checklist.** Add `docs/LAUNCH.md` covering the version bump, changelog, `release.sh`, appcast, site deploy, the Sparkle update test from the previous version, and the manual QA sign-off.
   - *Files:* `docs/LAUNCH.md`
   - *Done when:* every step references an existing script or doc, and a dry run of the steps up to `release.sh` succeeds.
+  > Dry run on 2026-12-02: steps 1 to 4 ran for 0.1.0 and `scripts/release.sh --dry-run` produced `dist/Voice-0.1.0.dmg` (without SPARKLE_KEY_FILE, so no appcast entry). Steps 5 onward have never run.
 
 ---
 

@@ -62,7 +62,7 @@ App/                     app target: SwiftUI, AppKit glue, system integration
 Packages/VoiceCore/      Swift package with all unit-testable logic and its tests
   Sources/VoiceCore/     Support, Permissions, Audio, Storage, Transcription, Notes, Dictation, Export
   Tests/VoiceCoreTests/  unit tests + Fixtures/*.wav
-docs/                    MANUAL_QA.md (checks that need a human), PERFORMANCE.md, PRIVACY.md, RELEASE.md
+docs/                    MANUAL_QA.md (checks that need a human), PERFORMANCE.md, PRIVACY.md, RELEASE.md, LAUNCH.md
 site/                    landing page, privacy and terms (plain HTML and CSS), and appcast.xml
 ```
 
