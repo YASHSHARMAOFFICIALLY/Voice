@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voice: private meeting notes and a voice keyboard for Mac</title>
+<meta name="description" content="Voice records and transcribes your calls on your Mac without a bot, writes the notes, and types what you say into any app. Audio never leaves your Mac.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+<a class="name" href="index.html">Voice</a>
+<nav aria-label="Main">
+<a href="index.html#pricing">Pricing</a>
+<a href="index.html#faq">FAQ</a>
+<a href="privacy.html">Privacy</a>
+</nav>
+</header>
+<main>
+<h1>Meeting notes and a voice keyboard that stay on your Mac</h1>
+<p class="lead">Voice records any call without a bot, transcribes it on your Mac and writes the notes. Hold a key and speak to type into any app.</p>
+<p><a class="button" href="https://github.com/YASHSHARMAOFFICIALLY/Voice/releases/latest/download/Voice.dmg">Download for Mac</a></p>
+<p class="small">Free to use. Needs macOS 14 or later on Apple Silicon.</p>
+
+<h2 id="private">Nothing leaves your Mac</h2>
+<p>Audio is recorded, transcribed and stored on your Mac. It is never uploaded. Transcripts, notes and dictated text also stay on your Mac unless you turn on cloud AI with your own API key. This is the full list of what the app can send:</p>
+<div class="table-wrap">
+<table>
+<caption>Everything that can leave your Mac</caption>
+<thead>
+<tr><th scope="col">What</th><th scope="col">Goes to</th><th scope="col">When</th></tr>
+</thead>
+<tbody>
+<tr><td>Transcript text and your typed notes</td><td>Anthropic or OpenAI</td><td>Only if you turn on cloud AI, save your own key and tick "Meeting notes"</td></tr>
+<tr><td>Dictated text in Email and Bullets modes</td><td>Anthropic or OpenAI</td><td>Only if you turn on cloud AI, save your own key and tick "Dictation rewrites"</td></tr>
+<tr><td>The name of a model being downloaded</td><td>Hugging Face</td><td>When you download a speech or notes model</td></tr>
+<tr><td>App version</td><td>This website</td><td>Update checks</td></tr>
+<tr><td>License key and activation ID</td><td>Dodo Payments</td><td>When you activate a key, and about once a week after that</td></tr>
+<tr><td>Crash reports: stack trace, app version, macOS version</td><td>The Voice developers</td><td>Only if you opt in. Off by default</td></tr>
+</tbody>
+</table>
+</div>
+<p>Read the full <a href="privacy.html">privacy page</a>.</p>
+
+<h2 id="meetings">Meetings, without a bot</h2>
+<p>Voice records your microphone and your Mac's sound output, so it works with Zoom, Google Meet, Teams, Slack huddles and browser calls. Nothing joins the call and the other people see no extra participant.</p>
+<ul>
+<li>A live transcript appears while you talk, with each line marked "You" or "Others".</li>
+<li>Type rough notes during the call. Voice expands them afterwards.</li>
+<li>After the call you get a summary, decisions and action items, written by a model running on your Mac.</li>
+<li>Search every past meeting, play back any line, and export to Markdown.</li>
+</ul>
+<p>Tell the other people that you are recording. In many places the law requires it.</p>
+
+<h2 id="keyboard">The voice keyboard</h2>
+<p>Hold a hotkey, speak, and release. Voice types the cleaned-up text into the app you are using.</p>
+<ul>
+<li><strong>Clean</strong> removes "um" and "uh", and adds punctuation and capitals.</li>
+<li><strong>Email</strong> and <strong>Bullets</strong> rewrite what you said as an email or as a list.</li>
+<li>Add names and jargon to a custom vocabulary so they are spelled correctly.</li>
+<li>Password fields are never typed into.</li>
+</ul>
+
+<h2 id="pricing">Pricing</h2>
+<div class="table-wrap">
+<table>
+<caption>Free and Pro plans</caption>
+<thead>
+<tr><th scope="col">Feature</th><th scope="col">Free</th><th scope="col">Pro</th></tr>
+</thead>
+<tbody>
+<tr><th scope="row">Price</th><td>$0</td><td>$8 a month, $72 a year, or $129 once</td></tr>
+<tr><th scope="row">Voice keyboard, Clean mode</th><td>Unlimited</td><td>Unlimited</td></tr>
+<tr><th scope="row">Email and Bullets modes</th><td>Not included</td><td>Included</td></tr>
+<tr><th scope="row">Meeting recordings</th><td>5 each calendar month</td><td>Unlimited</td></tr>
+<tr><th scope="row">Notes written on your Mac</th><td>Included</td><td>Included</td></tr>
+<tr><th scope="row">Cloud AI with your own key</th><td>Not included</td><td>Included</td></tr>
+<tr><th scope="row">Custom vocabulary</th><td>10 terms</td><td>Unlimited</td></tr>
+<tr><th scope="row">Export and search</th><td>Included</td><td>Included</td></tr>
+</tbody>
+</table>
+</div>
+<p>To buy Pro, open Settings, then License, then "Buy Pro" in the app. Payment is handled by Dodo Payments. One key works on up to 3 Macs.</p>
+
+<h2 id="faq">Questions</h2>
+<h3>Why does Voice ask for each permission?</h3>
+<ul>
+<li><strong>Microphone:</strong> to record your side of a call and to hear dictation.</li>
+<li><strong>Screen and System Audio Recording:</strong> to record the other people on a call. Voice records sound only and never captures your screen.</li>
+<li><strong>Accessibility:</strong> to type dictated text into the app you are using. Without it the text is left on the clipboard for you to paste.</li>
+</ul>
+<h3>Which models does it use?</h3>
+<p>Speech-to-text uses Whisper: large-v3 turbo on Macs with 16 GB of memory or more, and a smaller Whisper model on 8 GB Macs. Notes use Qwen3 4B on Macs with 16 GB or more, and Llama 3.2 3B below that. The models are downloaded once from Hugging Face and then run offline.</p>
+<h3>Does it work on Intel Macs?</h3>
+<p>No. Voice needs Apple Silicon (M1 or later) and macOS 14 or later, because the models run on Apple's MLX and Core ML.</p>
+<h3>Does it understand Indian English?</h3>
+<p>Yes. The speech models are multilingual, so they handle Indian English accents and switching between English and Hindi. Words such as "prepone" and "do the needful" are left as you said them.</p>
+<h3>Does it work offline?</h3>
+<p>Yes, once the models are downloaded. Recording, transcription, notes, search and dictation all work with no network.</p>
+<h3>Where are my recordings?</h3>
+<p>In <code>~/Library/Application Support/Voice/</code> unless you move the folder in Settings. Delete a meeting in the app and its files are deleted too.</p>
+</main>
+<footer>
+<p><a href="index.html">Home</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="https://github.com/YASHSHARMAOFFICIALLY/Voice">Source</a></p>
+<p class="small">This site has no trackers, no cookies and no scripts.</p>
+</footer>
+</body>
+</html>

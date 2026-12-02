@@ -654,3 +654,15 @@ On a build with the free plan (Debug → "Force Pro tier" off, no license):
 6. Debug → "Force Pro tier" on: all four work.
 
 Result: _pending_
+
+## M11.5 Landing page
+
+Needs GitHub Pages turned on (docs/RELEASE.md, "Website") and one published release.
+
+1. Open the deployed site. Expected: the three pages load and link to each other; the browser's
+   network panel shows requests to the site's own host only.
+2. Click "Download for Mac". Expected: the newest release's DMG downloads.
+3. `curl -I https://<domain>/appcast.xml`. Expected: 200, and the newest version is the first item.
+4. Read `terms.html` and `privacy.html` and have them reviewed.
+
+Result: _pending_

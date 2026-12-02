@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy – Voice</title>
+<meta name="description" content="What Voice keeps on your Mac and the complete list of what it can send over the network.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+<a class="name" href="index.html">Voice</a>
+<nav aria-label="Main">
+<a href="index.html#pricing">Pricing</a>
+<a href="index.html#faq">FAQ</a>
+<a href="privacy.html">Privacy</a>
+</nav>
+</header>
+<main>
+<h1>Privacy</h1>
+<p class="lead">Voice is local-first. Recording, transcription, search and export all run on your Mac.</p>
+
+<h2>Stays on your Mac, always</h2>
+<ul>
+<li><strong>Audio.</strong> Microphone and system-audio recordings are written to the data folder on your Mac and are never uploaded.</li>
+<li><strong>Speech-to-text.</strong> Whisper runs on your Mac.</li>
+<li><strong>Search, history and exports.</strong></li>
+</ul>
+
+<h2>Stays on your Mac unless you turn on cloud AI</h2>
+<ul>
+<li><strong>Meeting transcripts, your notes and the summaries.</strong> They are written by a model on your Mac.</li>
+<li><strong>Dictated text.</strong> Raw and Clean modes never use any AI service. Email and Bullets use the model on your Mac.</li>
+</ul>
+<p>Cloud AI is off by default and is a Pro feature. It uses your own Anthropic or OpenAI key, which is stored in the macOS Keychain. Each meeting's notes say where they were written.</p>
+
+<h2>What can leave your Mac</h2>
+<div class="table-wrap">
+<table>
+<caption>Everything that can leave your Mac</caption>
+<thead>
+<tr><th scope="col">What</th><th scope="col">Goes to</th><th scope="col">When</th></tr>
+</thead>
+<tbody>
+<tr><td>Transcript text and your typed notes</td><td>Anthropic or OpenAI</td><td>Only if you turn on cloud AI, save your own key and tick "Meeting notes"</td></tr>
+<tr><td>Dictated text in Email and Bullets modes</td><td>Anthropic or OpenAI</td><td>Only if you turn on cloud AI, save your own key and tick "Dictation rewrites"</td></tr>
+<tr><td>The name of a model being downloaded</td><td>Hugging Face</td><td>When you download a speech or notes model</td></tr>
+<tr><td>App version</td><td>This website</td><td>Update checks</td></tr>
+<tr><td>License key and activation ID</td><td>Dodo Payments</td><td>When you activate a key, and about once a week after that</td></tr>
+<tr><td>Crash reports: stack trace, app version, macOS version</td><td>The Voice developers</td><td>Only if you opt in. Off by default</td></tr>
+</tbody>
+</table>
+</div>
+<p>Settings, then Privacy, in the app shows the same list for your current settings.</p>
+
+<h2>This website</h2>
+<p>This site sets no cookies and loads no scripts, fonts or trackers. The company that hosts it may keep ordinary server logs, such as IP addresses.</p>
+
+<h2>Payments</h2>
+<p>Purchases are handled by Dodo Payments, which collects your email address and payment details under its own privacy policy. Voice receives only the license key you paste into the app.</p>
+
+<h2>Contact</h2>
+<p>Questions: open an issue at <a href="https://github.com/YASHSHARMAOFFICIALLY/Voice/issues">github.com/YASHSHARMAOFFICIALLY/Voice</a>.</p>
+</main>
+<footer>
+<p><a href="index.html">Home</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="https://github.com/YASHSHARMAOFFICIALLY/Voice">Source</a></p>
+<p class="small">This site has no trackers, no cookies and no scripts.</p>
+</footer>
+</body>
+</html>

@@ -113,7 +113,10 @@ jobs:
           ' docs/CHANGELOG.md > "$RUNNER_TEMP/notes.md"
           prerelease=()
           case "$VERSION" in *-*) prerelease=(--prerelease) ;; esac
-          gh release create "$GITHUB_REF_NAME" "dist/Voice-$VERSION.dmg" \
+          # Voice.dmg is the same file under a fixed name, for the site's Download link
+          # (releases/latest/download/Voice.dmg). Sparkle uses the versioned name.
+          cp "dist/Voice-$VERSION.dmg" "$RUNNER_TEMP/Voice.dmg"
+          gh release create "$GITHUB_REF_NAME" "dist/Voice-$VERSION.dmg" "$RUNNER_TEMP/Voice.dmg" \
             --title "Voice $VERSION" --notes-file "$RUNNER_TEMP/notes.md" ${prerelease[@]+"${prerelease[@]}"}
 
       - name: Commit site/appcast.xml to main

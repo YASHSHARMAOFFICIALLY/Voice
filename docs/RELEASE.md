@@ -192,3 +192,40 @@ Repository **variables** (same page, Variables tab): `VOICE_BUNDLE_ID`, `VOICE_F
 `VOICE_SPARKLE_PUBLIC_KEY`.
 
 If `main` is a protected branch, the appcast commit step needs permission to push to it.
+
+## Website (`site/`)
+
+`site/` is the whole website: `index.html`, `privacy.html`, `terms.html`, `style.css` and, after the
+first release, `appcast.xml`. It is plain HTML and CSS with no scripts, cookies, web fonts or
+trackers. Keep it that way: the page says so.
+
+- **Download link.** `https://github.com/YASHSHARMAOFFICIALLY/Voice/releases/latest/download/Voice.dmg`.
+  Release CI uploads each DMG twice, as `Voice-<version>.dmg` and as `Voice.dmg`, so this URL always
+  serves the newest release that is not a prerelease. It returns 404 until the first release.
+- **Prices and plan limits** are in the pricing table in `site/index.html` and must match
+  `FeatureGate` and the Dodo Payments products.
+- **`privacy.html`** must list the same network calls as `docs/PRIVACY.md` and Settings → Privacy.
+- **`terms.html`** is a plain-language draft. Have it reviewed before selling.
+
+### Deploy (GitHub Pages)
+
+1. Repository Settings → Pages → Source: **GitHub Actions**.
+2. Settings → Secrets and variables → Actions → Variables: add `VOICE_PAGES_ENABLED` = `true`.
+3. Run the **Site** workflow once (Actions → Site → Run workflow). After that it runs on every push
+   to `main` that changes `site/`, which includes the appcast commit made by release CI.
+4. For a custom domain, set it under Settings → Pages and add the DNS records GitHub shows. Then
+   set `VOICE_FEED_URL` to `https://<domain>/appcast.xml`. Without a custom domain the feed is
+   `https://yashsharmaofficially.github.io/Voice/appcast.xml`.
+
+Cloudflare Pages also works: connect the repository, no build command, output directory `site`.
+
+### Checks before publishing a change
+
+```sh
+for f in site/*.html; do
+  curl -s -H "Content-Type: text/html; charset=utf-8" --data-binary @"$f" \
+    "https://validator.w3.org/nu/?out=gnu"        # prints nothing when the page is valid
+done
+(cd site && python3 -m http.server 8765) &
+npx lighthouse http://localhost:8765/index.html --only-categories=accessibility   # at least 95
+```

@@ -62,7 +62,8 @@ App/                     app target: SwiftUI, AppKit glue, system integration
 Packages/VoiceCore/      Swift package with all unit-testable logic and its tests
   Sources/VoiceCore/     Support, Permissions, Audio, Storage, Transcription, Notes, Dictation, Export
   Tests/VoiceCoreTests/  unit tests + Fixtures/*.wav
-docs/                    MANUAL_QA.md (checks that need a human), PERFORMANCE.md, PRIVACY.md
+docs/                    MANUAL_QA.md (checks that need a human), PERFORMANCE.md, PRIVACY.md, RELEASE.md
+site/                    landing page, privacy and terms (plain HTML and CSS), and appcast.xml
 ```
 
 ## Data on disk
@@ -102,7 +103,7 @@ Settings (⌘,) has nine tabs: General (launch at login, sounds), Recording (inp
 app, consent reminder), Dictation (hotkeys, hold or toggle, default rewrite mode), Models (download,
 delete, choose; keep-warm time), Language (spoken language, custom vocabulary and replacements), Storage
 (move the data folder, audio retention, delete all data), AI Providers, Privacy ("What leaves my Mac",
-see [docs/PRIVACY.md](docs/PRIVACY.md)) and License (arrives with M11).
+see [docs/PRIVACY.md](docs/PRIVACY.md)) and License (plan, license key, Buy Pro).
 
 ## History and search
 
@@ -146,3 +147,5 @@ real calls, hardware) are listed in [docs/MANUAL_QA.md](docs/MANUAL_QA.md).
 | M7 Voice keyboard | done (manual checks pending; latency not yet measured, see docs/PERFORMANCE.md) |
 | M8 Settings | done (manual checks pending; M8.8 needs your own API key to check) |
 | M9 Performance and battery | done (measured on a cloud VM only; real-Mac numbers pending in `docs/PERFORMANCE.md`) |
+| M10 Packaging | code done; signing, notarization, release CI and clean-machine QA are BLOCKED on a Developer ID and secrets (see `docs/RELEASE.md`) |
+| M11 Landing page and licensing | licensing and gates done (manual checks need a Dodo Payments test key); `site/` written but not deployed |
