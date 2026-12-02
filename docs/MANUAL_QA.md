@@ -582,3 +582,14 @@ Needs a build with a public key (`VOICE_SPARKLE_PUBLIC_KEY`, see `docs/RELEASE.m
    relaunch (`defaults read <bundle id> SUEnableAutomaticChecks`).
 
 Result: _pending_
+
+## M10.5 Appcast and update
+
+1. Generate the keys (`docs/RELEASE.md` → "Update keys") and put the public key in
+   `Config/Release.xcconfig`.
+2. Release 0.1.0 and install its DMG. Release 0.2.0 (add `## 0.2.0` to `docs/CHANGELOG.md`).
+   Expected: `site/appcast.xml` has two items, each with `sparkle:edSignature`.
+3. Publish the feed and the 0.2.0 DMG, then in the installed 0.1.0: "Check for Updates…".
+   Expected: the 0.2.0 notes from the changelog are shown; Install and Relaunch ends in 0.2.0.
+
+Result: _pending_ (a dry run with a throwaway key produced a signed entry for 0.1.0)

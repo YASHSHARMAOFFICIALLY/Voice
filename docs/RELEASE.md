@@ -113,3 +113,40 @@ The app uses Sparkle 2. Info.plist gets three values from the xcconfig files:
 
 Menu bar → "Check for Updates…" opens Sparkle's window. Settings → General → "Automatically check
 for updates" sets Sparkle's `automaticallyChecksForUpdates`.
+
+### Update keys (once)
+
+Sparkle signs every update with an EdDSA key. Generate it once, on the release Mac:
+
+```sh
+scripts/bootstrap.sh && scripts/build.sh      # fetches Sparkle's tools
+build/SourcePackages/artifacts/sparkle/Sparkle/bin/generate_keys
+```
+
+It stores the private key in your login keychain (item "Private key for signing Sparkle updates",
+account `ed25519`) and prints the public key. Put the public key in `Config/Release.xcconfig`:
+
+```
+VOICE_SPARKLE_PUBLIC_KEY = <the printed key>
+```
+
+Back the private key up somewhere safe (`generate_keys -x private-key-file`, then delete the file
+from disk). If it is lost, installed copies can never be updated again. Never commit it.
+
+### Appcast
+
+After the DMG is built, `scripts/release.sh`:
+
+1. copies the `## <version>` section of `docs/CHANGELOG.md` to use as release notes (it stops if
+   the section is missing),
+2. runs Sparkle's `generate_appcast` on `dist/`, starting from the current `site/appcast.xml` so
+   older versions stay listed,
+3. checks that the new entry has `sparkle:edSignature` and the right version,
+4. writes `site/appcast.xml`.
+
+The feed points at `https://github.com/<owner>/<repo>/releases/download/v<version>/Voice-<version>.dmg`.
+Set `DOWNLOAD_URL_PREFIX` to host the DMG elsewhere. Then upload the DMG to that GitHub release and
+publish `site/appcast.xml` at `VOICE_FEED_URL`.
+
+Environment variables for CI: `SPARKLE_KEY_FILE` (private key file instead of the keychain),
+`VOICE_SPARKLE_PUBLIC_KEY` (instead of the xcconfig), `SPARKLE_ACCOUNT` (keychain account name).
