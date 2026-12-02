@@ -539,9 +539,10 @@ Each task uses this format: **ID Title.** Description. *Files:* the files it lik
   - Show disk usage, a "Reveal in Finder" button and "Delete all data…" (confirm twice).
   - *Files:* `App/Settings/StorageTab.swift`, `VoiceCore/Support/DataMover.swift`, `VoiceCore/Storage/RetentionPolicy.swift`, tests
   - *Done when:* tests cover a move between temp directories (an interrupted move leaves the old root intact and active) and the retention policy selecting the correct meetings by date.
-- [ ] **M8.7 KeychainStore.** A generic-password store with service `<bundleID>.secrets` and the methods set, get and delete. Use `kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly`.
+- [x] **M8.7 KeychainStore.** A generic-password store with service `<bundleID>.secrets` and the methods set, get and delete. Use `kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly`.
   - *Files:* `VoiceCore/Support/KeychainStore.swift`, tests (unique service per test run, cleanup in tearDown)
   - *Done when:* tests prove set, get, overwrite, delete and get-missing returning nil.
+  > The store and its tests landed in the M8.6 commit by mistake; this commit only ticks the box.
 - [ ] **M8.8 AI Providers.** "Use cloud AI" is off by default. Turning it on shows a warning that the transcript text will be sent to the chosen provider. Add a provider picker (Anthropic or OpenAI), a `SecureField` for the key (stored in the Keychain and never shown again, only "•••• saved"), editable model IDs with the defaults from §2.1, a per-feature choice (meeting notes, dictation rewrites) and a "Test connection" button that sends a tiny prompt.
   - *Files:* `App/Settings/AIProvidersTab.swift`, `VoiceCore/Notes/LLMRouter.swift`
   - *Done when:* (manual) Test connection succeeds with a valid key and shows "Invalid key" with a bad one, and the key is absent from `defaults read com.example.voice`.
