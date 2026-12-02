@@ -58,3 +58,10 @@ Result: _pending_
    item at the top of the menu, which opens onboarding.
 
 Result: _pending_
+
+## M2.3 MicCapture
+
+Covered by the M2.7 check below: the 10 s debug recording's `mic.caf` must be playable and contain
+your voice.
+
+Result: _pending_

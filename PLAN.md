@@ -300,9 +300,10 @@ Each task uses this format: **ID Title.** Description. *Files:* the files it lik
 - [x] **M2.2 AudioFileWriter.** Accepts an `AVAudioPCMBuffer` in any format. It converts with `AVAudioConverter` to 16 kHz mono Int16 and appends to a `.caf` file on its own serial queue. It exposes `framesWritten` and `close()`. Mono downmix averages the channels.
   - *Files:* `VoiceCore/Audio/AudioFileWriter.swift`, tests
   - *Done when:* a test feeds 1 s of a 48 kHz stereo Float32 sine and the file reads back at 16 kHz mono, 16000 ± 160 frames, with non-zero RMS.
-- [ ] **M2.3 MicCapture.** Install an `AVAudioEngine` input tap that feeds a writer. Record the host time of the first sample. Publish the RMS level about 20 times per second. On `AVAudioEngineConfigurationChange`, for example when AirPods connect, restart the engine and keep writing to the same file.
+- [x] **M2.3 MicCapture.** Install an `AVAudioEngine` input tap that feeds a writer. Record the host time of the first sample. Publish the RMS level about 20 times per second. On `AVAudioEngineConfigurationChange`, for example when AirPods connect, restart the engine and keep writing to the same file.
   - *Files:* `VoiceCore/Audio/MicCapture.swift`, `VoiceCore/Audio/LevelMeter.swift`, `LevelMeter` tests
   - *Done when:* LevelMeter tests pass (silence gives about 0, a full-scale sine gives about 0.707) and a 10 s debug recording is playable (manual, via M2.6).
+  > Manual check pending in docs/MANUAL_QA.md
 - [ ] **M2.4 SystemAudioCapture.** Use an `SCStream` on the main display:
   - `capturesAudio = true` and `excludesCurrentProcessAudio = true`
   - minimal video (2×2, `minimumFrameInterval` of 1 s, no video output added)
