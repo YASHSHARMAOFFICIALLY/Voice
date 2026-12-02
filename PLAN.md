@@ -674,6 +674,7 @@ The default free and paid tiers, used unless a human changes them in `docs/RELEA
   > Dodo Payments has no variants: each price is its own product, so the app accepts a list of product IDs. For subscriptions Dodo disables the key when the subscription is cancelled, expires, is paused or goes on hold; a refund disables a one-time key.
   - *Files:* `docs/RELEASE.md`, `Config/Release.xcconfig.template`
   - *Done when:* a test-mode purchase emails a key that activates in the app. BLOCKED until a human creates the Dodo Payments account and products.
+  > BLOCKED (2026-12-02): the steps are in docs/RELEASE.md ("Dodo Payments setup") and the config keys are in `Config/Release.xcconfig.template` and release CI, but no Dodo Payments account or product exists, so no test purchase was made and no real key has ever been activated. Needs: a human to follow those steps in Test mode, then the M11.3 and M11.6 steps in docs/MANUAL_QA.md.
 - [ ] **M11.7 Launch checklist.** Add `docs/LAUNCH.md` covering the version bump, changelog, `release.sh`, appcast, site deploy, the Sparkle update test from the previous version, and the manual QA sign-off.
   - *Files:* `docs/LAUNCH.md`
   - *Done when:* every step references an existing script or doc, and a dry run of the steps up to `release.sh` succeeds.

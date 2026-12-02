@@ -189,7 +189,9 @@ Repository **secrets** (Settings → Secrets and variables → Actions):
 | `VOICE_SENTRY_DSN` | Optional. Sentry DSN |
 
 Repository **variables** (same page, Variables tab): `VOICE_BUNDLE_ID`, `VOICE_FEED_URL`,
-`VOICE_SPARKLE_PUBLIC_KEY`.
+`VOICE_SPARKLE_PUBLIC_KEY`, and for licensing `VOICE_DODO_BUSINESS_ID`, `VOICE_DODO_PRODUCT_IDS`
+(comma-separated) and `VOICE_CHECKOUT_URL` (see "Dodo Payments setup"). CI builds always use the
+live Dodo Payments host. Without the licensing variables the release cannot activate keys.
 
 If `main` is a protected branch, the appcast commit step needs permission to push to it.
 
@@ -229,3 +231,52 @@ done
 (cd site && python3 -m http.server 8765) &
 npx lighthouse http://localhost:8765/index.html --only-categories=accessibility   # at least 95
 ```
+
+## Dodo Payments setup
+
+Licensing uses Dodo Payments' public license endpoints (`/licenses/activate`, `/licenses/validate`,
+`/licenses/deactivate`). The app holds no API key. Do every step first in **Test mode** (the
+toggle in the dashboard), then repeat in Live mode: test and live have separate products and IDs.
+
+1. **Account.** Sign up at dodopayments.com and complete business verification for Live mode.
+   Note the business ID (`bus_…`) from the dashboard.
+2. **Products.** Create three, with the prices from the pricing table (`site/index.html`,
+   `FeatureGate`):
+
+   | Product | Type | Price |
+   | --- | --- | --- |
+   | Voice Pro Monthly | Subscription, every month | $8 |
+   | Voice Pro Yearly | Subscription, every year | $72 |
+   | Voice Pro Lifetime | One-time payment | $129 |
+
+   Dodo Payments has no variants, so each price is its own product with its own ID (`pdt_…`).
+3. **License key entitlement.** Entitlements → create a License Key entitlement with automatic
+   fulfillment, Activations Limit **3**, License Length **No expiration**. Attach it to all three
+   products. Put "Paste this key in Voice → Settings → License" in the activation message.
+   For subscriptions Dodo Payments disables the key when the subscription is cancelled, expires,
+   is paused or goes on hold; a refund disables a one-time key. The app then returns to the Free
+   plan at its next weekly check.
+4. **Checkout URLs.** Each product's link is `https://checkout.dodopayments.com/buy/<product_id>`.
+   In Test mode, copy the product's payment link from the dashboard instead: the documentation
+   gives only the live form. `VOICE_CHECKOUT_URL` is
+   the one page "Buy Pro" opens, so use the product you want to lead with, or a page of your own
+   that links to all three.
+5. **App configuration.** In `Config/Release.xcconfig` (and the CI variables, see "Release CI"):
+
+   ```
+   VOICE_DODO_HOST = https:/$()/live.dodopayments.com
+   VOICE_DODO_BUSINESS_ID = bus_…
+   VOICE_DODO_PRODUCT_IDS = pdt_monthly,pdt_yearly,pdt_lifetime
+   VOICE_CHECKOUT_URL = https:/$()/checkout.dodopayments.com/buy/pdt_…
+   ```
+
+   To test, put the **test-mode** values in `Config/Debug.xcconfig` with
+   `VOICE_DODO_HOST = https:/$()/test.dodopayments.com`. Do not commit them.
+6. **Test purchase.** In Test mode open the checkout URL, pay with a Dodo Payments test card, and
+   check that the email contains a license key. Activate it in a Debug build and run the M11.3
+   steps in `docs/MANUAL_QA.md`. Cancel the test subscription, then Settings → License → check
+   again: the app must return to the Free plan.
+
+The app rejects a key whose `business_id` or `product.product_id` is not in this configuration, and
+deactivates the instance it just created, so a key for another seller's product cannot unlock Pro.
+`/licenses/validate` returns only `valid`, so that identity check happens at activation.

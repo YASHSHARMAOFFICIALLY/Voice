@@ -73,6 +73,9 @@ jobs:
           VOICE_FEED_URL: ${{ vars.VOICE_FEED_URL }}
           VOICE_SPARKLE_PUBLIC_KEY: ${{ vars.VOICE_SPARKLE_PUBLIC_KEY }}
           VOICE_SENTRY_DSN: ${{ secrets.VOICE_SENTRY_DSN }}
+          VOICE_DODO_BUSINESS_ID: ${{ vars.VOICE_DODO_BUSINESS_ID }}
+          VOICE_DODO_PRODUCT_IDS: ${{ vars.VOICE_DODO_PRODUCT_IDS }}
+          VOICE_CHECKOUT_URL: ${{ vars.VOICE_CHECKOUT_URL }}
         run: |
           # "//" starts a comment in xcconfig files, so URLs are written as https:/$()/host.
           escape() { printf '%s' "$1" | sed 's#//#/$()/#g'; }
@@ -84,6 +87,10 @@ jobs:
             echo "VOICE_FEED_URL = $(escape "$VOICE_FEED_URL")"
             echo "VOICE_SPARKLE_PUBLIC_KEY = $VOICE_SPARKLE_PUBLIC_KEY"
             echo "VOICE_SENTRY_DSN = $(escape "$VOICE_SENTRY_DSN")"
+            echo "VOICE_DODO_HOST = $(escape "https://live.dodopayments.com")"
+            echo "VOICE_DODO_BUSINESS_ID = $VOICE_DODO_BUSINESS_ID"
+            echo "VOICE_DODO_PRODUCT_IDS = $VOICE_DODO_PRODUCT_IDS"
+            echo "VOICE_CHECKOUT_URL = $(escape "$VOICE_CHECKOUT_URL")"
           } > Config/Release.xcconfig
 
       - name: Bootstrap

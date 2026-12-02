@@ -666,3 +666,16 @@ Needs GitHub Pages turned on (docs/RELEASE.md, "Website") and one published rele
 4. Read `terms.html` and `privacy.html` and have them reviewed.
 
 Result: _pending_
+
+## M11.6 Dodo Payments test purchase
+
+Follow docs/RELEASE.md, "Dodo Payments setup", in Test mode.
+
+1. Buy each of the three products with a test card. Expected: each purchase emails a license key.
+2. Activate each key in a Debug build configured with the test IDs. Expected: "Pro".
+3. Activate one key on a fourth install (or with three activations already in the dashboard).
+   Expected: "This key is already active on the maximum number of Macs".
+4. Cancel the test subscription, then Settings → License → check again. Expected: "Free plan · the
+   key … is no longer active".
+
+Result: _pending_
