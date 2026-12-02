@@ -21,8 +21,7 @@ struct VoiceApp: App {
         }
         .windowResizability(.contentSize)
         Settings {
-            Text("Settings")
-                .frame(width: 420, height: 240)
+            SettingsView()
         }
     }
 }

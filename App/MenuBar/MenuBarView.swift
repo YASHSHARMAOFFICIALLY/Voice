@@ -8,6 +8,7 @@ struct MenuBarView: View {
     @ObservedObject private var callPrompt = CallPromptController.shared
     @AppStorage(DictationMode.defaultsKey) private var dictationMode = DictationMode.clean.rawValue
     @Environment(\.openWindow) private var openWindow
+    @Environment(\.openSettings) private var openSettings
 
     var body: some View {
         recordingControls
@@ -33,8 +34,10 @@ struct MenuBarView: View {
         Button("Permissions…") {
             showOnboarding()
         }
-        SettingsLink {
-            Text("Settings…")
+        Button("Settings…") {
+            // An accessory app is not frontmost, so bring the window forward explicitly.
+            openSettings()
+            NSApp.activate(ignoringOtherApps: true)
         }
         .keyboardShortcut(",")
         #if DEBUG

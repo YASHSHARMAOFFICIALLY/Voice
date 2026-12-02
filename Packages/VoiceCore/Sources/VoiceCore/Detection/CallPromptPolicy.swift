@@ -11,8 +11,8 @@ public enum CallPromptAction: Equatable, Sendable {
 }
 
 public struct CallPromptSettings: Equatable, Sendable {
-    public static let promptKey = "promptOnCallDetected"
-    public static let autoStopKey = "autoStopWhenCallEnds"
+    public static let promptKey = SettingsKeys.promptOnCallDetected
+    public static let autoStopKey = SettingsKeys.autoStopWhenCallEnds
 
     public var promptOnCall: Bool
     public var autoStop: Bool

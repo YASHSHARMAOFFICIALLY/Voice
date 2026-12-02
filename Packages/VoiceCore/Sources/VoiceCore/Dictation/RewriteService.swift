@@ -9,7 +9,7 @@ public enum DictationMode: String, CaseIterable, Sendable {
     case email
     case bullets
 
-    public static let defaultsKey = "dictationMode"
+    public static let defaultsKey = SettingsKeys.dictationMode
 
     public var title: String {
         switch self {

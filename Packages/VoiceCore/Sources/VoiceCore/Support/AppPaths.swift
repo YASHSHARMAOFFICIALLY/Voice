@@ -2,7 +2,7 @@ import Foundation
 
 /// Where Voice keeps its files. The database stores paths relative to `root`, so the folder can move.
 public struct AppPaths: Equatable, Sendable {
-    public static let rootDefaultsKey = "dataRootPath"
+    public static let rootDefaultsKey = SettingsKeys.dataRootPath
 
     public let root: URL
 

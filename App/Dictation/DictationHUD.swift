@@ -34,7 +34,7 @@ final class DictationHUDModel: ObservableObject {
 final class DictationHUD {
     static let shared = DictationHUD()
     static let fadeDuration: TimeInterval = 0.15
-    static let soundsKey = "dictationSounds"
+    static let soundsKey = SettingsKeys.dictationSounds
 
     let model = DictationHUDModel()
     private var panel: NSPanel?

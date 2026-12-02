@@ -3,6 +3,7 @@ import VoiceCore
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
+        SettingsKeys.registerDefaults()
         NSApp.setActivationPolicy(.accessory)
         Log.app.notice("launched")
         logPermissionStatuses()
@@ -50,6 +51,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     /// Hides the Dock icon again once the main window closes.
     static func mainWindowDidClose() {
+        SettingsKeys.registerDefaults()
         NSApp.setActivationPolicy(.accessory)
     }
 }

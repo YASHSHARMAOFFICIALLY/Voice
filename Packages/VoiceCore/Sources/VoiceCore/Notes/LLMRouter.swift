@@ -35,8 +35,8 @@ public enum LLMProvider: String, CaseIterable, Sendable {
 
 /// The user's cloud AI choice. Off unless the user turned it on in Settings.
 public struct CloudAISettings: Equatable, Sendable {
-    public static let enabledKey = "useCloudAI"
-    public static let providerKey = "cloudAIProvider"
+    public static let enabledKey = SettingsKeys.useCloudAI
+    public static let providerKey = SettingsKeys.cloudAIProvider
 
     public var isEnabled: Bool
     public var provider: LLMProvider

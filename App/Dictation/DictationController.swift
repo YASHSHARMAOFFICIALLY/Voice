@@ -8,7 +8,7 @@ import VoiceCore
 @MainActor
 final class DictationController: ObservableObject {
     static let shared = DictationController()
-    static let triggerKey = "dictationTrigger"
+    static let triggerKey = SettingsKeys.dictationTrigger
 
     @Published private(set) var machine = DictationStateMachine()
     private let hud = DictationHUD.shared

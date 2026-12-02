@@ -13,7 +13,7 @@ enum ModelDownloadState: Equatable {
 /// Drives the onboarding window: polls permission statuses and advances `OnboardingFlow`.
 @MainActor
 final class OnboardingModel: ObservableObject {
-    static let completedKey = "hasCompletedOnboarding"
+    static let completedKey = SettingsKeys.hasCompletedOnboarding
 
     @Published private(set) var flow: OnboardingFlow
     @Published private(set) var statuses: OnboardingFlow.Statuses
@@ -46,7 +46,7 @@ final class OnboardingModel: ObservableObject {
             : OnboardingFlow()
     }
 
-    private static let startedKey = "hasStartedOnboarding"
+    private static let startedKey = SettingsKeys.hasStartedOnboarding
 
     static var hasCompleted: Bool {
         UserDefaults.standard.bool(forKey: completedKey)

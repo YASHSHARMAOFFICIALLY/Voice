@@ -395,3 +395,12 @@ Follow "Dictation latency" in `docs/PERFORMANCE.md` and fill in its table.
 Expected: p50 under 1.5 s for a 10 s utterance on an M1 with the turbo model, warm.
 
 Result: _pending_
+
+## M8.1 Settings scene
+
+1. Menu bar → Settings… (or ⌘, while the menu is open). Expected: the Settings window opens in front of
+   other apps' windows.
+2. Click each tab: General, Recording, Dictation, Models, Language, Storage, AI Providers, Privacy,
+   License. Expected: every tab opens.
+
+Result: _pending_

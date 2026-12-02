@@ -122,7 +122,7 @@ public struct WhisperKitDownloader: WhisperModelDownloading {
 /// Tracks which Whisper models are on disk under `Models/whisper`, downloads and deletes them, and
 /// stores which one is selected.
 public final class ModelManager: @unchecked Sendable {
-    public static let selectedVariantKey = "whisperVariant"
+    public static let selectedVariantKey = SettingsKeys.whisperVariant
     public static let repoPath = "models/argmaxinc/whisperkit-coreml"
     static let completeMarker = ".voice-download-complete"
     static let requiredItems = ["AudioEncoder.mlmodelc", "TextDecoder.mlmodelc", "MelSpectrogram.mlmodelc"]
@@ -134,7 +134,7 @@ public final class ModelManager: @unchecked Sendable {
     private let physicalMemory: UInt64
     private let llmDownloader: LLMModelDownloading?
 
-    public static let selectedLLMKey = "llmVariant"
+    public static let selectedLLMKey = SettingsKeys.llmVariant
     static let llmRequiredItems = ["config.json", "tokenizer.json"]
 
     public init(

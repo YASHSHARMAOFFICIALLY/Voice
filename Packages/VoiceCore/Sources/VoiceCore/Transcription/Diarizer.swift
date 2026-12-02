@@ -21,7 +21,7 @@ public protocol Diarizer: Sendable {
 
 public enum ExperimentalSettings {
     /// UserDefaults key. Off unless the user turns it on.
-    public static let diarizationKey = "experimentalDiarization"
+    public static let diarizationKey = SettingsKeys.experimentalDiarization
 
     public static func isDiarizationEnabled(_ defaults: UserDefaults = .standard) -> Bool {
         defaults.bool(forKey: diarizationKey)
