@@ -245,7 +245,7 @@ Each task uses this format: **ID Title.** Description. *Files:* the files it lik
   - *Files:* `App/VoiceApp.swift`, `App/AppDelegate.swift`, `App/MenuBar/MenuBarView.swift`, `App/History/MainWindowView.swift`
   - *Done when:* (manual) launching shows only a menu bar icon with no Dock icon, "Open Voice" opens a window and a Dock icon, and closing the window removes the Dock icon.
   > Manual check pending in docs/MANUAL_QA.md
-- [ ] **M0.6 Logging.** Add `Log` with `os.Logger` categories: app, audio, transcription, notes, dictation, storage, licensing. The subsystem is the bundle ID. Never log transcript or dictation text at `.info` or above; use `privacy: .private`.
+- [x] **M0.6 Logging.** Add `Log` with `os.Logger` categories: app, audio, transcription, notes, dictation, storage, licensing. The subsystem is the bundle ID. Never log transcript or dictation text at `.info` or above; use `privacy: .private`.
   - *Files:* `Packages/VoiceCore/Sources/VoiceCore/Support/Log.swift`
   - *Done when:* the app logs "launched" and it appears in `log stream --predicate 'subsystem == "com.example.voice"'`.
 - [ ] **M0.7 CI build.** Add a GitHub Actions workflow on a `macos-15` runner, or the newest available. It runs on push and pull request: select the latest Xcode, run `scripts/bootstrap.sh`, then `lint.sh`, `build.sh` and `test.sh`. Cache SwiftPM.
