@@ -34,6 +34,8 @@ struct OnboardingWindow: View {
             PermissionStepView(permission: .accessibility, model: model)
         case .model:
             ModelDownloadStep(model: model)
+        case .notesModel:
+            NotesModelDownloadStep(model: model)
         case .done:
             textStep(
                 title: "You're set",

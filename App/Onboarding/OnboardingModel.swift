@@ -19,15 +19,17 @@ final class OnboardingModel: ObservableObject {
     @Published private(set) var statuses: OnboardingFlow.Statuses
 
     @Published private(set) var download: ModelDownloadState = .idle
+    @Published private(set) var notesDownload: ModelDownloadState = .idle
 
     let models: ModelManager
     private let service: PermissionsService
     private var pollTimer: Timer?
     private var downloadTask: Task<Void, Never>?
+    private var notesDownloadTask: Task<Void, Never>?
 
     init(
         service: PermissionsService = PermissionsService(),
-        models: ModelManager = ModelManager(paths: .current())
+        models: ModelManager = ModelManager(paths: .current(), llmDownloader: HubLLMDownloader())
     ) {
         self.service = service
         self.models = models
@@ -37,8 +39,10 @@ final class OnboardingModel: ObservableObject {
         // After the screen-recording relaunch, resume where the user left off instead of at Welcome.
         let started = UserDefaults.standard.bool(forKey: Self.startedKey)
         self.download = modelReady ? .finished : .idle
+        let notesReady = models.isLLMDownloaded(models.selectedLLMVariant)
+        self.notesDownload = notesReady ? .finished : .idle
         self.flow = started
-            ? OnboardingFlow.resuming(statuses: statuses, modelReady: modelReady)
+            ? OnboardingFlow.resuming(statuses: statuses, modelReady: modelReady, notesModelReady: notesReady)
             : OnboardingFlow()
     }
 
@@ -78,13 +82,14 @@ final class OnboardingModel: ObservableObject {
     func next() {
         UserDefaults.standard.set(true, forKey: Self.startedKey)
         refresh()
-        flow.next(statuses: statuses, modelReady: isModelReady)
+        flow.next(statuses: statuses, modelReady: isModelReady, notesModelReady: isNotesModelReady)
         markCompletedIfDone()
     }
 
     func skip() {
         refresh()
-        flow.skip(statuses: statuses, modelReady: isModelReady)
+        notesDownloadTask?.cancel()
+        flow.skip(statuses: statuses, modelReady: isModelReady, notesModelReady: isNotesModelReady)
         markCompletedIfDone()
     }
 
@@ -118,6 +123,47 @@ final class OnboardingModel: ObservableObject {
                 self?.finishDownload(cancelled ? .cancelled : .failed(error.localizedDescription))
             }
         }
+    }
+
+    var isNotesModelReady: Bool {
+        models.isLLMDownloaded(models.selectedLLMVariant)
+    }
+
+    func startNotesModelDownload() {
+        guard notesDownloadTask == nil else {
+            return
+        }
+        notesDownload = .downloading(0)
+        let variant = models.selectedLLMVariant
+        notesDownloadTask = Task { [weak self, models] in
+            do {
+                try await models.downloadLLM(variant) { fraction in
+                    Task { @MainActor in
+                        self?.reportNotesProgress(fraction)
+                    }
+                }
+                self?.finishNotesDownload(.finished)
+            } catch {
+                let cancelled = error is CancellationError
+                    || (error as? URLError)?.code == .cancelled || Task.isCancelled
+                self?.finishNotesDownload(cancelled ? .cancelled : .failed(error.localizedDescription))
+            }
+        }
+    }
+
+    func cancelNotesModelDownload() {
+        notesDownloadTask?.cancel()
+    }
+
+    private func reportNotesProgress(_ fraction: Double) {
+        if case .downloading = notesDownload {
+            notesDownload = .downloading(fraction)
+        }
+    }
+
+    private func finishNotesDownload(_ state: ModelDownloadState) {
+        notesDownloadTask = nil
+        notesDownload = state
     }
 
     func cancelModelDownload() {

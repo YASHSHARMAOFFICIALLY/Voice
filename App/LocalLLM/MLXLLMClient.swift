@@ -23,8 +23,6 @@ enum MLXLLMError: LocalizedError {
 /// MLX needs Metal shaders that only Xcode builds, so this lives in the app target behind
 /// VoiceCore's `LLMClient`.
 actor MLXLLMClient: LLMClient {
-    static let defaultRepo = "mlx-community/Qwen3-4B-Instruct-2507-4bit"
-    static let fallbackRepo = "mlx-community/Llama-3.2-3B-Instruct-4bit"
     static let temperature: Float = 0.2
 
     private let directory: URL
@@ -32,15 +30,6 @@ actor MLXLLMClient: LLMClient {
 
     init(directory: URL) {
         self.directory = directory
-    }
-
-    /// `Models/llm/<org>/<name>` under the data root.
-    static func directory(for repo: String, paths: AppPaths) -> URL {
-        paths.llmModelsDir.appendingPathComponent(repo, isDirectory: true)
-    }
-
-    static func defaultDirectory(paths: AppPaths) -> URL {
-        directory(for: defaultRepo, paths: paths)
     }
 
     var isLoaded: Bool {

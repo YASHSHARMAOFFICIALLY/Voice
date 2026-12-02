@@ -40,6 +40,47 @@ public struct WhisperVariant: Equatable, Hashable, Sendable, Identifiable {
     }
 }
 
+/// A local notes model from the `mlx-community` organization on Hugging Face.
+public struct LLMVariant: Equatable, Hashable, Sendable, Identifiable {
+    /// The Hugging Face repository, for example `mlx-community/Llama-3.2-3B-Instruct-4bit`.
+    public let repo: String
+    public let displayName: String
+    /// Approximate download size.
+    public let sizeBytes: Int64
+
+    public var id: String { repo }
+
+    public var formattedSize: String {
+        ByteCountFormatter.string(fromByteCount: sizeBytes, countStyle: .file)
+    }
+
+    public static let qwen = LLMVariant(
+        repo: "mlx-community/Qwen3-4B-Instruct-2507-4bit",
+        displayName: "Qwen3 4B",
+        sizeBytes: 2_300_000_000
+    )
+    public static let llama = LLMVariant(
+        repo: "mlx-community/Llama-3.2-3B-Instruct-4bit",
+        displayName: "Llama 3.2 3B",
+        sizeBytes: 1_800_000_000
+    )
+    public static let all: [LLMVariant] = [.qwen, .llama]
+
+    public static func named(_ repo: String) -> LLMVariant? {
+        all.first { $0.repo == repo }
+    }
+}
+
+/// Downloads every file of a Hugging Face model repository into `folder`. The app target
+/// implements this with the MLX hub client; the request carries no user content.
+public protocol LLMModelDownloading: Sendable {
+    func download(
+        repo: String,
+        to folder: URL,
+        progress: @escaping @Sendable (Double) -> Void
+    ) async throws
+}
+
 /// Downloads one model variant into `downloadBase` and returns the model folder.
 public protocol WhisperModelDownloading: Sendable {
     func download(
@@ -91,17 +132,23 @@ public final class ModelManager: @unchecked Sendable {
     private let defaults: UserDefaults
     private let downloader: WhisperModelDownloading
     private let physicalMemory: UInt64
+    private let llmDownloader: LLMModelDownloading?
+
+    public static let selectedLLMKey = "llmVariant"
+    static let llmRequiredItems = ["config.json", "tokenizer.json"]
 
     public init(
         paths: AppPaths,
         defaults: UserDefaults = .standard,
         downloader: WhisperModelDownloading = WhisperKitDownloader(),
-        physicalMemory: UInt64 = ProcessInfo.processInfo.physicalMemory
+        physicalMemory: UInt64 = ProcessInfo.processInfo.physicalMemory,
+        llmDownloader: LLMModelDownloading? = nil
     ) {
         self.paths = paths
         self.defaults = defaults
         self.downloader = downloader
         self.physicalMemory = physicalMemory
+        self.llmDownloader = llmDownloader
     }
 
     /// 16 GB or more gets the turbo model; smaller Macs get `small`.
@@ -165,4 +212,70 @@ public final class ModelManager: @unchecked Sendable {
         }
         try FileManager.default.removeItem(at: folder)
     }
+
+    // MARK: Notes model (local LLM)
+
+    /// 16 GB or more gets Qwen3 4B; smaller Macs get the lighter Llama 3.2 3B.
+    public static func defaultLLMVariant(physicalMemory: UInt64) -> LLMVariant {
+        physicalMemory >= turboMinimumMemory ? .qwen : .llama
+    }
+
+    public var defaultLLMVariant: LLMVariant {
+        Self.defaultLLMVariant(physicalMemory: physicalMemory)
+    }
+
+    public var selectedLLMVariant: LLMVariant {
+        get {
+            defaults.string(forKey: Self.selectedLLMKey).flatMap(LLMVariant.named) ?? defaultLLMVariant
+        }
+        set {
+            defaults.set(newValue.repo, forKey: Self.selectedLLMKey)
+        }
+    }
+
+    /// `Models/llm/<org>/<name>`.
+    public func llmFolder(_ variant: LLMVariant) -> URL {
+        paths.llmModelsDir.appendingPathComponent(variant.repo, isDirectory: true)
+    }
+
+    /// True once a download has finished, the config and tokenizer are on disk, and there is at
+    /// least one weights file.
+    public func isLLMDownloaded(_ variant: LLMVariant) -> Bool {
+        let folder = llmFolder(variant)
+        let files = FileManager.default
+        let hasRequired = ([Self.completeMarker] + Self.llmRequiredItems).allSatisfy { item in
+            files.fileExists(atPath: folder.appendingPathComponent(item).path)
+        }
+        let contents = (try? files.contentsOfDirectory(atPath: folder.path)) ?? []
+        return hasRequired && contents.contains { $0.hasSuffix(".safetensors") }
+    }
+
+    /// Downloads the notes model. Files already fetched by an earlier attempt are reused.
+    @discardableResult
+    public func downloadLLM(
+        _ variant: LLMVariant,
+        progress: @escaping @Sendable (Double) -> Void = { _ in }
+    ) async throws -> URL {
+        guard let llmDownloader else {
+            throw ModelManagerError.noLLMDownloader
+        }
+        let folder = try paths.ensure(llmFolder(variant))
+        try await llmDownloader.download(repo: variant.repo, to: folder, progress: progress)
+        try Task.checkCancellation()
+        try Data().write(to: folder.appendingPathComponent(Self.completeMarker))
+        Log.notes.notice("Downloaded notes model \(variant.repo, privacy: .public)")
+        return folder
+    }
+
+    public func deleteLLM(_ variant: LLMVariant) throws {
+        let folder = llmFolder(variant)
+        guard FileManager.default.fileExists(atPath: folder.path) else {
+            return
+        }
+        try FileManager.default.removeItem(at: folder)
+    }
+}
+
+public enum ModelManagerError: Error, Equatable {
+    case noLLMDownloader
 }

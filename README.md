@@ -67,8 +67,9 @@ docs/                    MANUAL_QA.md (checks that need a human)
 ## Data on disk
 
 Everything is stored under `~/Library/Application Support/Voice/`: `voice.sqlite` and
-`Recordings/<meeting-uuid>/mic.caf` and `system.caf` (16 kHz mono 16-bit PCM), and `Models/whisper/` for the
-speech model. Once a meeting is transcribed its recordings are converted to `mic.m4a` and `system.m4a`
+`Recordings/<meeting-uuid>/mic.caf` and `system.caf` (16 kHz mono 16-bit PCM), `Models/whisper/` for the
+speech model and `Models/llm/<org>/<model>/` for the optional local notes model (Qwen3 4B on Macs with
+16 GB or more, Llama 3.2 3B below that). Once a meeting is transcribed its recordings are converted to `mic.m4a` and `system.m4a`
 (AAC, 48 kbps); a CAF is deleted only after its m4a is verified.
 
 ## Transcription

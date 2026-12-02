@@ -212,12 +212,26 @@ Result: _pending_
 
 ## M5.2 MLX local client
 
-Needs a Debug build and the notes model on disk at
-`~/Library/Application Support/Voice/Models/llm/mlx-community/Qwen3-4B-Instruct-2507-4bit`
-(downloaded by the onboarding step from M5.3, or copied there by hand).
+Needs a Debug build and the notes model on disk under
+`~/Library/Application Support/Voice/Models/llm/mlx-community/` (downloaded by the onboarding step
+from M5.3). The test uses the selected notes model: Qwen3 4B on Macs with 16 GB or more, Llama 3.2 3B
+below that.
 
 1. Turn Wi-Fi off.
 2. Menu bar → Debug → "LLM smoke test".
 3. Expected: after a few seconds an alert shows a sensible one-line greeting of about five words. Without the model the alert says the notes model is not downloaded.
+
+Result: _pending_
+
+## M5.3 LLM model management
+
+1. Reset onboarding (`defaults delete` the app's domain) and launch a Debug build.
+2. Go through the steps to "Download notes model (~… GB)", after the speech model step.
+3. Click Skip. Expected: onboarding finishes and nothing is downloaded.
+4. Reopen onboarding from Permissions…, reach the step again and click Download. Expected: the
+   progress bar advances, Cancel then Resume continues without starting over, and it ends on
+   "Model downloaded".
+5. Expected on disk: `Models/llm/mlx-community/<model>/` holds `config.json`, `tokenizer.json`,
+   `*.safetensors` and `.voice-download-complete`.
 
 Result: _pending_

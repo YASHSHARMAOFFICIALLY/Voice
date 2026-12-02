@@ -409,9 +409,10 @@ Each task uses this format: **ID Title.** Description. *Files:* the files it lik
   - *Files:* `project.yml`, `App/LocalLLM/MLXLLMClient.swift`
   - *Done when:* (manual) a DEBUG menu item "LLM smoke test" returns a sensible one-line answer to "Say hi in 5 words" offline.
   > Manual check pending in docs/MANUAL_QA.md
-- [ ] **M5.3 LLM model management.** Extend ModelManager with the LLM variants (default and fallback from §2.1), download through the MLX hub API with progress, and delete. Add an optional onboarding step, "Download notes model (~2.3 GB)", which the user can skip.
+- [x] **M5.3 LLM model management.** Extend ModelManager with the LLM variants (default and fallback from §2.1), download through the MLX hub API with progress, and delete. Add an optional onboarding step, "Download notes model (~2.3 GB)", which the user can skip.
   - *Files:* `VoiceCore/Transcription/ModelManager.swift`, `App/Onboarding/ModelDownloadStep.swift`, tests
   - *Done when:* tests cover the default LLM choice by RAM and the downloaded-state detection. (Manual) the step downloads the model and can be skipped.
+  > Manual check pending in docs/MANUAL_QA.md
 - [ ] **M5.4 Notes schema and NotesParser.** Add `MeetingNotes: Codable { title, summary: [String], decisions: [String], actionItems: [{text, owner?, due?}] }`. The parser strips code fences, extracts the first balanced `{…}`, decodes, and validates that there are no empty strings and no more than 20 items per list. It returns a typed error carrying the reason, so the caller can retry once with that reason in the prompt.
   - *Files:* `VoiceCore/Notes/MeetingNotes.swift`, `VoiceCore/Notes/NotesParser.swift`, tests
   - *Done when:* tests cover clean JSON, fenced JSON, prose before the JSON, trailing commas rejected with a reason, and missing optional fields.

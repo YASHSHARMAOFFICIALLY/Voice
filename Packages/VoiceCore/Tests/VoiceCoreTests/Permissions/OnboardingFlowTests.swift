@@ -127,4 +127,24 @@ final class OnboardingFlowTests: XCTestCase {
         XCTAssertEqual(OnboardingFlow.resuming(statuses: all, modelReady: false).step, .model)
         XCTAssertEqual(OnboardingFlow.resuming(statuses: all, modelReady: true).step, .done)
     }
+
+    func testNotesModelStepIsOptionalAndFollowsTheSpeechModel() {
+        var flow = OnboardingFlow(step: .model)
+        flow.next(statuses: all, modelReady: true, notesModelReady: false)
+        XCTAssertEqual(flow.step, .notesModel)
+        XCTAssertTrue(flow.step.isSkippable)
+        XCTAssertTrue(flow.canAdvance(statuses: all))
+        flow.skip(statuses: all, modelReady: true, notesModelReady: false)
+        XCTAssertEqual(flow.step, .done)
+    }
+
+    func testNotesModelStepIsLeftOutWhenAlreadyDownloaded() {
+        var flow = OnboardingFlow(step: .model)
+        flow.next(statuses: all, modelReady: true, notesModelReady: true)
+        XCTAssertEqual(flow.step, .done)
+        XCTAssertEqual(
+            OnboardingFlow.resuming(statuses: all, modelReady: true, notesModelReady: false).step,
+            .notesModel
+        )
+    }
 }

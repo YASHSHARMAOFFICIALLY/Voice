@@ -27,7 +27,8 @@ struct DebugMenu: View {
         Task {
             let alert = NSAlert()
             do {
-                let directory = MLXLLMClient.defaultDirectory(paths: AppPaths.current())
+                let models = ModelManager(paths: .current())
+                let directory = models.llmFolder(models.selectedLLMVariant)
                 let client = MLXLLMClient(directory: directory)
                 let request = LLMRequest(
                     system: "You are a helpful assistant.",
