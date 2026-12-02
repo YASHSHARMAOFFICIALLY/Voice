@@ -116,6 +116,20 @@ final class SearchServiceTests: XCTestCase {
         XCTAssertEqual(try search.search("pricing").map(\.meetingID), ["standup"])
     }
 
+    func testSearchIsFastWithAHundredMeetings() throws {
+        for index in 0..<100 {
+            let lines = (0..<200).map {
+                ($0 * 9000, "Point \($0) about topic\(index % 10): follow up next week.")
+            }
+            try add("seed-\(index)", title: "Seeded meeting \(index)", lines: lines)
+        }
+        let start = Date()
+        let results = try search.search("topic7")
+        let elapsed = Date().timeIntervalSince(start)
+        XCTAssertEqual(results.count, 10)
+        XCTAssertLessThan(elapsed, 0.2)
+    }
+
     func testMigrationIndexesRowsThatAlreadyExist() throws {
         let queue = try DatabaseQueue()
         var migrator = AppDatabase.migrator

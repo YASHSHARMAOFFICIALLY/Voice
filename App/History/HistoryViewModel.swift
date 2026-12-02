@@ -7,6 +7,11 @@ import VoiceCore
 final class HistoryViewModel: ObservableObject {
     @Published private(set) var meetings: [Meeting] = []
     @Published var selection: String?
+    @Published var query = "" {
+        didSet { runSearch() }
+    }
+    /// Nil while the search field is empty, so the grouped list shows.
+    @Published private(set) var results: [SearchResult]?
 
     private let services: AppServices
     private var observation: AnyDatabaseCancellable?
@@ -37,6 +42,23 @@ final class HistoryViewModel: ObservableObject {
                 }
             }
         )
+    }
+
+    private func runSearch() {
+        guard SearchService.ftsQuery(query) != nil, let database = services.database else {
+            results = nil
+            return
+        }
+        results = (try? SearchService(database: database).search(query)) ?? []
+    }
+
+    func meeting(_ id: String) -> Meeting? {
+        meetings.first { $0.id == id }
+    }
+
+    /// Where the transcript should scroll to for the selected meeting: its first search hit.
+    var selectedHitMs: Int? {
+        results?.first { $0.meetingID == selection }?.startMs
     }
 
     func stop() {

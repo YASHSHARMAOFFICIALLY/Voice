@@ -7,23 +7,72 @@ struct MeetingListView: View {
 
     var body: some View {
         List(selection: $model.selection) {
-            ForEach(model.sections) { section in
-                Section(section.group.title) {
-                    ForEach(section.meetings) { meeting in
-                        MeetingRow(meeting: meeting) {
-                            model.retry(meeting)
+            if let results = model.results {
+                ForEach(results) { result in
+                    if let meeting = model.meeting(result.meetingID) {
+                        SearchResultRow(meeting: meeting, result: result)
+                            .tag(meeting.id)
+                    }
+                }
+            } else {
+                ForEach(model.sections) { section in
+                    Section(section.group.title) {
+                        ForEach(section.meetings) { meeting in
+                            MeetingRow(meeting: meeting) {
+                                model.retry(meeting)
+                            }
+                            .tag(meeting.id)
                         }
-                        .tag(meeting.id)
                     }
                 }
             }
         }
+        .searchable(text: $model.query, placement: .sidebar, prompt: "Search meetings")
         .overlay {
-            if model.meetings.isEmpty {
+            if let results = model.results, results.isEmpty {
+                Text("No meetings match.")
+                    .foregroundStyle(.secondary)
+            } else if model.meetings.isEmpty {
                 Text("Your meetings will appear here.")
                     .foregroundStyle(.secondary)
             }
         }
+    }
+}
+
+struct SearchResultRow: View {
+    let meeting: Meeting
+    let result: SearchResult
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Text(meeting.title)
+                .lineLimit(1)
+            Text(Self.highlighted(result.snippet))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .lineLimit(2)
+        }
+        .padding(.vertical, 2)
+    }
+
+    /// Turns the snippet's highlight markers into bold, primary-coloured text.
+    static func highlighted(_ snippet: String) -> AttributedString {
+        var output = AttributedString()
+        var rest = Substring(snippet)
+        while let start = rest.range(of: SearchService.highlightStart) {
+            output += AttributedString(String(rest[..<start.lowerBound]))
+            rest = rest[start.upperBound...]
+            guard let end = rest.range(of: SearchService.highlightEnd) else {
+                break
+            }
+            var hit = AttributedString(String(rest[..<end.lowerBound]))
+            hit.font = .caption.bold()
+            hit.foregroundColor = .primary
+            output += hit
+            rest = rest[end.upperBound...]
+        }
+        return output + AttributedString(String(rest))
     }
 }
 

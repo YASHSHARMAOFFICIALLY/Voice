@@ -14,6 +14,9 @@ struct DebugMenu: View {
                 recordTenSeconds()
             }
             .disabled(isRecording)
+            Button("Seed 100 fake meetings") {
+                DebugSeeder.seed(count: 100)
+            }
             Button(isTestingLLM ? "Running LLM…" : "LLM smoke test") {
                 runLLMSmokeTest()
             }
@@ -78,6 +81,49 @@ enum DebugRecorder {
             NSWorkspace.shared.activateFileViewerSelecting([paths.recordingsDir(meetingID)])
         } catch {
             Log.audio.error("Debug recording failed: \(error.localizedDescription, privacy: .public)")
+        }
+    }
+}
+
+/// Fills the database with fake meetings, for checking search speed and list scrolling.
+enum DebugSeeder {
+    private static let topics = [
+        "budget", "hiring", "roadmap", "pricing", "onboarding", "security review", "launch plan",
+        "customer feedback", "infrastructure", "quarterly goals"
+    ]
+
+    static func seed(count: Int) {
+        guard let database = AppServices.shared.database else {
+            return
+        }
+        let meetings = MeetingStore(database: database)
+        let transcripts = TranscriptStore(database: database)
+        let now = Date()
+        for index in 0..<count {
+            let topic = topics[index % topics.count]
+            let start = now.addingTimeInterval(-Double(index) * 9 * 3600 - 1800)
+            let id = "seed-\(UUID().uuidString)"
+            let segments = (0..<200).map { line in
+                TranscriptSegment(
+                    speaker: line.isMultiple(of: 2) ? TranscriptSegment.you : TranscriptSegment.others,
+                    startMs: line * 9000,
+                    endMs: line * 9000 + 8000,
+                    text: "Point \(line + 1) about the \(topic): we agreed to follow up next week."
+                )
+            }
+            do {
+                try meetings.create(Meeting(
+                    id: id,
+                    title: "Seeded \(topic) meeting \(index + 1)",
+                    startedAt: start,
+                    endedAt: start.addingTimeInterval(1800),
+                    status: .ready
+                ))
+                try transcripts.append(segments, meetingID: id)
+            } catch {
+                Log.storage.error("Seeding failed: \(error.localizedDescription, privacy: .public)")
+                return
+            }
         }
     }
 }

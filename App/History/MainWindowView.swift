@@ -10,7 +10,7 @@ struct MainWindowView: View {
                 .navigationSplitViewColumnWidth(min: 220, ideal: 260)
         } detail: {
             if let meeting = history.selectedMeeting {
-                MeetingDetailView(meeting: meeting)
+                MeetingDetailView(meeting: meeting, scrollToMs: history.selectedHitMs)
                     .id(meeting.id)
             } else {
                 Text("Select a meeting")

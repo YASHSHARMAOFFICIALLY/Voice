@@ -3,6 +3,8 @@ import VoiceCore
 
 struct MeetingDetailView: View {
     let meeting: Meeting
+    /// The first search hit in the transcript, when the meeting was opened from a search.
+    var scrollToMs: Int?
     @StateObject private var model = MeetingDetailModel()
     @State private var title = ""
     @State private var tab = Tab.notes
@@ -32,11 +34,16 @@ struct MeetingDetailView: View {
             case .notes:
                 NotesTab(meeting: meeting, model: model)
             case .transcript:
-                TranscriptTab(segments: model.segments)
+                TranscriptTab(segments: model.segments, scrollToMs: scrollToMs)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .onAppear(perform: sync)
+        .onAppear {
+            sync()
+            if scrollToMs != nil {
+                tab = .transcript
+            }
+        }
         .onChange(of: meeting) { sync() }
     }
 

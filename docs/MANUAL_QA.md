@@ -257,3 +257,15 @@ Result: _pending_
 5. For a meeting without notes, "Generate notes" writes them; "Regenerate notes" replaces them.
 
 Result: _pending_
+
+## M6.4 Search UI
+
+1. In a DEBUG build choose Debug → "Seed 100 fake meetings", then open the main window.
+2. Type `budg` in the sidebar search field. Expected: results appear as you type, with no perceptible
+   delay (under 200 ms), each with a snippet in which the hit is bold.
+3. Click a result. Expected: the meeting opens on the Transcript tab, scrolled to the first hit, which
+   is highlighted.
+4. Search for a word said in a real past meeting. Expected: that meeting is found.
+5. Clear the field. Expected: the grouped list returns.
+
+Result: _pending_
