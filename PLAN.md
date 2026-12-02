@@ -599,6 +599,7 @@ Each task uses this format: **ID Title.** Description. *Files:* the files it lik
   5. Build the DMG with `hdiutil create`: the app plus an `/Applications` symlink, UDZO format
   6. `codesign` the DMG, notarize it and staple it
   7. `spctl -a -t open --context context:primary-signature -v` on the DMG
+  > BLOCKED (2026-12-02): `scripts/release.sh --dry-run` runs the archive, export, zip and DMG steps and produces `dist/Voice-0.1.0.dmg`; signing with Developer ID, notarization, stapling and the `spctl` check have never run. Needs: M10.2 unblocked plus a `voice-notary` notarytool keychain profile (see `docs/RELEASE.md`).
 
   The output is `dist/Voice-<version>.dmg`.
   - *Files:* `scripts/release.sh`, `App/Resources/ExportOptions.plist`, `docs/RELEASE.md`

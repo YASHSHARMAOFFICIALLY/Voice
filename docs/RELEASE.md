@@ -59,3 +59,44 @@ entitlements.
 
 Changing the bundle ID changes the UserDefaults domain and the Keychain service
 (`<bundleID>.secrets`), so pick it before the first release.
+
+## Building a release
+
+One-time setup on the release Mac:
+
+1. Signing, as above.
+2. Notarization credentials. Create an app-specific password at https://account.apple.com →
+   Sign-In and Security → App-Specific Passwords, then store it in the keychain:
+
+   ```sh
+   xcrun notarytool store-credentials voice-notary \
+     --apple-id you@example.com --team-id ABCDE12345 --password <app-specific-password>
+   ```
+
+Each release:
+
+```sh
+scripts/bump-version.sh 1.2.0
+git commit -am "chore: version 1.2.0"
+scripts/release.sh
+```
+
+`scripts/release.sh` empties `dist/` and then:
+
+1. archives the Release configuration,
+2. exports it with `App/Resources/ExportOptions.plist` (method `developer-id`),
+3. zips the app and submits it to the notary service, waiting for the result,
+4. staples the ticket to the app,
+5. builds `dist/Voice-<version>.dmg` (UDZO) holding the app and an `/Applications` link,
+6. signs, notarizes and staples the DMG,
+7. runs `spctl -a -t open --context context:primary-signature -v` on it.
+
+Expected last lines: `accepted`, `source=Notarized Developer ID`, then
+`Release ready: dist/Voice-1.2.0.dmg`.
+
+`scripts/release.sh --dry-run` needs no credentials. It runs the archive and DMG steps with an ad-hoc
+signature and skips notarization, stapling and the Gatekeeper check. Use it to test packaging; never
+ship its output.
+
+If notarization fails, read the log:
+`xcrun notarytool log <submission-id> --keychain-profile voice-notary`.
