@@ -287,9 +287,10 @@ Each task uses this format: **ID Title.** Description. *Files:* the files it lik
   - *Files:* `App/Onboarding/OnboardingWindow.swift`, `App/Onboarding/PermissionStepView.swift`
   - *Done when:* (manual) on a fresh TCC state (`tccutil reset All com.example.voice`), every step can be completed, the app relaunches after the screen-recording grant, and onboarding resumes at the next step.
   > Manual check pending in docs/MANUAL_QA.md
-- [ ] **M1.5 First run and re-entry.** Show onboarding on first launch, tracked by the `hasCompletedOnboarding` key. Add a menu item "Permissions…" that reopens it. The menu bar icon shows a warning badge, and the menu shows "Fix permissions", when the microphone is not granted.
+- [x] **M1.5 First run and re-entry.** Show onboarding on first launch, tracked by the `hasCompletedOnboarding` key. Add a menu item "Permissions…" that reopens it. The menu bar icon shows a warning badge, and the menu shows "Fix permissions", when the microphone is not granted.
   - *Files:* `App/AppDelegate.swift`, `App/MenuBar/MenuBarView.swift`
   - *Done when:* (manual) the second launch skips onboarding, and revoking the mic in System Settings shows the badge within 5 s of opening the menu.
+  > Manual check pending in docs/MANUAL_QA.md
 
 ### M2 — Mic and system audio capture to file
 

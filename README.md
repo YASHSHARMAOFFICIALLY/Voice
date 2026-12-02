@@ -55,6 +55,7 @@ project.yml              XcodeGen project definition
 scripts/                 bootstrap, build, test, lint
 App/                     app target: SwiftUI, AppKit glue, system integration
   MenuBar/ History/      menu bar extra, main window
+  Onboarding/            permissions walkthrough
   Resources/             Info.plist, entitlements
 Packages/VoiceCore/      Swift package with all unit-testable logic and its tests
 docs/                    MANUAL_QA.md (checks that need a human)
@@ -68,4 +69,5 @@ real calls, hardware) are listed in [docs/MANUAL_QA.md](docs/MANUAL_QA.md).
 | Milestone | State |
 |---|---|
 | M0 Project setup | done (M0.5 manual check pending) |
-| M1 Permissions and onboarding | in progress |
+| M1 Permissions and onboarding | done (manual checks pending) |
+| M2 Mic and system audio capture | in progress |
