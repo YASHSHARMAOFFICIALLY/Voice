@@ -33,3 +33,28 @@ Result: _pending_
    The audio is processed on this Mac and stays on this Mac."
 
 Result: _pending_
+
+## M1.4 Onboarding window UI
+
+1. Quit Voice. Run `tccutil reset All com.example.voice` and
+   `defaults delete com.example.voice` (ignore "not found").
+2. Launch. Expect the "Welcome to Voice" window. Click Continue.
+3. Microphone: click Grant, allow the dialog. Expect a green check within 1 s and Continue to enable.
+4. Screen & System Audio Recording: click Grant, enable Voice in System Settings, click Quit & Reopen.
+   Expect the app to relaunch and onboarding to resume at Accessibility (not at Welcome).
+5. Accessibility: click Grant, enable Voice in System Settings. Expect a green check within 1 s.
+6. Continue. Expect the "You're set" screen; Close dismisses the window.
+7. Repeat from step 1 but click Skip on the screen-recording and accessibility steps. Expect to reach
+   "You're set".
+
+Result: _pending_
+
+## M1.5 First run and re-entry
+
+1. After completing onboarding once, quit and relaunch. Expect no onboarding window.
+2. Choose "Permissions…" from the menu. Expect onboarding to reopen at Welcome.
+3. Turn the microphone off for Voice in System Settings → Privacy & Security → Microphone. Open the
+   menu. Expect the menu bar icon to change to a warning triangle within 5 s and a "Fix permissions"
+   item at the top of the menu, which opens onboarding.
+
+Result: _pending_
