@@ -94,6 +94,13 @@ used only when "Use cloud AI" is on **and** your API key for it is in the Keycha
 with the notes and shown as "Processed on this Mac" or "Sent to Anthropic (your key)". The cloud setting
 and key entry arrive with Settings (M8), so today notes are always written on this Mac.
 
+## History and search
+
+The main window lists every meeting under Today, Yesterday, Previous 7 days and Earlier and updates live
+while a meeting is processed. The detail pane shows the notes (lines added by AI are grey), the summary,
+decisions, checkable action items and the transcript. Titles, notes and transcripts are indexed with
+SQLite FTS5 (`SearchService`); a search matches word prefixes and ignores case and accents.
+
 ## Status
 
 Progress is tracked by the checkboxes in [PLAN.md](PLAN.md). Checks that need a human (permission dialogs,

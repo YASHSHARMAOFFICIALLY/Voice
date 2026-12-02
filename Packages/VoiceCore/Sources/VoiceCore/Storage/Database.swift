@@ -46,6 +46,9 @@ public struct AppDatabase: Sendable {
         migrator.registerMigration("v3") { db in
             try createNotes(db)
         }
+        migrator.registerMigration("v4") { db in
+            try createSearch(db)
+        }
         return migrator
     }
 
@@ -83,6 +86,23 @@ public struct AppDatabase: Sendable {
             table.column("done", .boolean).notNull().defaults(to: false)
         }
         try db.create(index: "actionItems_meetingId", on: "actionItems", columns: ["meetingId"])
+    }
+
+    /// Full-text indexes, kept in step with their tables by triggers. Rows that exist before the
+    /// migration are indexed by `synchronize`.
+    private static func createSearch(_ db: Database) throws {
+        try db.create(virtualTable: "segmentsFts", using: FTS5()) { table in
+            table.synchronize(withTable: "segments")
+            table.tokenizer = .unicode61(diacritics: .remove)
+            table.column("text")
+        }
+        try db.create(virtualTable: "meetingsFts", using: FTS5()) { table in
+            table.synchronize(withTable: "meetings")
+            table.tokenizer = .unicode61(diacritics: .remove)
+            table.column("title")
+            table.column("userNotes")
+            table.column("enhancedNotes")
+        }
     }
 
     private static func createSegments(_ db: Database) throws {
