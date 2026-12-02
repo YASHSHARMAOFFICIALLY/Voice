@@ -511,7 +511,7 @@ Each task uses this format: **ID Title.** Description. *Files:* the files it lik
 - [x] **M7.9 End-to-end wiring and dictation history.** Wire hotkey → recorder → transcriber (shared warm model) → cleaner → rewrite → inserter. Add migration v5 `dictations`, keeping the last 200 and pruning on insert. Add the menu item "Paste last dictation". History can be turned off in M8.10.
   - *Files:* `App/Dictation/DictationController.swift`, `VoiceCore/Storage/DictationStore.swift`, tests (pruning)
   - *Done when:* the pruning test keeps exactly 200. (Manual) dictating "um so this is a test new line second line" into TextEdit gives "So this is a test.\nSecond line."
-- [ ] **M7.10 Latency instrumentation.** Log the stages: key-up → transcribed → cleaned → inserted, and store `latencyMs`. Add a DEBUG menu item "Show dictation latency stats" that shows p50 and p90.
+- [x] **M7.10 Latency instrumentation.** Log the stages: key-up → transcribed → cleaned → inserted, and store `latencyMs`. Add a DEBUG menu item "Show dictation latency stats" that shows p50 and p90.
   - *Files:* `App/Dictation/DictationController.swift`, `VoiceCore/Storage/DictationStore.swift`
   - *Done when:* (manual) a 10 s utterance has p50 key-up→inserted under 1.5 s on an M1 with the turbo model and a warm model. Record the numbers in `docs/PERFORMANCE.md`.
 

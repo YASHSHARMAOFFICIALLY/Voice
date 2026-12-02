@@ -388,3 +388,10 @@ Needs a downloaded speech model, microphone permission and Accessibility.
 6. Also run the checks listed under M7.4, M7.5, M7.7 and M7.8.
 
 Result: _pending_
+
+## M7.10 Dictation latency
+
+Follow "Dictation latency" in `docs/PERFORMANCE.md` and fill in its table.
+Expected: p50 under 1.5 s for a 10 s utterance on an M1 with the turbo model, warm.
+
+Result: _pending_

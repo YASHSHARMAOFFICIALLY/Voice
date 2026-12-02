@@ -92,9 +92,43 @@ public struct DictationStore: Sendable {
         }
     }
 
+    /// p50 and p90 of key-up → inserted over the stored dictations, or nil when none has a latency.
+    public func latencyStats() throws -> LatencyStats? {
+        let values = try writer.read { db in
+            try Int.fetchAll(db, sql: "SELECT latencyMs FROM dictations WHERE latencyMs IS NOT NULL")
+        }
+        return LatencyStats(values)
+    }
+
     public func deleteAll() throws {
         _ = try writer.write { db in
             try Dictation.deleteAll(db)
         }
+    }
+}
+
+public struct LatencyStats: Equatable, Sendable {
+    public let count: Int
+    public let p50Ms: Int
+    public let p90Ms: Int
+
+    public init?(_ values: [Int]) {
+        guard !values.isEmpty else {
+            return nil
+        }
+        let sorted = values.sorted()
+        count = sorted.count
+        p50Ms = Self.percentile(sorted, 0.5)
+        p90Ms = Self.percentile(sorted, 0.9)
+    }
+
+    /// Nearest-rank percentile of an ascending list.
+    static func percentile(_ sorted: [Int], _ fraction: Double) -> Int {
+        let rank = Int((fraction * Double(sorted.count)).rounded(.up))
+        return sorted[min(sorted.count - 1, max(0, rank - 1))]
+    }
+
+    public var summary: String {
+        "\(count) dictations · p50 \(p50Ms) ms · p90 \(p90Ms) ms"
     }
 }

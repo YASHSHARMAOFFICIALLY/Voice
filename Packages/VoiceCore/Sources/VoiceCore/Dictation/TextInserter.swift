@@ -35,6 +35,8 @@ public final class TextInserter {
     private let isAccessibilityGranted: () -> Bool
     private let postPaste: () -> Void
     private let restoreDelay: TimeInterval
+    /// When ⌘V was last posted. The clipboard restore that follows is not part of the latency.
+    public private(set) var lastPasteDate: Date?
 
     public init(
         pasteboard: NSPasteboard = .general,
@@ -63,6 +65,7 @@ public final class TextInserter {
         let snapshot = PasteboardSnapshot(of: pasteboard)
         let ourChange = write(text)
         postPaste()
+        lastPasteDate = Date()
         try? await Task.sleep(for: .seconds(restoreDelay))
         // If something else was copied meanwhile, that newer content wins.
         if pasteboard.changeCount == ourChange {

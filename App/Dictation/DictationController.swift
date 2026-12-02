@@ -116,6 +116,8 @@ final class DictationController: ObservableObject {
 
     private func stopAndTranscribe() {
         stopTick()
+        let keyUp = Date()
+        keyUpDate = keyUp
         let samples = recorder.stop()
         hud.show(.transcribing)
         hud.playSound(start: false)
@@ -132,7 +134,13 @@ final class DictationController: ObservableObject {
                 let segments = try await transcriber.transcribe(samples: samples, options: .init())
                 let raw = segments.map { $0.text.trimmingCharacters(in: .whitespaces) }
                     .joined(separator: " ")
+                let transcribed = Date()
                 let result = await rewriter.rewrite(raw, mode: mode)
+                // Timings only; never the text.
+                Log.dictation.notice("""
+                    Dictation stages: transcribed \(Self.ms(keyUp, transcribed)) ms, \
+                    cleaned \(Self.ms(keyUp, Date())) ms after key-up
+                    """)
                 guard !Task.isCancelled, let self else {
                     return
                 }
@@ -158,10 +166,19 @@ final class DictationController: ObservableObject {
     }
 
     private var rewriteSkipped = false
+    private var keyUpDate: Date?
+
+    private static func ms(_ from: Date, _ to: Date) -> Int {
+        Int(to.timeIntervalSince(from) * 1000)
+    }
 
     private func insert(_ text: String) async {
         let result = await paste(text)
-        if let pending {
+        if var pending {
+            if result == .pasted, let keyUpDate, let pasted = inserter.lastPasteDate {
+                pending.latencyMs = Self.ms(keyUpDate, pasted)
+                Log.dictation.notice("Dictation stages: inserted \(pending.latencyMs ?? 0) ms after key-up")
+            }
             do {
                 try services.dictations?.insert(pending)
             } catch {

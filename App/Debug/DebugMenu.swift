@@ -21,7 +21,20 @@ struct DebugMenu: View {
                 runLLMSmokeTest()
             }
             .disabled(isTestingLLM)
+            Button("Show dictation latency stats") {
+                showLatencyStats()
+            }
         }
+    }
+
+    /// p50 and p90 of key-up → inserted over the stored dictations.
+    private func showLatencyStats() {
+        let alert = NSAlert()
+        alert.messageText = "Dictation latency (key-up → inserted)"
+        let stats = try? AppServices.shared.dictations?.latencyStats()
+        alert.informativeText = stats?.summary ?? "No dictations measured yet."
+        NSApp.activate(ignoringOtherApps: true)
+        alert.runModal()
     }
 
     /// Asks the local model for a five-word greeting and shows the answer, or the error.

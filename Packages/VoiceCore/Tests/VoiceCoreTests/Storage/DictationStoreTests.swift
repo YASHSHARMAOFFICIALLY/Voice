@@ -80,4 +80,32 @@ final class DictationStoreTests: XCTestCase {
             )
         }
     }
+
+    func testLatencyStats() throws {
+        let store = try makeStore()
+        XCTAssertNil(try store.latencyStats())
+        for latency in [100, 200, 300, 400, 500, 600, 700, 800, 900, 1000] {
+            var item = dictation(latency)
+            item.latencyMs = latency
+            try store.insert(item)
+        }
+        var unmeasured = dictation(0)
+        unmeasured.latencyMs = nil
+        try store.insert(unmeasured)
+
+        let stats = try XCTUnwrap(try store.latencyStats())
+        XCTAssertEqual(stats, LatencyStats([1000, 900, 800, 700, 600, 500, 400, 300, 200, 100]))
+        XCTAssertEqual(stats.count, 10)
+        XCTAssertEqual(stats.p50Ms, 500)
+        XCTAssertEqual(stats.p90Ms, 900)
+        XCTAssertEqual(stats.summary, "10 dictations · p50 500 ms · p90 900 ms")
+    }
+
+    func testPercentilesOfSmallSamples() {
+        XCTAssertNil(LatencyStats([]))
+        XCTAssertEqual(LatencyStats([700])?.p50Ms, 700)
+        XCTAssertEqual(LatencyStats([700])?.p90Ms, 700)
+        XCTAssertEqual(LatencyStats([900, 100, 500])?.p50Ms, 500)
+        XCTAssertEqual(LatencyStats([900, 100, 500])?.p90Ms, 900)
+    }
 }
