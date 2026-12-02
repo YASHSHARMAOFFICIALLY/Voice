@@ -95,15 +95,9 @@ public final class RecordingSession: @unchecked Sendable {
         }
         micWriter?.close()
         systemWriter?.close()
-        let hasSystem = systemWriter != nil
-        let offsets = Self.offsets(
-            micHostTimeNs: mic.firstSampleHostTimeNs,
-            systemHostTimeNs: hasSystem ? system?.firstSampleHostTimeNs : nil
-        )
+        try saveOffsets()
         let endedAt = now()
         try store.update(meetingID) { meeting in
-            meeting.micOffsetMs = offsets.micMs
-            meeting.systemOffsetMs = offsets.systemMs
             meeting.endedAt = endedAt
         }
         self.meetingID = nil
@@ -115,6 +109,22 @@ public final class RecordingSession: @unchecked Sendable {
             throw MeetingStoreError.notFound(meetingID)
         }
         return meeting
+    }
+
+    /// Stores the track offsets known so far. Live transcription calls this before each pass, so
+    /// segments saved during the recording are already on the shared timeline.
+    public func saveOffsets() throws {
+        guard let meetingID else {
+            return
+        }
+        let offsets = Self.offsets(
+            micHostTimeNs: mic.firstSampleHostTimeNs,
+            systemHostTimeNs: systemWriter != nil ? system?.firstSampleHostTimeNs : nil
+        )
+        try store.update(meetingID) { meeting in
+            meeting.micOffsetMs = offsets.micMs
+            meeting.systemOffsetMs = offsets.systemMs
+        }
     }
 
     /// Each track's delay, in milliseconds, relative to whichever track produced audio first.

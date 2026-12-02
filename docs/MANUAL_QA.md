@@ -179,3 +179,12 @@ Allow notifications for Voice when asked on first launch.
 6. Turn the behaviors off and repeat steps 1 and 4 (a Settings toggle comes in M8.9):
    `defaults write com.example.voice promptOnCallDetected -bool NO` and
    `defaults write com.example.voice autoStopWhenCallEnds -bool NO`. Expected: no prompt, no auto-stop.
+
+## M4.6 Live transcription
+
+Needs the speech model downloaded and an Apple Silicon Mac (the target is an M1).
+
+1. Start a recording and keep audio going (talk, or play a podcast) for 10 minutes.
+2. While it records, watch progress: `sqlite3 ~/Library/Application\ Support/Voice/voice.sqlite "select micDoneMs, systemDoneMs from meetings order by startedAt desc limit 1"`. Both marks should grow about every 30 s and stay within about 70 s of the elapsed time.
+3. Stop the recording and time how long the menu shows "Transcribing…". Expected: the meeting's `status` is `ready` within 60 s.
+4. Read the transcript segments around a few chunk boundaries (every 25–35 s). Expected: no sentence is repeated or missing at a boundary.

@@ -37,6 +37,7 @@ final class MeetingController: ObservableObject {
     private var session: RecordingSession?
     private var timer: Timer?
     private var levelTimer: Timer?
+    private var liveTimer: Timer?
     private var saveTask: Task<Void, Never>?
     private var isLoadingFields = false
     private var processingCount = 0
@@ -101,6 +102,7 @@ final class MeetingController: ObservableObject {
                 state = .recording
                 updateLevelTimer()
                 startTimer(from: meeting.startedAt)
+                startLiveTranscription(of: meeting.id)
                 Log.app.notice("Recording started, system track: \(meeting.systemPath != nil)")
             } catch {
                 lastError = "Could not start recording: \(error.localizedDescription)"
@@ -116,6 +118,8 @@ final class MeetingController: ObservableObject {
         isChangingState = true
         timer?.invalidate()
         timer = nil
+        liveTimer?.invalidate()
+        liveTimer = nil
         saveFieldsNow()
         Task {
             defer { isChangingState = false }
@@ -207,6 +211,29 @@ final class MeetingController: ObservableObject {
         } else if !wanted {
             levelTimer?.invalidate()
             levelTimer = nil
+        }
+    }
+
+    /// Every 30 s, transcribes what has been recorded so far at low priority, so that only the
+    /// tail is left when the recording stops.
+    private func startLiveTranscription(of meetingID: String) {
+        liveTimer?.invalidate()
+        let timer = Timer(timeInterval: 30, repeats: true) { [weak self] _ in
+            Task { @MainActor in
+                self?.runLivePass(meetingID)
+            }
+        }
+        RunLoop.main.add(timer, forMode: .common)
+        liveTimer = timer
+    }
+
+    private func runLivePass(_ meetingID: String) {
+        guard isRecording, meeting?.id == meetingID, let processor = services.processor else {
+            return
+        }
+        try? session?.saveOffsets()
+        Task.detached(priority: .utility) {
+            await processor.transcribeLive(meetingID)
         }
     }
 

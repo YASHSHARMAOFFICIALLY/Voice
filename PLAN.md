@@ -384,9 +384,10 @@ Each task uses this format: **ID Title.** Description. *Files:* the files it lik
   - *Files:* `App/Meeting/CallPromptController.swift`, `App/AppDelegate.swift`
   - *Done when:* (manual) a Zoom test call shows the prompt, "Record" starts recording, and leaving the call stops it within 20 s.
   > Manual check pending in docs/MANUAL_QA.md
-- [ ] **M4.6 ChunkPlanner and live transcription.** While recording, every 30 s: read new frames of each CAF since that track's progress mark, cut at the lowest-energy 200 ms window between 25 and 35 s, and enqueue transcription at low priority. On stop, only the tail is left to transcribe. `ChunkPlanner` is a pure function from a frame count, an energy array and a progress mark to chunk ranges.
+- [x] **M4.6 ChunkPlanner and live transcription.** While recording, every 30 s: read new frames of each CAF since that track's progress mark, cut at the lowest-energy 200 ms window between 25 and 35 s, and enqueue transcription at low priority. On stop, only the tail is left to transcribe. `ChunkPlanner` is a pure function from a frame count, an energy array and a progress mark to chunk ranges.
   - *Files:* `VoiceCore/Transcription/ChunkPlanner.swift`, `VoiceCore/Transcription/MeetingProcessor.swift`, tests
   - *Done when:* ChunkPlanner tests cover the cut at the silence minimum, no gaps or overlaps between consecutive chunks, and a short tail. (Manual) a 10-minute recording is `ready` within 60 s of stopping on an M1.
+  > Manual check pending in docs/MANUAL_QA.md
 - [ ] **M4.7 Crash recovery.** On launch, mark meetings still in `recording` as `interrupted`, keep their CAF files (readable, because CAF), compute their duration from the file, and enqueue processing.
   - *Files:* `VoiceCore/Storage/MeetingStore.swift`, `App/AppDelegate.swift`, tests
   - *Done when:* a test seeds a `recording` row plus a CAF and recovery moves it to `transcribing`. (Manual) `kill -9` during a recording, relaunch, and the meeting appears with its transcript.

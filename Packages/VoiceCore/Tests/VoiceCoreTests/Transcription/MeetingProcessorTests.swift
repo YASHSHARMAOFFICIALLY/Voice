@@ -1,3 +1,4 @@
+import AVFoundation
 import XCTest
 @testable import VoiceCore
 
@@ -294,6 +295,65 @@ final class MeetingProcessorTests: XCTestCase {
         let status = try await processor.process("m1")
         XCTAssertEqual(status, .ready)
         XCTAssertEqual(Set(try transcripts.segments(meetingID: "m1").map(\.speaker)), ["You", "Others"])
+    }
+
+    func testLivePassTranscribesFullChunksAndStopLeavesOnlyTheTail() async throws {
+        try seed(status: .recording)
+        let processor = makeProcessor(micMs: 80_000, systemMs: 20_000)
+        await processor.transcribeLive("m1")
+        // The fake audio is flat, so each cut is the middle of the first whole window that starts
+        // 25 s or more into the chunk: 25.1 s, then 50.3 s. The fake reader stamps one read with
+        // its start, so both chunks of this single read report `fromMs` 0.
+        XCTAssertEqual(transcriber.calls, [
+            .init(track: .mic, fromMs: 0, sampleCount: 25_100 * 16),
+            .init(track: .mic, fromMs: 0, sampleCount: 25_200 * 16)
+        ])
+        var meeting = try XCTUnwrap(try meetings.fetch("m1"))
+        XCTAssertEqual(meeting.status, .recording)
+        XCTAssertEqual(meeting.micDoneMs, 50_300)
+        XCTAssertEqual(meeting.systemDoneMs, 0)
+
+        await processor.transcribeLive("m1")
+        XCTAssertEqual(transcriber.calls.count, 2, "less than 35 s of new audio waits")
+
+        try meetings.updateStatus("m1", to: .transcribing)
+        let status = try await processor.process("m1")
+        XCTAssertEqual(status, .ready)
+        XCTAssertEqual(Array(transcriber.calls.dropFirst(2)), [
+            .init(track: .mic, fromMs: 50_300, sampleCount: 160_000),
+            .init(track: .mic, fromMs: 60_300, sampleCount: 160_000),
+            .init(track: .mic, fromMs: 70_300, sampleCount: 9_700 * 16),
+            .init(track: .system, fromMs: 0, sampleCount: 160_000),
+            .init(track: .system, fromMs: 10_000, sampleCount: 160_000)
+        ])
+        meeting = try XCTUnwrap(try meetings.fetch("m1"))
+        XCTAssertEqual(meeting.micDoneMs, 80_000)
+        let mic = try transcripts.segments(meetingID: "m1").filter { $0.speaker == "You" }
+        XCTAssertEqual(mic.map(\.startMs), [100, 25_200, 50_400, 60_400, 70_400])
+    }
+
+    func testLivePassIgnoresMeetingsThatAreNotRecording() async throws {
+        try seed(status: .transcribing)
+        await makeProcessor(micMs: 80_000).transcribeLive("m1")
+        XCTAssertTrue(transcriber.calls.isEmpty)
+    }
+
+    func testLivePassReadsACafThatIsStillBeingWritten() throws {
+        let url = FileManager.default.temporaryDirectory
+            .appendingPathComponent("live-\(UUID().uuidString).caf")
+        defer { try? FileManager.default.removeItem(at: url) }
+        let writer = try AudioFileWriter(url: url)
+        let format = try XCTUnwrap(AVAudioFormat(standardFormatWithSampleRate: 16000, channels: 1))
+        let buffer = try XCTUnwrap(AVAudioPCMBuffer(pcmFormat: format, frameCapacity: 16000))
+        buffer.frameLength = 16000
+        for _ in 0..<40 {
+            writer.append(buffer)
+        }
+        XCTAssertEqual(writer.framesWritten, 640_000)
+        let reader = AudioTrackReader()
+        XCTAssertEqual(try reader.durationMs(of: url), 40_000)
+        XCTAssertEqual(try reader.samples(of: url, fromMs: 30_000, toMs: 40_000).count, 160_000)
+        writer.close()
     }
 }
 
