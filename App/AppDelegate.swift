@@ -22,7 +22,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 let processor = MeetingProcessor(
                     paths: paths,
                     database: try AppDatabase(url: paths.databaseURL),
-                    transcriber: WhisperKitTranscriber(models: models, variant: variant, paths: paths)
+                    transcriber: WhisperKitTranscriber(models: models, variant: variant, paths: paths),
+                    archiveAudio: true
                 )
                 await processor.resumePending()
             } catch {

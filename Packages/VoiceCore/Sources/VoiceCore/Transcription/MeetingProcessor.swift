@@ -15,6 +15,7 @@ public actor MeetingProcessor {
     private let reader: AudioTrackReading
     private let options: @Sendable () -> TranscriptionOptions
     private let windowMs: Int
+    private let archiver: AudioArchiver?
     private let filter = HallucinationFilter()
     private let merger = TranscriptMerger()
 
@@ -24,6 +25,7 @@ public actor MeetingProcessor {
         transcriber: Transcriber,
         reader: AudioTrackReading = AudioTrackReader(),
         windowMs: Int = MeetingProcessor.defaultWindowMs,
+        archiveAudio: Bool = false,
         options: @escaping @Sendable () -> TranscriptionOptions = { TranscriptionOptions() }
     ) {
         self.paths = paths
@@ -33,6 +35,7 @@ public actor MeetingProcessor {
         self.reader = reader
         self.windowMs = max(1000, windowMs)
         self.options = options
+        self.archiver = archiveAudio ? AudioArchiver(paths: paths, meetings: meetings) : nil
     }
 
     /// Moves a `transcribing` meeting to `ready`, or to `failed` with the reason stored. Meetings in
@@ -54,6 +57,8 @@ public actor MeetingProcessor {
             try transcripts.replaceAll(merged, meetingID: meetingID)
             try meetings.updateStatus(meetingID, to: .ready)
             Log.transcription.notice("Meeting transcribed, \(merged.count) segments")
+            // The transcript is safe, so the large CAF files can become small m4a files.
+            _ = try? archiver?.archive(meetingID: meetingID)
             return .ready
         } catch is CancellationError {
             throw CancellationError()

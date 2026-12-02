@@ -355,7 +355,7 @@ Each task uses this format: **ID Title.** Description. *Files:* the files it lik
 - [x] **M3.8 Integration test with a real model.** Gated by `VOICE_INTEGRATION=1`, so CI skips it. It downloads `openai_whisper-tiny` to a cache directory and transcribes `hello.wav` and `meeting_a.wav`.
   - *Files:* `Tests/.../WhisperKitIntegrationTests.swift`, `scripts/test.sh` (`--integration` flag)
   - *Done when:* `./scripts/test.sh --integration` passes locally, the hello transcript contains "hello" and "test" (case-insensitive), and `silence_10s.wav` yields no segments after the filter.
-- [ ] **M3.9 AudioArchiver.** After transcription succeeds, convert each CAF to AAC m4a (48 kbps mono) with `AVAudioFile` and AAC settings. Verify the duration matches within 0.5 s, update the paths, then delete the CAF. If conversion fails, keep the CAF.
+- [x] **M3.9 AudioArchiver.** After transcription succeeds, convert each CAF to AAC m4a (48 kbps mono) with `AVAudioFile` and AAC settings. Verify the duration matches within 0.5 s, update the paths, then delete the CAF. If conversion fails, keep the CAF.
   - *Files:* `VoiceCore/Audio/AudioArchiver.swift`, tests
   - *Done when:* a test archives `meeting_a.wav` converted to CAF and gets an m4a with the same duration within 0.5 s. The CAF is removed only after verification.
 - [ ] **M3.10 Experimental remote-speaker diarization.** Off by default and behind the `experimentalDiarization` setting. Run FluidAudio diarization on `system` audio only and relabel `Others` segments as `Speaker 1`, `Speaker 2` and so on by the largest time overlap.
