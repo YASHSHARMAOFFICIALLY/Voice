@@ -3,7 +3,7 @@ import SwiftUI
 import VoiceCore
 
 enum StorageMaintenance {
-    /// Deletes audio older than the retention setting. Runs at launch and when the setting changes.
+    /// Deletes audio older than the retention setting. Runs when the setting changes.
     static func applyRetention() {
         let services = AppServices.shared
         guard let store = services.meetings else {
@@ -15,6 +15,34 @@ enum StorageMaintenance {
                 try RetentionPolicy.load().apply(store: store, paths: paths)
             } catch {
                 Log.storage.error("Retention failed: \(error.localizedDescription, privacy: .public)")
+            }
+        }
+    }
+
+    private static var timer: Timer?
+
+    /// Archives finished recordings and applies retention now, then every 24 hours.
+    @MainActor
+    static func start() {
+        runJob()
+        let timer = Timer.scheduledTimer(withTimeInterval: StorageJob.interval, repeats: true) { _ in
+            runJob()
+        }
+        timer.tolerance = 600
+        Self.timer = timer
+    }
+
+    private static func runJob() {
+        let services = AppServices.shared
+        guard let store = services.meetings else {
+            return
+        }
+        let job = StorageJob(paths: services.paths, store: store)
+        Task.detached(priority: .background) {
+            do {
+                _ = try job.run()
+            } catch {
+                Log.storage.error("Storage job failed: \(error.localizedDescription, privacy: .public)")
             }
         }
     }

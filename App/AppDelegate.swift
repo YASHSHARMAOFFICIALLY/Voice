@@ -11,7 +11,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         CallPromptController.shared.start()
         DictationHotkeys.install()
         AppServices.shared.startModelHost()
-        StorageMaintenance.applyRetention()
+        StorageMaintenance.start()
     }
 
     /// Recordings cut off by a crash, and meetings left in `transcribing`, are picked up again.

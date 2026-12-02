@@ -539,3 +539,14 @@ Result: _pending_ (passed on the cloud VM: small 394 MB, turbo 609 MB)
 4. Write the numbers in `docs/PERFORMANCE.md` → "Capture overhead".
 
 Result: _pending_
+
+## M9.6 Disk and retention job
+
+1. Record (or keep) a 2 h meeting, let it reach Ready, quit and relaunch. Console, category `storage`:
+   expected "Storage job: archived …, expired …, freed …". The meeting's folder in
+   Settings → Storage → Reveal in Finder holds `.m4a` files totalling 60 MB or less.
+2. Settings → Storage: set retention to 7 days. With a meeting older than that, relaunch.
+   Expected: its audio files are gone, its transcript and notes still open, playback is unavailable.
+3. Leave the app running for more than 24 h. Expected: a second "Storage job" line.
+
+Result: _pending_

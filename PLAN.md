@@ -575,7 +575,7 @@ Each task uses this format: **ID Title.** Description. *Files:* the files it lik
 - [x] **M9.5 Capture overhead.** Check that the writers do not accumulate buffers (bounded queue, with a dropped-buffer counter logged), that the SCStream video is minimal, and that the meters are throttled to 20 Hz.
   - *Files:* `VoiceCore/Audio/*`
   - *Done when:* (manual) during a 30-minute recording with live transcription deferred, CPU averages under 5% and memory stays flat within ±20 MB in Activity Monitor. Record this in `docs/PERFORMANCE.md`.
-- [ ] **M9.6 Disk and retention job.** Run the archive (M3.9) and the retention policy (M8.6) on launch and every 24 h, and log the bytes freed.
+- [x] **M9.6 Disk and retention job.** Run the archive (M3.9) and the retention policy (M8.6) on launch and every 24 h, and log the bytes freed.
   - *Files:* `App/AppDelegate.swift`, `VoiceCore/Storage/RetentionPolicy.swift`
   - *Done when:* (manual) a 2 h meeting uses 60 MB or less after archiving, and an old meeting's audio is removed while its transcript stays.
 - [ ] **M9.7 Launch performance.** Open the DB and run migrations off the main thread, and show the menu bar icon immediately.

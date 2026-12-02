@@ -49,3 +49,49 @@ public struct RetentionPolicy: Equatable, Sendable {
         return due.map(\.id)
     }
 }
+
+/// The housekeeping run at launch and every 24 hours: compress finished recordings to AAC, then
+/// delete audio past the retention period.
+public struct StorageJob: Sendable {
+    public static let interval: TimeInterval = 24 * 60 * 60
+
+    public struct Result: Equatable, Sendable {
+        public var archivedMeetings = 0
+        public var expiredMeetings = 0
+        public var bytesFreed: Int64 = 0
+    }
+
+    private let paths: AppPaths
+    private let store: MeetingStore
+
+    public init(paths: AppPaths, store: MeetingStore) {
+        self.paths = paths
+        self.store = store
+    }
+
+    /// Only `ready` meetings are archived: anything earlier may still need its CAF for transcription.
+    public func run(policy: RetentionPolicy = .load(), now: Date = Date()) throws -> Result {
+        var result = Result()
+        let before = DiskUsage.bytes(at: paths.recordingsRoot)
+        let archiver = AudioArchiver(paths: paths, meetings: store)
+        for meeting in try store.list(status: .ready) where Self.hasCAF(meeting) {
+            if try !archiver.archive(meetingID: meeting.id).isEmpty {
+                result.archivedMeetings += 1
+            }
+        }
+        result.expiredMeetings = try policy.apply(store: store, paths: paths, now: now).count
+        result.bytesFreed = max(0, before - DiskUsage.bytes(at: paths.recordingsRoot))
+        let freed = DiskUsage.formatted(result.bytesFreed)
+        Log.storage.notice(
+            """
+            Storage job: archived \(result.archivedMeetings), expired \(result.expiredMeetings), \
+            freed \(freed, privacy: .public)
+            """
+        )
+        return result
+    }
+
+    private static func hasCAF(_ meeting: Meeting) -> Bool {
+        [meeting.micPath, meeting.systemPath].contains { $0?.lowercased().hasSuffix(".caf") == true }
+    }
+}
