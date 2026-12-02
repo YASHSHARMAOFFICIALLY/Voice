@@ -62,7 +62,7 @@ App/                     app target: SwiftUI, AppKit glue, system integration
 Packages/VoiceCore/      Swift package with all unit-testable logic and its tests
   Sources/VoiceCore/     Support, Permissions, Audio, Storage, Transcription, Notes, Dictation, Export
   Tests/VoiceCoreTests/  unit tests + Fixtures/*.wav
-docs/                    MANUAL_QA.md (checks that need a human), PERFORMANCE.md
+docs/                    MANUAL_QA.md (checks that need a human), PERFORMANCE.md, PRIVACY.md
 ```
 
 ## Data on disk
@@ -92,8 +92,17 @@ only, and notes can be generated later; regenerating replaces the notes and acti
 
 `LLMRouter` picks the LLM. The local MLX model is the default. A cloud provider (Anthropic or OpenAI) is
 used only when "Use cloud AI" is on **and** your API key for it is in the Keychain; the provider is stored
-with the notes and shown as "Processed on this Mac" or "Sent to Anthropic (your key)". The cloud setting
-and key entry arrive with Settings (M8), so today notes are always written on this Mac.
+with the notes and shown as "Processed on this Mac" or "Sent to Anthropic (your key)". Cloud AI is off by
+default; turn it on and save your key in Settings → AI Providers, where you can also allow it separately
+for meeting notes and dictation rewrites.
+
+## Settings
+
+Settings (⌘,) has nine tabs: General (launch at login, sounds), Recording (input device, call prompts per
+app, consent reminder), Dictation (hotkeys, hold or toggle, default rewrite mode), Models (download,
+delete, choose; keep-warm time), Language (spoken language, custom vocabulary and replacements), Storage
+(move the data folder, audio retention, delete all data), AI Providers, Privacy ("What leaves my Mac",
+see [docs/PRIVACY.md](docs/PRIVACY.md)) and License (arrives with M11).
 
 ## History and search
 
@@ -135,3 +144,4 @@ real calls, hardware) are listed in [docs/MANUAL_QA.md](docs/MANUAL_QA.md).
 | M5 Notes | done (M5.2 and M5.3 manual checks pending) |
 | M6 History, search, export | done (manual checks pending) |
 | M7 Voice keyboard | done (manual checks pending; latency not yet measured, see docs/PERFORMANCE.md) |
+| M8 Settings | done (manual checks pending; M8.8 needs your own API key to check) |

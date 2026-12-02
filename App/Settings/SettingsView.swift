@@ -71,6 +71,8 @@ struct SettingsView: View {
             StorageTab()
         case .aiProviders:
             AIProvidersTab()
+        case .privacy:
+            PrivacyTab()
         default:
             SettingsPlaceholder(title: tab.title)
         }

@@ -549,7 +549,7 @@ Each task uses this format: **ID Title.** Description. *Files:* the files it lik
 - [x] **M8.9 Recording.** Auto-detect calls on or off, per-app toggles from `KnownApps`, auto-stop on or off, an input device picker (CoreAudio device list, applied through `kAudioOutputUnitProperty_CurrentDevice` on the input node), and a "Show consent reminder when recording starts" setting, default on.
   - *Files:* `App/Settings/RecordingTab.swift`, `VoiceCore/Audio/AudioDevices.swift`, `VoiceCore/Audio/MicCapture.swift`
   - *Done when:* (manual) choosing an external mic records from it, and disabling Zoom stops prompts for Zoom.
-- [ ] **M8.10 Privacy.** Crash reports opt-in (default off, wired in M10.6), dictation history on or off (off also clears the history), and a plain-language "What leaves my Mac" list generated from the current settings.
+- [x] **M8.10 Privacy.** Crash reports opt-in (default off, wired in M10.6), dictation history on or off (off also clears the history), and a plain-language "What leaves my Mac" list generated from the current settings.
   - *Files:* `App/Settings/PrivacyTab.swift`, `docs/PRIVACY.md`
   - *Done when:* (manual) turning off history empties the dictations table, and the list changes when cloud AI is toggled.
 

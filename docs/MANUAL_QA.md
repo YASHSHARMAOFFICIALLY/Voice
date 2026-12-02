@@ -497,3 +497,17 @@ Result: _pending_
    start again: no reminder.
 
 Result: _pending_
+
+## M8.10 Privacy settings
+
+1. Dictate twice, then Settings → Privacy → turn off "Keep dictation history".
+   Expected: `sqlite3 ~/Library/Application\ Support/Voice/voice.sqlite 'select count(*) from dictations'`
+   prints 0, and "Paste Last Dictation" does nothing.
+2. Dictate again. Expected: the text is inserted, and the count is still 0.
+3. Look at "What leaves my Mac" with cloud AI off. Expected: only model downloads, update checks and
+   license checks.
+4. Turn on cloud AI in AI Providers and return. Expected: transcript and dictation rows naming the
+   provider appear, and "What stays" shrinks. Untick "Dictation rewrites": that row goes away.
+5. "Send crash reports" is off by default (it does nothing until M10.6).
+
+Result: _pending_

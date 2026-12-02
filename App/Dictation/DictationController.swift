@@ -199,7 +199,9 @@ final class DictationController: ObservableObject {
                 Log.dictation.notice("Dictation stages: inserted \(pending.latencyMs ?? 0) ms after key-up")
             }
             do {
-                try services.dictations?.insert(pending)
+                if UserDefaults.standard.bool(forKey: SettingsKeys.dictationHistoryEnabled) {
+                    try services.dictations?.insert(pending)
+                }
             } catch {
                 Log.storage.error("Cannot save dictation: \(error.localizedDescription, privacy: .public)")
             }
