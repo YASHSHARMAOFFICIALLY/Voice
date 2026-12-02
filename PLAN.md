@@ -453,7 +453,7 @@ Each task uses this format: **ID Title.** Description. *Files:* the files it lik
 - [x] **M6.6 MarkdownExporter.** A pure function from a meeting, notes, segments and speaker names to Markdown. The output has YAML front matter (title, date, duration, source app), then `## Notes`, `## Summary`, `## Decisions`, `## Action items` (`- [ ]`) and an optional `## Transcript`.
   - *Files:* `VoiceCore/Export/MarkdownExporter.swift`, tests
   - *Done when:* a golden-string test matches exactly, empty sections are omitted, and transcript inclusion is controlled by a flag.
-- [ ] **M6.7 Export actions.** Toolbar buttons: "Copy notes" (Markdown, without the transcript), "Copy transcript", "Export .md…" (`NSSavePanel`) and "Show audio in Finder".
+- [x] **M6.7 Export actions.** Toolbar buttons: "Copy notes" (Markdown, without the transcript), "Copy transcript", "Export .md…" (`NSSavePanel`) and "Show audio in Finder".
   - *Files:* `App/History/MeetingDetailView.swift`
   - *Done when:* (manual) pasted notes render correctly in Notion or Obsidian, and the exported file matches the exporter output.
 - [ ] **M6.8 Rename speakers and delete meetings.** Add migration v6 `speakerNames`; renaming "Others" or "Speaker 1" to a real name applies everywhere, including exports. Deleting a meeting asks for confirmation, removes the DB rows (cascade) and the recording folder, and is atomic: delete the files only after the DB transaction commits.

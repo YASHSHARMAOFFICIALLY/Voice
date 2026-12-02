@@ -1,4 +1,6 @@
+import AppKit
 import Foundation
+import UniformTypeIdentifiers
 import VoiceCore
 
 /// Loads what the detail pane shows for one meeting and writes the user's edits back.
@@ -49,6 +51,67 @@ final class MeetingDetailModel: ObservableObject {
         if let index = actionItems.firstIndex(where: { $0.id == id }) {
             actionItems[index].done = done
         }
+    }
+
+    // MARK: Export
+
+    func markdown(for meeting: Meeting, includeTranscript: Bool) -> String {
+        MarkdownExporter.export(
+            meeting: meeting,
+            notes: notes,
+            actionItems: actionItems,
+            segments: segments,
+            includeTranscript: includeTranscript
+        )
+    }
+
+    func copyNotes(_ meeting: Meeting) {
+        copy(markdown(for: meeting, includeTranscript: false))
+    }
+
+    func copyTranscript() {
+        copy(MarkdownExporter.transcript(segments) ?? "")
+    }
+
+    private func copy(_ text: String) {
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(text, forType: .string)
+    }
+
+    /// Asks where to save, then writes the notes with the transcript.
+    func exportMarkdown(_ meeting: Meeting) {
+        let panel = NSSavePanel()
+        panel.allowedContentTypes = [UTType(filenameExtension: "md") ?? .plainText]
+        panel.nameFieldStringValue = Self.fileName(for: meeting.title)
+        guard panel.runModal() == .OK, let url = panel.url else {
+            return
+        }
+        do {
+            let text = markdown(for: meeting, includeTranscript: true)
+            try text.write(to: url, atomically: true, encoding: .utf8)
+        } catch {
+            message = "Could not save the file: \(error.localizedDescription)"
+        }
+    }
+
+    static func fileName(for title: String) -> String {
+        let cleaned = title.components(separatedBy: CharacterSet(charactersIn: "/:\\")).joined(separator: "-")
+            .trimmingCharacters(in: .whitespaces)
+        return (cleaned.isEmpty ? "Meeting" : cleaned) + ".md"
+    }
+
+    func audioFolder(for meeting: Meeting) -> URL? {
+        let folder = services.paths.recordingsDir(meeting.id)
+        return FileManager.default.fileExists(atPath: folder.path) ? folder : nil
+    }
+
+    func showAudioInFinder(_ meeting: Meeting) {
+        guard let folder = audioFolder(for: meeting) else {
+            return
+        }
+        let files = [meeting.micPath, meeting.systemPath].compactMap { $0 }.map(services.paths.absolute)
+            .filter { FileManager.default.fileExists(atPath: $0.path) }
+        NSWorkspace.shared.activateFileViewerSelecting(files.isEmpty ? [folder] : files)
     }
 
     /// "Generate notes" and "Regenerate notes": reruns the notes stage only.

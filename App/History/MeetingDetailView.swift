@@ -48,6 +48,28 @@ struct MeetingDetailView: View {
         }
         .onChange(of: meeting) { sync() }
         .onDisappear { playback.stop() }
+        .toolbar {
+            ToolbarItemGroup {
+                Button("Copy notes", systemImage: "doc.on.doc") {
+                    model.copyNotes(meeting)
+                }
+                .help("Copy the notes as Markdown")
+                Button("Copy transcript", systemImage: "text.quote") {
+                    model.copyTranscript()
+                }
+                .disabled(model.segments.isEmpty)
+                .help("Copy the transcript")
+                Button("Export .md…", systemImage: "square.and.arrow.up") {
+                    model.exportMarkdown(meeting)
+                }
+                .help("Save the notes and transcript as a Markdown file")
+                Button("Show audio in Finder", systemImage: "folder") {
+                    model.showAudioInFinder(meeting)
+                }
+                .disabled(model.audioFolder(for: meeting) == nil)
+                .help("Show the recording files in Finder")
+            }
+        }
     }
 
     private var header: some View {

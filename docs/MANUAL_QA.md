@@ -279,3 +279,13 @@ Result: _pending_
 4. Expected: the position counter advances while playing, and stops at the end of the recording.
 
 Result: _pending_
+
+## M6.7 Export actions
+
+1. Open a meeting with notes. Click "Copy notes" and paste into Notion or Obsidian. Expected: headings,
+   bullets and action-item checkboxes render correctly, and there is no transcript.
+2. Click "Copy transcript" and paste into a text editor. Expected: one `[mm:ss] Speaker: text` line per row.
+3. Click "Export .md…", save the file and open it. Expected: the same notes plus a `## Transcript` section.
+4. Click "Show audio in Finder". Expected: Finder opens with the meeting's audio files selected.
+
+Result: _pending_
