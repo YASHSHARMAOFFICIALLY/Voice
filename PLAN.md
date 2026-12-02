@@ -336,7 +336,7 @@ Each task uses this format: **ID Title.** Description. *Files:* the files it lik
 - [x] **M3.3 Transcriber.** Add `protocol Transcriber { func transcribe(fileURL:, options:) async throws -> [RawSegment] }` and `func transcribe(samples: [Float], options:)`. `WhisperKitTranscriber` uses VAD chunking (`chunkingStrategy: .vad`), the language from options (`nil` means auto), `temperature 0` with fallback, and prompt tokens from custom vocabulary (empty until M8.5). `RawSegment` has `startMs`, `endMs`, `text`, `avgLogprob` and `noSpeechProb`.
   - *Files:* `VoiceCore/Transcription/Transcriber.swift`, `VoiceCore/Transcription/WhisperKitTranscriber.swift`
   - *Done when:* the code compiles and M3.8 passes.
-- [ ] **M3.4 HallucinationFilter.** Drop these segments:
+- [x] **M3.4 HallucinationFilter.** Drop these segments:
   - empty segments and `[BLANK_AUDIO]` or similar tags
   - segments with `noSpeechProb > 0.6` and `avgLogprob < -1.0`
   - the known silence phrases ("Thank you for watching", "Subtitles by", "Thanks for watching!") when the segment is low-confidence
