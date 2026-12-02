@@ -495,7 +495,7 @@ Each task uses this format: **ID Title.** Description. *Files:* the files it lik
   Do **not** remove "like", "so" or "you know" by default; they change meaning. Leave Indian English idioms ("do the needful", "prepone") untouched.
   - *Files:* `VoiceCore/Dictation/TextCleaner.swift`, tests
   - *Done when:* at least 25 table-driven cases pass, including the idioms above, URLs and numbers unchanged, and "scratch that" at the start of the text.
-- [ ] **M7.7 TextInserter.** The insertion steps:
+- [x] **M7.7 TextInserter.** The insertion steps:
   1. If `IsSecureEventInputEnabled()` is true, refuse with a "Secure field" error.
   2. Snapshot every pasteboard item and type.
   3. Write the text, marked with `org.nspasteboard.TransientType` and `org.nspasteboard.ConcealedType`.

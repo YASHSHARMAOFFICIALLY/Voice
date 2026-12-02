@@ -344,3 +344,18 @@ Result: _pending_
 5. Run `defaults write <bundle id> dictationSounds -bool YES`. Expected: a short sound on start and stop.
 
 Result: _pending_
+
+## M7.7 TextInserter
+
+Checked together with M7.9. Copy an image or rich text first so the clipboard restore is visible.
+
+1. Dictate a sentence into each of: TextEdit, Slack, Chrome (Gmail compose), VS Code, Terminal.
+   Expected: the text appears at the cursor in every one.
+2. Press ⌘V afterwards. Expected: the content copied before dictating is pasted, not the dictation.
+3. Click into a password field (for example Safari's login form) and dictate. Expected: nothing is typed
+   and the HUD shows "Secure field".
+4. Remove Voice from Accessibility, relaunch and dictate. Expected: the HUD shows "Copied — press ⌘V" and
+   ⌘V pastes the dictation.
+5. With a clipboard manager installed (for example Maccy): the dictated text does not appear in its history.
+
+Result: _pending_
