@@ -229,7 +229,7 @@ Each task uses this format: **ID Title.** Description. *Files:* the files it lik
   Add `scripts/bootstrap.sh`, which installs xcodegen and swiftlint with Homebrew if missing and runs `xcodegen generate`. Add `scripts/build.sh` (xcodebuild Debug, unsigned: `CODE_SIGNING_ALLOWED=NO` when no team is set).
   - *Files:* `project.yml`, `App/VoiceApp.swift`, `App/Resources/Info.plist`, `App/Resources/Voice.entitlements`, `scripts/bootstrap.sh`, `scripts/build.sh`
   - *Done when:* `./scripts/bootstrap.sh && ./scripts/build.sh` succeeds from a fresh clone.
-- [ ] **M0.3 VoiceCore package and test script.** Create `Packages/VoiceCore`, a Swift package for platform macOS 14 with one library and one test target. Add a trivial `VoiceCore.version` with a test. Link it into the app in `project.yml`. Add `scripts/test.sh`, which runs `swift test --package-path Packages/VoiceCore`.
+- [x] **M0.3 VoiceCore package and test script.** Create `Packages/VoiceCore`, a Swift package for platform macOS 14 with one library and one test target. Add a trivial `VoiceCore.version` with a test. Link it into the app in `project.yml`. Add `scripts/test.sh`, which runs `swift test --package-path Packages/VoiceCore`.
   - *Files:* `Packages/VoiceCore/Package.swift`, `Sources/VoiceCore/VoiceCore.swift`, `Tests/VoiceCoreTests/SmokeTests.swift`, `project.yml`, `scripts/test.sh`
   - *Done when:* `./scripts/test.sh` passes and the app imports `VoiceCore` and builds.
 - [ ] **M0.4 SwiftLint.** Add `.swiftlint.yml`:

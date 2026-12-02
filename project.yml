@@ -10,6 +10,9 @@ settings:
     SWIFT_STRICT_CONCURRENCY: targeted
     MACOSX_DEPLOYMENT_TARGET: "14.0"
     ARCHS: arm64
+packages:
+  VoiceCore:
+    path: Packages/VoiceCore
 targets:
   Voice:
     type: application
@@ -19,6 +22,8 @@ targets:
         excludes:
           - "Resources/Info.plist"
           - "Resources/Voice.entitlements"
+    dependencies:
+      - package: VoiceCore
     info:
       path: App/Resources/Info.plist
       properties:
