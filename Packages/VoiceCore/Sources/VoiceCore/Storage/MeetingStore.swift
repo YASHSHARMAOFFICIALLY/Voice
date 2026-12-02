@@ -30,6 +30,17 @@ public struct Meeting: Codable, Equatable, Identifiable, Sendable, FetchableReco
     /// How far each track has been transcribed, in milliseconds of that track's audio.
     public var micDoneMs: Int
     public var systemDoneMs: Int
+    /// The structured notes as JSON (`MeetingNotes`), nil until notes are generated.
+    public var notesJSON: String?
+    /// The user's notes expanded with details from the transcript, as Markdown.
+    public var enhancedNotes: String?
+    /// Which LLM wrote the notes; see `LLMProvider`.
+    public var llmProvider: String?
+
+    /// False for a transcript-only meeting, which the UI offers to "Generate notes" for.
+    public var hasNotes: Bool {
+        notesJSON != nil
+    }
 
     public init(
         id: String = UUID().uuidString,
@@ -46,7 +57,10 @@ public struct Meeting: Codable, Equatable, Identifiable, Sendable, FetchableReco
         userNotes: String = "",
         createdAt: Date? = nil,
         micDoneMs: Int = 0,
-        systemDoneMs: Int = 0
+        systemDoneMs: Int = 0,
+        notesJSON: String? = nil,
+        enhancedNotes: String? = nil,
+        llmProvider: String? = nil
     ) {
         self.id = id
         self.title = title
@@ -63,6 +77,9 @@ public struct Meeting: Codable, Equatable, Identifiable, Sendable, FetchableReco
         self.createdAt = createdAt ?? startedAt
         self.micDoneMs = micDoneMs
         self.systemDoneMs = systemDoneMs
+        self.notesJSON = notesJSON
+        self.enhancedNotes = enhancedNotes
+        self.llmProvider = llmProvider
     }
 }
 

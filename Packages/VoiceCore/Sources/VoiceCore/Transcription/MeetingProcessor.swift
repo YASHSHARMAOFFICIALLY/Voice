@@ -1,6 +1,6 @@
 import Foundation
 
-/// Turns a recorded meeting into a stored transcript.
+/// Turns a recorded meeting into a stored transcript, then into notes when an LLM is available.
 ///
 /// Each track is transcribed in windows. A window's segments and the track's progress mark are
 /// saved in one transaction, so a run that dies part-way resumes after the last saved window and
@@ -11,6 +11,8 @@ public actor MeetingProcessor {
     private let paths: AppPaths
     private let meetings: MeetingStore
     private let transcripts: TranscriptStore
+    private let notes: NotesStore
+    private let notesLLM: @Sendable () async -> NotesLLM?
     private let transcriber: Transcriber
     private let reader: AudioTrackReading
     private let options: @Sendable () -> TranscriptionOptions
@@ -34,11 +36,14 @@ public actor MeetingProcessor {
         archiveAudio: Bool = false,
         diarizer: Diarizer? = nil,
         diarizationEnabled: @escaping @Sendable () -> Bool = { ExperimentalSettings.isDiarizationEnabled() },
-        options: @escaping @Sendable () -> TranscriptionOptions = { TranscriptionOptions() }
+        options: @escaping @Sendable () -> TranscriptionOptions = { TranscriptionOptions() },
+        notesLLM: @escaping @Sendable () async -> NotesLLM? = { nil }
     ) {
         self.paths = paths
         self.meetings = MeetingStore(database: database)
         self.transcripts = TranscriptStore(database: database)
+        self.notes = NotesStore(database: database)
+        self.notesLLM = notesLLM
         self.transcriber = transcriber
         self.reader = reader
         self.windowMs = max(1000, windowMs)
@@ -48,13 +53,17 @@ public actor MeetingProcessor {
         self.archiver = archiveAudio ? AudioArchiver(paths: paths, meetings: meetings) : nil
     }
 
-    /// Moves a `transcribing` meeting to `ready`, or to `failed` with the reason stored. Meetings in
-    /// any other status are left alone, so calling this twice is harmless. A cancelled run leaves the
-    /// meeting in `transcribing` to be resumed later.
+    /// Moves a `transcribing` meeting through `summarizing` to `ready`, or to `failed` with the
+    /// reason stored when transcription fails. A meeting already in `summarizing` only gets its
+    /// notes. Meetings in any other status are left alone, so calling this twice is harmless. A
+    /// cancelled run leaves the meeting where it was, to be resumed later.
     @discardableResult
     public func process(_ meetingID: String) async throws -> MeetingStatus {
         guard let meeting = try meetings.fetch(meetingID) else {
             throw MeetingStoreError.notFound(meetingID)
+        }
+        if meeting.status == .summarizing {
+            return try await summarize(meetingID)
         }
         guard meeting.status == .transcribing else {
             return meeting.status
@@ -71,11 +80,10 @@ public actor MeetingProcessor {
             var merged = merger.dropEchoes(in: try transcripts.segments(meetingID: meetingID))
             merged = await labelRemoteSpeakers(merged, of: meeting)
             try transcripts.replaceAll(merged, meetingID: meetingID)
-            try meetings.updateStatus(meetingID, to: .ready)
+            try meetings.updateStatus(meetingID, to: .summarizing)
             Log.transcription.notice("Meeting transcribed, \(merged.count) segments")
             // The transcript is safe, so the large CAF files can become small m4a files.
             _ = try? archiver?.archive(meetingID: meetingID)
-            return .ready
         } catch is CancellationError {
             throw CancellationError()
         } catch {
@@ -83,7 +91,63 @@ public actor MeetingProcessor {
             try meetings.updateStatus(meetingID, to: .failed, errorMessage: error.localizedDescription)
             return .failed
         }
+        return try await summarize(meetingID)
     }
+
+    /// Reruns only the notes stage of a `ready` meeting, replacing its notes and action items.
+    /// Without an LLM the meeting is left as it was.
+    @discardableResult
+    public func regenerateNotes(_ meetingID: String) async throws -> MeetingStatus {
+        guard let meeting = try meetings.fetch(meetingID) else {
+            throw MeetingStoreError.notFound(meetingID)
+        }
+        guard meeting.status == .ready || meeting.status == .summarizing else {
+            return meeting.status
+        }
+        try meetings.updateStatus(meetingID, to: .summarizing)
+        return try await summarize(meetingID)
+    }
+
+    /// The `summarizing` stage. It always ends in `ready`: with no LLM, an empty transcript or an
+    /// LLM error the meeting keeps its transcript and whatever notes it already had.
+    private func summarize(_ meetingID: String) async throws -> MeetingStatus {
+        guard let meeting = try meetings.fetch(meetingID) else {
+            throw MeetingStoreError.notFound(meetingID)
+        }
+        let segments = try transcripts.segments(meetingID: meetingID)
+        guard !segments.isEmpty, let llm = await notesLLM() else {
+            try meetings.updateStatus(meetingID, to: .ready)
+            return .ready
+        }
+        do {
+            let summary = try await Summarizer(client: llm.client, maxChunkTokens: llm.maxChunkTokens)
+                .summarize(segments)
+            let enhancer = NotesEnhancer(client: llm.client, maxTranscriptTokens: llm.maxChunkTokens)
+            let enhanced = try await enhancer.enhance(
+                userNotes: meeting.userNotes,
+                segments: segments,
+                notes: summary
+            )
+            try Task.checkCancellation()
+            try notes.save(
+                summary,
+                enhancedNotes: enhanced.isEmpty ? nil : enhanced,
+                provider: llm.provider,
+                meetingID: meetingID
+            )
+            try meetings.updateStatus(meetingID, to: .ready)
+            Log.notes.notice("Notes generated, \(summary.actionItems.count) action items")
+        } catch is CancellationError {
+            throw CancellationError()
+        } catch {
+            Log.notes.error("Notes failed: \(error.localizedDescription, privacy: .public)")
+            let message = Self.notesFailedPrefix + error.localizedDescription
+            try meetings.updateStatus(meetingID, to: .ready, errorMessage: message)
+        }
+        return .ready
+    }
+
+    public static let notesFailedPrefix = "Notes could not be generated: "
 
     /// Transcribes what has been recorded so far of a meeting that is still `recording`, in chunks
     /// cut at quiet points by `ChunkPlanner`. Call every 30 s; on stop `process` only has the tail
@@ -140,10 +204,11 @@ public actor MeetingProcessor {
         }
     }
 
-    /// Processes every meeting left in `transcribing`, oldest first. Call on launch.
+    /// Processes every meeting left in `transcribing` or `summarizing`, oldest first. Call on launch.
     public func resumePending() async {
-        let pending = (try? meetings.list(status: .transcribing)) ?? []
-        for meeting in pending.reversed() {
+        let transcribing = (try? meetings.list(status: .transcribing)) ?? []
+        let summarizing = (try? meetings.list(status: .summarizing)) ?? []
+        for meeting in transcribing.reversed() + summarizing.reversed() {
             _ = try? await process(meeting.id)
         }
     }

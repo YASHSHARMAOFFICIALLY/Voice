@@ -43,6 +43,9 @@ public struct AppDatabase: Sendable {
         migrator.registerMigration("v2") { db in
             try createSegments(db)
         }
+        migrator.registerMigration("v3") { db in
+            try createNotes(db)
+        }
         return migrator
     }
 
@@ -63,6 +66,23 @@ public struct AppDatabase: Sendable {
             table.column("userNotes", .text).notNull().defaults(to: "")
             table.column("createdAt", .datetime).notNull()
         }
+    }
+
+    private static func createNotes(_ db: Database) throws {
+        try db.alter(table: "meetings") { table in
+            table.add(column: "notesJSON", .text)
+            table.add(column: "enhancedNotes", .text)
+            table.add(column: "llmProvider", .text)
+        }
+        try db.create(table: "actionItems") { table in
+            table.autoIncrementedPrimaryKey("id")
+            table.column("meetingId", .text).notNull().references("meetings", onDelete: .cascade)
+            table.column("text", .text).notNull()
+            table.column("owner", .text)
+            table.column("due", .text)
+            table.column("done", .boolean).notNull().defaults(to: false)
+        }
+        try db.create(index: "actionItems_meetingId", on: "actionItems", columns: ["meetingId"])
     }
 
     private static func createSegments(_ db: Database) throws {

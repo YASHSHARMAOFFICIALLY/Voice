@@ -80,6 +80,15 @@ audio and stores the segments in `voice.sqlite`. Progress is saved per window, s
 a quit or crash resumes on the next launch without duplicate segments. Splitting `Others` into
 `Speaker 1`, `Speaker 2`… is experimental and off by default (`experimentalDiarization`).
 
+## Notes
+
+Once the transcript is stored the meeting moves to `summarizing`. `Summarizer` asks the LLM for structured
+notes (title, summary, decisions, action items): one call when the transcript fits the model's budget,
+otherwise one call per chunk and a final merge. `NotesEnhancer` expands the notes you typed during the
+meeting and keeps every line you wrote word for word. The notes, the action items and the provider that
+wrote them are stored in `voice.sqlite`. With no LLM available the meeting is `ready` with its transcript
+only, and notes can be generated later; regenerating replaces the notes and action items.
+
 ## Status
 
 Progress is tracked by the checkboxes in [PLAN.md](PLAN.md). Checks that need a human (permission dialogs,
