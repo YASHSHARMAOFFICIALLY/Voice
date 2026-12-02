@@ -57,6 +57,8 @@ struct SettingsView: View {
     @ViewBuilder
     private func content(_ tab: Tab) -> some View {
         switch tab {
+        case .general:
+            GeneralTab()
         default:
             SettingsPlaceholder(title: tab.title)
         }

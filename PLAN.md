@@ -520,7 +520,7 @@ Each task uses this format: **ID Title.** Description. *Files:* the files it lik
 - [x] **M8.1 Settings scene and keys.** A SwiftUI `Settings` scene with tabs: General, Recording, Dictation, Models, Language, Storage, AI Providers, Privacy, License. All `@AppStorage` keys and defaults live in one place, `SettingsKeys`.
   - *Files:* `App/Settings/SettingsView.swift`, `VoiceCore/Support/SettingsKeys.swift`
   - *Done when:* (manual) every tab opens, and the menu item "Settings…" or ⌘, opens the window in front.
-- [ ] **M8.2 General.** Launch at login through `SMAppService.mainApp`, sounds on or off, and "Show live notes panel when recording".
+- [x] **M8.2 General.** Launch at login through `SMAppService.mainApp`, sounds on or off, and "Show live notes panel when recording".
   - *Files:* `App/Settings/GeneralTab.swift`
   - *Done when:* (manual) the app appears in System Settings → Login Items after enabling, and disappears after disabling.
 - [ ] **M8.3 Hotkeys and dictation.** Recorders for `dictate` and `toggleMeetingRecording` (default ⌃⌥R). Choice between modifier-only Right ⌥ and the combo, hold vs toggle mode, and the default rewrite mode.

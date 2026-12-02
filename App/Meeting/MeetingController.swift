@@ -103,6 +103,9 @@ final class MeetingController: ObservableObject {
                 updateLevelTimer()
                 startTimer(from: meeting.startedAt)
                 startLiveTranscription(of: meeting.id)
+                if UserDefaults.standard.bool(forKey: SettingsKeys.showLiveNotesWhenRecording) {
+                    LiveNotesPanel.shared.show(meeting: self)
+                }
                 Log.app.notice("Recording started, system track: \(meeting.systemPath != nil)")
             } catch {
                 lastError = "Could not start recording: \(error.localizedDescription)"

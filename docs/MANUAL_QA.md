@@ -404,3 +404,15 @@ Result: _pending_
    License. Expected: every tab opens.
 
 Result: _pending_
+
+## M8.2 General settings
+
+Use a build in /Applications; login items of apps run from a build folder are unreliable.
+
+1. Settings → General → turn on "Launch Voice at login". Expected: Voice appears in System Settings →
+   General → Login Items. Turn it off. Expected: it disappears.
+2. Turn on the sound setting and dictate. Expected: a short sound on start and stop.
+3. Turn off "Show live notes panel when recording" and start a recording. Expected: no panel appears;
+   with it on, the panel appears when the recording starts.
+
+Result: _pending_
