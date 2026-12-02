@@ -248,9 +248,10 @@ Each task uses this format: **ID Title.** Description. *Files:* the files it lik
 - [x] **M0.6 Logging.** Add `Log` with `os.Logger` categories: app, audio, transcription, notes, dictation, storage, licensing. The subsystem is the bundle ID. Never log transcript or dictation text at `.info` or above; use `privacy: .private`.
   - *Files:* `Packages/VoiceCore/Sources/VoiceCore/Support/Log.swift`
   - *Done when:* the app logs "launched" and it appears in `log stream --predicate 'subsystem == "com.example.voice"'`.
-- [ ] **M0.7 CI build.** Add a GitHub Actions workflow on a `macos-15` runner, or the newest available. It runs on push and pull request: select the latest Xcode, run `scripts/bootstrap.sh`, then `lint.sh`, `build.sh` and `test.sh`. Cache SwiftPM.
+- [x] **M0.7 CI build.** Add a GitHub Actions workflow on a `macos-15` runner, or the newest available. It runs on push and pull request: select the latest Xcode, run `scripts/bootstrap.sh`, then `lint.sh`, `build.sh` and `test.sh`. Cache SwiftPM.
   - *Files:* `.github/workflows/ci.yml`
   - *Done when:* the YAML validates with `actionlint`, if installed, or by inspection, and the scripts it calls run locally end to end. If no remote exists, add a BLOCKED note for "first green run" only.
+  > Note (2026-12-02): validated with actionlint and the scripts run locally end to end. First green run on GitHub not yet observed because pushes from the build machine were rejected (403).
 - [ ] **M0.8 README.** Cover what the app is, its privacy stance, requirements (macOS 14+, Apple Silicon, Xcode 26), `bootstrap`/`build`/`test`/`lint`, the folder map, and a link to PLAN.md.
   - *Files:* `README.md`
   - *Done when:* a new contributor can follow the README from clone to running app with no other docs.
