@@ -333,3 +333,14 @@ Checked together with M7.9, once dictation inserts text.
 3. Expected: the orange microphone indicator is off while Voice is idle (no meeting, no dictation).
 
 Result: _pending_
+
+## M7.5 Dictation HUD
+
+1. Click into a text field in another app and hold the dictation key. Expected: a small panel appears at
+   the bottom centre of the screen with a moving waveform, "Listening" and the current mode.
+2. Expected: the text cursor in the other app keeps blinking and that app stays frontmost throughout.
+3. Release the key. Expected: "Transcribing", then the panel fades out about 150 ms after the insert.
+4. With two displays, move the mouse to the other display and dictate. Expected: the HUD appears there.
+5. Run `defaults write <bundle id> dictationSounds -bool YES`. Expected: a short sound on start and stop.
+
+Result: _pending_

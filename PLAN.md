@@ -480,7 +480,7 @@ Each task uses this format: **ID Title.** Description. *Files:* the files it lik
 - [x] **M7.4 DictationRecorder.** Mic capture into an in-memory 16 kHz `[Float]` through a converter. The engine is prepared at launch so recording starts in under 100 ms. It works while a meeting recording is running, using a separate `AVAudioEngine` on the same input.
   - *Files:* `VoiceCore/Dictation/DictationRecorder.swift`
   - *Done when:* (manual) speech starting right after key down is not clipped, and dictation works during an active meeting recording, which keeps recording.
-- [ ] **M7.5 HUD.** A non-activating `NSPanel` at the bottom centre of the screen with the mouse. It shows a live waveform from LevelMeter, a state label (Listening / Transcribing / error message) and the current mode. It never takes focus and fades out 150 ms after inserting. An optional start/stop sound uses `NSSound`.
+- [x] **M7.5 HUD.** A non-activating `NSPanel` at the bottom centre of the screen with the mouse. It shows a live waveform from LevelMeter, a state label (Listening / Transcribing / error message) and the current mode. It never takes focus and fades out 150 ms after inserting. An optional start/stop sound uses `NSSound`.
   - *Files:* `App/Dictation/DictationHUD.swift`
   - *Done when:* (manual) the text cursor in the target app stays focused throughout, and the HUD appears on the correct screen with two displays.
 - [ ] **M7.6 TextCleaner.** Rules, applied in this order:
