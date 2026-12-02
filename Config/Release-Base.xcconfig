@@ -13,4 +13,7 @@ OTHER_CODE_SIGN_FLAGS = --timestamp=none
 VOICE_FEED_URL = https:/$()/example.com/appcast.xml
 VOICE_SPARKLE_PUBLIC_KEY =
 
+// Sentry DSN for opt-in crash reports. Empty means nothing is ever sent.
+VOICE_SENTRY_DSN =
+
 #include? "Release.xcconfig"

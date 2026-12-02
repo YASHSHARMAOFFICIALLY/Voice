@@ -612,9 +612,10 @@ Each task uses this format: **ID Title.** Description. *Files:* the files it lik
   - *Files:* `scripts/release.sh`, `docs/RELEASE.md`, `docs/CHANGELOG.md`
   - *Done when:* the appcast entry contains `sparkle:edSignature` and the correct version, and (manual) updating from the previous DMG to the new one works.
   > Manual check pending in docs/MANUAL_QA.md
-- [ ] **M10.6 Opt-in crash reporting.** Start Sentry only if the Privacy toggle is on. Configure `sendDefaultPii = false` and no breadcrumbs of console logs. `beforeSend` strips any event extras or messages longer than 200 characters, so no transcript text can leak. The DSN comes from the xcconfig. Add a DEBUG "Crash now" menu item.
+- [x] **M10.6 Opt-in crash reporting.** Start Sentry only if the Privacy toggle is on. Configure `sendDefaultPii = false` and no breadcrumbs of console logs. `beforeSend` strips any event extras or messages longer than 200 characters, so no transcript text can leak. The DSN comes from the xcconfig. Add a DEBUG "Crash now" menu item.
   - *Files:* `App/Crash/CrashReporting.swift`, `project.yml`, `App/Settings/PrivacyTab.swift`
   - *Done when:* (manual) with opt-in off, "Crash now" sends nothing, which a proxy or Sentry dashboard confirms; with it on, the event appears without PII.
+  > Manual check pending in docs/MANUAL_QA.md (needs a Sentry DSN)
 - [ ] **M10.7 Release CI.** A workflow on tags `v*` that:
   - imports the `.p12` from secrets into a temporary keychain
   - writes an App Store Connect API key file for `notarytool --key`

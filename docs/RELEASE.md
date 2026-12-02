@@ -150,3 +150,13 @@ publish `site/appcast.xml` at `VOICE_FEED_URL`.
 
 Environment variables for CI: `SPARKLE_KEY_FILE` (private key file instead of the keychain),
 `VOICE_SPARKLE_PUBLIC_KEY` (instead of the xcconfig), `SPARKLE_ACCOUNT` (keychain account name).
+
+## Crash reporting (Sentry, opt-in)
+
+Off by default. Sentry starts only when Settings → Privacy → "Send crash reports" is on **and** the
+build has a DSN. Put the DSN in `Config/Release.xcconfig` as `VOICE_SENTRY_DSN` (write
+`https:/$()/…`); with it empty the SDK is never started.
+
+What is configured in `App/Crash/CrashReporting.swift`: `sendDefaultPii = false`; no breadcrumbs,
+sessions, tracing, hang or network tracking; `beforeSend` removes extras, breadcrumbs, the user and
+the host name, and drops any message or exception text longer than 200 characters.

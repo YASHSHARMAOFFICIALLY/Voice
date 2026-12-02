@@ -593,3 +593,16 @@ Result: _pending_
    Expected: the 0.2.0 notes from the changelog are shown; Install and Relaunch ends in 0.2.0.
 
 Result: _pending_ (a dry run with a throwaway key produced a signed entry for 0.1.0)
+
+## M10.6 Opt-in crash reporting
+
+Needs a Sentry project; put its DSN in `Config/Debug.xcconfig` as `VOICE_SENTRY_DSN` for the test.
+
+1. Privacy → "Send crash reports" off. Debug → "Crash now", relaunch. Expected: no event in Sentry
+   (or no request to `*.sentry.io` in a proxy such as Proxyman).
+2. Turn it on, "Crash now", relaunch (Sentry sends the crash on the next launch). Expected: one
+   event with a stack trace, the app and macOS versions; no user, IP address, host name, extras or
+   breadcrumbs.
+3. Turn it off again. Expected: Console shows "Crash reporting stopped".
+
+Result: _pending_

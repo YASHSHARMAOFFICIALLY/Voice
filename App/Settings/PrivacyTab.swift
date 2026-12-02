@@ -24,6 +24,11 @@ struct PrivacyTab: View {
         Form {
             Section {
                 Toggle("Send crash reports", isOn: $crashReports)
+                if CrashReporting.dsn == nil {
+                    Text("This build has no crash-report address, so nothing is sent either way.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
                 Toggle("Keep dictation history", isOn: $historyEnabled)
                 Text("Turning history off also deletes the dictations saved so far.")
                     .font(.caption)
@@ -46,6 +51,9 @@ struct PrivacyTab: View {
             }
         }
         .formStyle(.grouped)
+        .onChange(of: crashReports) { _, _ in
+            CrashReporting.apply()
+        }
         .onChange(of: historyEnabled) { _, isOn in
             guard !isOn else {
                 return

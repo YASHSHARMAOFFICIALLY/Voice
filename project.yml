@@ -28,6 +28,9 @@ packages:
   Sparkle:
     url: https://github.com/sparkle-project/Sparkle
     exactVersion: 2.9.6
+  Sentry:
+    url: https://github.com/getsentry/sentry-cocoa
+    exactVersion: 8.58.4
 targets:
   Voice:
     type: application
@@ -61,6 +64,7 @@ targets:
         product: Tokenizers
       - package: KeyboardShortcuts
       - package: Sparkle
+      - package: Sentry
     info:
       path: App/Resources/Info.plist
       properties:
@@ -76,6 +80,7 @@ targets:
         SUPublicEDKey: $(VOICE_SPARKLE_PUBLIC_KEY)
         SUEnableSystemProfiling: false
         SUEnableAutomaticChecks: true
+        VoiceSentryDSN: $(VOICE_SENTRY_DSN)
     entitlements:
       path: App/Resources/Voice.entitlements
       properties:

@@ -13,3 +13,8 @@ OTHER_CODE_SIGN_FLAGS = --timestamp
 VOICE_FEED_URL = https:/$()/yourdomain.com/appcast.xml
 // The public key printed by Sparkle's generate_keys (docs/RELEASE.md).
 VOICE_SPARKLE_PUBLIC_KEY =
+
+// Sentry DSN for opt-in crash reports, written with $() like the URL above:
+//   https:/$()/<key>@<org>.ingest.sentry.io/<project>
+// Leave empty to ship without crash reporting.
+VOICE_SENTRY_DSN =

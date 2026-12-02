@@ -34,5 +34,7 @@
 	<string>$(VOICE_FEED_URL)</string>
 	<key>SUPublicEDKey</key>
 	<string>$(VOICE_SPARKLE_PUBLIC_KEY)</string>
+	<key>VoiceSentryDSN</key>
+	<string>$(VOICE_SENTRY_DSN)</string>
 </dict>
 </plist>

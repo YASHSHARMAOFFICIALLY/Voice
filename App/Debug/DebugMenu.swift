@@ -24,6 +24,9 @@ struct DebugMenu: View {
                 runLLMSmokeTest()
             }
             .disabled(isTestingLLM)
+            Button("Crash now") {
+                CrashReporting.crashNow()
+            }
             Button("Show dictation latency stats") {
                 showLatencyStats()
             }
