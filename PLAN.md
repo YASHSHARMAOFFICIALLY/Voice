@@ -399,7 +399,7 @@ Each task uses this format: **ID Title.** Description. *Files:* the files it lik
 
 ### M5 — Notes: summary, decisions, action items, enhanced user notes
 
-- [ ] **M5.1 LLMClient and cloud clients.** Add `protocol LLMClient { func complete(_ req: LLMRequest) async throws -> String }`. `LLMRequest` holds the system prompt, user prompt, `maxTokens`, `temperature` and `wantsJSON`.
+- [x] **M5.1 LLMClient and cloud clients.** Add `protocol LLMClient { func complete(_ req: LLMRequest) async throws -> String }`. `LLMRequest` holds the system prompt, user prompt, `maxTokens`, `temperature` and `wantsJSON`.
   - `AnthropicClient` calls `POST https://api.anthropic.com/v1/messages` with the headers `x-api-key` and `anthropic-version: 2023-06-01`.
   - `OpenAIClient` calls `POST https://api.openai.com/v1/chat/completions`, using `response_format` json_object when JSON is wanted.
   - Both have a 60 s timeout, map errors to typed cases (auth, rate limit, network, bad response), and never log bodies.
