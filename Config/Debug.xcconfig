@@ -1,0 +1,3 @@
+// Debug builds. Committed.
+VOICE_BUNDLE_ID = com.example.voice
+CODE_SIGN_STYLE = Automatic

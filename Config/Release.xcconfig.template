@@ -1,0 +1,10 @@
+// Copy to Config/Release.xcconfig (git-ignored) and fill in. Never commit the copy.
+//
+// DEVELOPMENT_TEAM: the 10-character Team ID from https://developer.apple.com/account → Membership.
+// The "Developer ID Application" certificate for that team must be in your login keychain:
+//   security find-identity -v -p codesigning
+DEVELOPMENT_TEAM = ABCDE12345
+VOICE_BUNDLE_ID = com.yourcompany.voice
+CODE_SIGN_IDENTITY = Developer ID Application
+// Notarization needs a secure timestamp.
+OTHER_CODE_SIGN_FLAGS = --timestamp

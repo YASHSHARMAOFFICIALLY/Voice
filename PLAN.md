@@ -590,6 +590,7 @@ Each task uses this format: **ID Title.** Description. *Files:* the files it lik
 - [ ] **M10.2 Developer ID signing.** Read `DEVELOPMENT_TEAM` and the bundle ID from `Config/Release.xcconfig`, which is git-ignored, with a committed template. Use Developer ID Application, hardened runtime, and entitlements reviewed down to the minimum needed.
   - *Files:* `project.yml`, `Config/Release.xcconfig.template`, `.gitignore`
   - *Done when:* a Release build passes `codesign --verify --deep --strict --verbose=2`. BLOCKED without a certificate.
+  > BLOCKED (2026-12-02): the signing setup is in place and an ad-hoc Release build passes `codesign --verify --deep --strict --verbose=2`, but no Developer ID Application certificate exists on the build machine. Needs: an Apple Developer Program membership, the certificate in the keychain, and `Config/Release.xcconfig` filled in from the template (see `docs/RELEASE.md`).
 - [ ] **M10.3 `scripts/release.sh`.** The script must be idempotent and clean `dist/` first. Steps:
   1. `xcodebuild archive`
   2. `-exportArchive` with `ExportOptions.plist` (method `developer-id`)

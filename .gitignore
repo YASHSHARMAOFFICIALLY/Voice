@@ -16,5 +16,6 @@ dist/
 .swiftpm/
 
 # Secrets
+Config/Release.xcconfig
 *.p12
 .env

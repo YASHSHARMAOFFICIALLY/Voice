@@ -1,0 +1,11 @@
+// Release builds. Committed. Holds safe defaults so a Release build works without any credentials:
+// it is then ad-hoc signed and cannot be notarized.
+//
+// Your own values go in Config/Release.xcconfig (git-ignored); copy Release.xcconfig.template.
+VOICE_BUNDLE_ID = com.example.voice
+DEVELOPMENT_TEAM =
+CODE_SIGN_STYLE = Manual
+CODE_SIGN_IDENTITY = -
+OTHER_CODE_SIGN_FLAGS = --timestamp=none
+
+#include? "Release.xcconfig"
