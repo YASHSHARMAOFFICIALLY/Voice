@@ -1,3 +1,8 @@
 // Debug builds. Committed.
 VOICE_BUNDLE_ID = com.example.voice
 CODE_SIGN_STYLE = Automatic
+
+// Sparkle. "//" starts a comment in xcconfig files, hence the $() in the URL.
+// An empty public key turns updates off.
+VOICE_FEED_URL = https:/$()/example.com/appcast.xml
+VOICE_SPARKLE_PUBLIC_KEY =

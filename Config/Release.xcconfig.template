@@ -8,3 +8,8 @@ VOICE_BUNDLE_ID = com.yourcompany.voice
 CODE_SIGN_IDENTITY = Developer ID Application
 // Notarization needs a secure timestamp.
 OTHER_CODE_SIGN_FLAGS = --timestamp
+
+// Sparkle updates. Write the URL with $() between the slashes: "//" starts a comment here.
+VOICE_FEED_URL = https:/$()/yourdomain.com/appcast.xml
+// The public key printed by Sparkle's generate_keys (docs/RELEASE.md).
+VOICE_SPARKLE_PUBLIC_KEY =

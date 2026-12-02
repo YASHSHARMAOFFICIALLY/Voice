@@ -26,5 +26,13 @@
 	<true/>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Voice records your microphone to transcribe meetings and dictation. The audio is processed on this Mac and stays on this Mac.</string>
+	<key>SUEnableAutomaticChecks</key>
+	<true/>
+	<key>SUEnableSystemProfiling</key>
+	<false/>
+	<key>SUFeedURL</key>
+	<string>$(VOICE_FEED_URL)</string>
+	<key>SUPublicEDKey</key>
+	<string>$(VOICE_SPARKLE_PUBLIC_KEY)</string>
 </dict>
 </plist>

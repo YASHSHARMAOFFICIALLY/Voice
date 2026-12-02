@@ -604,9 +604,10 @@ Each task uses this format: **ID Title.** Description. *Files:* the files it lik
   The output is `dist/Voice-<version>.dmg`.
   - *Files:* `scripts/release.sh`, `App/Resources/ExportOptions.plist`, `docs/RELEASE.md`
   - *Done when:* the script produces a stapled DMG and `spctl` reports "accepted, source=Notarized Developer ID". BLOCKED without credentials.
-- [ ] **M10.4 Sparkle.** Use `SPUStandardUpdaterController` with a "Check for Updates…" menu item. The Info.plist holds `SUFeedURL` (https://<domain>/appcast.xml) and `SUPublicEDKey`, with `SUEnableSystemProfiling = NO`. Add an "Automatically check for updates" toggle in General.
+- [x] **M10.4 Sparkle.** Use `SPUStandardUpdaterController` with a "Check for Updates…" menu item. The Info.plist holds `SUFeedURL` (https://<domain>/appcast.xml) and `SUPublicEDKey`, with `SUEnableSystemProfiling = NO`. Add an "Automatically check for updates" toggle in General.
   - *Files:* `project.yml`, `App/Updates/Updater.swift`, `App/Resources/Info.plist`, `App/Settings/GeneralTab.swift`
   - *Done when:* (manual) the menu item opens Sparkle's UI, and a test appcast served locally (`python3 -m http.server`) offers an update.
+  > Manual check pending in docs/MANUAL_QA.md
 - [ ] **M10.5 Appcast generation.** Generate the EdDSA keys once with Sparkle's `generate_keys`; the private key stays in the login Keychain, and the steps are documented. `release.sh` runs `generate_appcast dist/` and writes `site/appcast.xml` with release notes from `docs/CHANGELOG.md`.
   - *Files:* `scripts/release.sh`, `docs/RELEASE.md`, `docs/CHANGELOG.md`
   - *Done when:* the appcast entry contains `sparkle:edSignature` and the correct version, and (manual) updating from the previous DMG to the new one works.

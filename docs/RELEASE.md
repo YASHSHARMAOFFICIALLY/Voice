@@ -100,3 +100,16 @@ ship its output.
 
 If notarization fails, read the log:
 `xcrun notarytool log <submission-id> --keychain-profile voice-notary`.
+
+## Updates (Sparkle)
+
+The app uses Sparkle 2. Info.plist gets three values from the xcconfig files:
+
+| Info.plist key | xcconfig setting | Notes |
+| --- | --- | --- |
+| `SUFeedURL` | `VOICE_FEED_URL` | `https://<domain>/appcast.xml`. Write `https:/$()/…` in xcconfig. |
+| `SUPublicEDKey` | `VOICE_SPARKLE_PUBLIC_KEY` | Empty turns updates off (Debug builds). |
+| `SUEnableSystemProfiling` | fixed `NO` | Sparkle sends no system profile. |
+
+Menu bar → "Check for Updates…" opens Sparkle's window. Settings → General → "Automatically check
+for updates" sets Sparkle's `automaticallyChecksForUpdates`.

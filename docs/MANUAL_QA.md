@@ -567,3 +567,18 @@ Result: _pending_
 2. Menu bar → "About Voice". Expected: "Version 0.1.1 (N)" where N is `git rev-list --count HEAD`.
 
 Result: _pending_ (script output and the built Info.plist were checked; the panel was not looked at)
+
+## M10.4 Sparkle
+
+Needs a build with a public key (`VOICE_SPARKLE_PUBLIC_KEY`, see `docs/RELEASE.md` → "Update keys").
+
+1. Without a key (plain Debug build): "Check for Updates…" is greyed out and Settings → General says
+   the build cannot update itself.
+2. Build version 0.1.0 with a key and `VOICE_FEED_URL = http:/$()/localhost:8000/appcast.xml`
+   (add `NSAppTransportSecurity` → `NSAllowsLocalNetworking` for this test only). Build 0.2.0, run
+   `generate_appcast` on a folder holding its zip, and serve the folder: `python3 -m http.server`.
+3. Run 0.1.0 → "Check for Updates…". Expected: Sparkle's window offers 0.2.0.
+4. Settings → General: turn "Automatically check for updates" off and on. Expected: it sticks after
+   relaunch (`defaults read <bundle id> SUEnableAutomaticChecks`).
+
+Result: _pending_

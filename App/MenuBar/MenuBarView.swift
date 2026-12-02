@@ -6,6 +6,7 @@ struct MenuBarView: View {
     @ObservedObject var meeting: MeetingController
     @ObservedObject private var notesPanel = LiveNotesPanel.shared
     @ObservedObject private var callPrompt = CallPromptController.shared
+    @ObservedObject private var updater = Updater.shared
     @AppStorage(DictationMode.defaultsKey) private var dictationMode = DictationMode.clean.rawValue
     @Environment(\.openWindow) private var openWindow
     @Environment(\.openSettings) private var openSettings
@@ -40,6 +41,11 @@ struct MenuBarView: View {
             NSApp.activate(ignoringOtherApps: true)
         }
         .keyboardShortcut(",")
+        Button("Check for Updates…") {
+            NSApp.activate(ignoringOtherApps: true)
+            updater.checkForUpdates()
+        }
+        .disabled(!updater.canCheckForUpdates)
         Button("About Voice") {
             // Shows CFBundleShortVersionString and CFBundleVersion from project.yml.
             NSApp.activate(ignoringOtherApps: true)

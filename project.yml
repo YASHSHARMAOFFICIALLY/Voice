@@ -25,6 +25,9 @@ packages:
   KeyboardShortcuts:
     url: https://github.com/sindresorhus/KeyboardShortcuts
     exactVersion: 2.4.0
+  Sparkle:
+    url: https://github.com/sparkle-project/Sparkle
+    exactVersion: 2.9.6
 targets:
   Voice:
     type: application
@@ -57,6 +60,7 @@ targets:
       - package: swift-transformers
         product: Tokenizers
       - package: KeyboardShortcuts
+      - package: Sparkle
     info:
       path: App/Resources/Info.plist
       properties:
@@ -68,6 +72,10 @@ targets:
           Voice records your microphone to transcribe meetings and dictation. The audio is processed
           on this Mac and stays on this Mac.
         LSMinimumSystemVersion: $(MACOSX_DEPLOYMENT_TARGET)
+        SUFeedURL: $(VOICE_FEED_URL)
+        SUPublicEDKey: $(VOICE_SPARKLE_PUBLIC_KEY)
+        SUEnableSystemProfiling: false
+        SUEnableAutomaticChecks: true
     entitlements:
       path: App/Resources/Voice.entitlements
       properties:
