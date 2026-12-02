@@ -61,6 +61,15 @@ public enum SettingsKeys {
     public static let crashReportsEnabled = "crashReportsEnabled"
     public static let dictationHistoryEnabled = "dictationHistoryEnabled"
 
+    // MARK: License
+    /// When Dodo Payments last confirmed the license (seconds since 1970). The key itself is in
+    /// the Keychain.
+    public static let licenseLastValidated = "licenseLastValidated"
+    /// True after Dodo Payments said the key is no longer valid.
+    public static let licenseRejected = "licenseRejected"
+    /// A random ID for this install, part of the activation name shown in the Dodo dashboard.
+    public static let licenseInstallID = "licenseInstallID"
+
     /// Defaults for keys whose default is not false, zero or empty.
     public static let defaults: [String: Any] = [
         showLiveNotesWhenRecording: true,

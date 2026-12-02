@@ -5,10 +5,17 @@ public enum KeychainError: Error, Equatable {
     case unexpectedStatus(OSStatus)
 }
 
+/// Where secrets are kept. The app uses the Keychain; tests can use memory.
+public protocol SecretStore: Sendable {
+    func set(_ value: String, for key: String) throws
+    func get(_ key: String) throws -> String?
+    func delete(_ key: String) throws
+}
+
 /// Secrets (API keys, the license key) as generic passwords in the login Keychain.
 ///
 /// Values never go to UserDefaults or the log.
-public struct KeychainStore: Sendable {
+public struct KeychainStore: SecretStore {
     public let service: String
 
     public init(service: String) {
