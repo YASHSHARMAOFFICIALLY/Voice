@@ -388,9 +388,10 @@ Each task uses this format: **ID Title.** Description. *Files:* the files it lik
   - *Files:* `VoiceCore/Transcription/ChunkPlanner.swift`, `VoiceCore/Transcription/MeetingProcessor.swift`, tests
   - *Done when:* ChunkPlanner tests cover the cut at the silence minimum, no gaps or overlaps between consecutive chunks, and a short tail. (Manual) a 10-minute recording is `ready` within 60 s of stopping on an M1.
   > Manual check pending in docs/MANUAL_QA.md
-- [ ] **M4.7 Crash recovery.** On launch, mark meetings still in `recording` as `interrupted`, keep their CAF files (readable, because CAF), compute their duration from the file, and enqueue processing.
+- [x] **M4.7 Crash recovery.** On launch, mark meetings still in `recording` as `interrupted`, keep their CAF files (readable, because CAF), compute their duration from the file, and enqueue processing.
   - *Files:* `VoiceCore/Storage/MeetingStore.swift`, `App/AppDelegate.swift`, tests
   - *Done when:* a test seeds a `recording` row plus a CAF and recovery moves it to `transcribing`. (Manual) `kill -9` during a recording, relaunch, and the meeting appears with its transcript.
+  > Manual check pending in docs/MANUAL_QA.md
 - [ ] **M4.8 Device-change resilience.** Mic recording continues across input device changes, for example AirPods connecting or a USB mic being unplugged. Log the change and insert no gap longer than 1 s.
   - *Files:* `VoiceCore/Audio/MicCapture.swift`
   - *Done when:* (manual) connecting AirPods mid-recording keeps both tracks recording, and the transcript continues after the switch.

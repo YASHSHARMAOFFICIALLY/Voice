@@ -10,9 +10,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         CallPromptController.shared.start()
     }
 
-    /// Meetings left in `transcribing` by a quit or crash are picked up again.
+    /// Recordings cut off by a crash, and meetings left in `transcribing`, are picked up again.
     private func resumeUnfinishedTranscriptions() {
         let services = AppServices.shared
+        // Before anything can start a recording: rows still in `recording` are from a crash.
+        do {
+            let recovered = try services.meetings?.recoverInterrupted(paths: services.paths) ?? []
+            if !recovered.isEmpty {
+                Log.app.notice("Recovered \(recovered.count) interrupted recording(s)")
+            }
+        } catch {
+            Log.app.error("Crash recovery failed: \(error.localizedDescription, privacy: .public)")
+        }
         Task.detached(priority: .utility) {
             await services.processor?.resumePending()
         }

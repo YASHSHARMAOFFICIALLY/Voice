@@ -122,4 +122,56 @@ public struct MeetingStore: Sendable {
             try meeting.update(db)
         }
     }
+
+    /// Crash recovery, for launch: no recording can be running yet, so every meeting still in
+    /// `recording` was cut off by a crash or a kill. Each is marked `interrupted`, gets its end
+    /// time from the length of its CAF files (readable even though they were never closed), and
+    /// moves to `transcribing`. A meeting with no readable audio becomes `failed`.
+    ///
+    /// - Returns: the IDs now waiting in `transcribing`.
+    @discardableResult
+    public func recoverInterrupted(
+        paths: AppPaths,
+        reader: AudioTrackReading = AudioTrackReader()
+    ) throws -> [String] {
+        let cutOff = try list(status: .recording)
+        for meeting in cutOff {
+            try updateStatus(meeting.id, to: .interrupted)
+        }
+        var recovered: [String] = []
+        for meeting in try list(status: .interrupted) {
+            let micMs = Self.durationMs(meeting.micPath, paths: paths, reader: reader)
+            let systemMs = Self.durationMs(meeting.systemPath, paths: paths, reader: reader)
+            let durationMs = max(
+                (micMs ?? 0) + meeting.micOffsetMs,
+                (systemMs ?? 0) + meeting.systemOffsetMs
+            )
+            let hasAudio = (micMs ?? 0) > 0 || (systemMs ?? 0) > 0
+            try update(meeting.id) { meeting in
+                if micMs == nil {
+                    meeting.micPath = nil
+                }
+                if systemMs == nil {
+                    meeting.systemPath = nil
+                }
+                meeting.endedAt = meeting.startedAt.addingTimeInterval(Double(durationMs) / 1000)
+                meeting.status = hasAudio ? .transcribing : .failed
+                meeting.errorMessage = hasAudio ? nil : Self.noAudioMessage
+            }
+            if hasAudio {
+                recovered.append(meeting.id)
+            }
+        }
+        return recovered
+    }
+
+    static let noAudioMessage = "The recording was interrupted before any audio was saved."
+
+    /// Nil when the track is missing or unreadable.
+    private static func durationMs(_ path: String?, paths: AppPaths, reader: AudioTrackReading) -> Int? {
+        guard let path else {
+            return nil
+        }
+        return try? reader.durationMs(of: paths.absolute(path))
+    }
 }

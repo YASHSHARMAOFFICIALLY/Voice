@@ -188,3 +188,12 @@ Needs the speech model downloaded and an Apple Silicon Mac (the target is an M1)
 2. While it records, watch progress: `sqlite3 ~/Library/Application\ Support/Voice/voice.sqlite "select micDoneMs, systemDoneMs from meetings order by startedAt desc limit 1"`. Both marks should grow about every 30 s and stay within about 70 s of the elapsed time.
 3. Stop the recording and time how long the menu shows "Transcribing…". Expected: the meeting's `status` is `ready` within 60 s.
 4. Read the transcript segments around a few chunk boundaries (every 25–35 s). Expected: no sentence is repeated or missing at a boundary.
+
+## M4.7 Crash recovery
+
+1. Start a recording and talk for about 30 s.
+2. Kill the app without stopping: `killall -9 Voice`.
+3. Relaunch Voice. Expected: the log (`log stream --predicate 'subsystem BEGINSWITH "com.example.voice"'`) shows "Recovered 1 interrupted recording(s)", and the menu shows "Transcribing…".
+4. Check the row: `sqlite3 ~/Library/Application\ Support/Voice/voice.sqlite "select status, endedAt from meetings order by startedAt desc limit 1"`. Expected: `ready` once transcription ends, with `endedAt` about 30 s after the start, and the meeting has transcript segments.
+
+Known limit: the track offsets are only known from the last live pass, so in a recovered meeting "You" and "Others" can be up to a few hundred milliseconds out of step.
