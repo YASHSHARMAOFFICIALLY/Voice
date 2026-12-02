@@ -310,3 +310,15 @@ Result: _pending_
 3. Tap ⌃⌥Space very briefly (under 300 ms). Expected: "Dictation recording discarded".
 
 Result: _pending_
+
+## M7.3 Modifier-only hotkey (Right ⌥ hold)
+
+Needs Accessibility granted to Voice.
+
+1. Open TextEdit and Console.app (filter: category `dictation`).
+2. Hold Right ⌥ alone for a second and release. Expected: "Dictation recording started", then "stopped".
+3. Tap Right ⌥ quickly (under 150 ms). Expected: nothing is logged.
+4. Type Right ⌥+e then e in TextEdit. Expected: `é` is typed and no dictation starts.
+5. Hold Left ⌥. Expected: nothing is logged.
+
+Result: _pending_

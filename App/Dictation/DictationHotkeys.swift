@@ -10,6 +10,8 @@ extension KeyboardShortcuts.Name {
 @MainActor
 enum DictationHotkeys {
     static func install() {
+        // Right ⌥ held alone is the default trigger; the combo below always works as well.
+        ModifierHoldMonitor.shared.start()
         KeyboardShortcuts.onKeyDown(for: .dictate) {
             DictationController.shared.keyDown()
         }
