@@ -322,3 +322,14 @@ Needs Accessibility granted to Voice.
 5. Hold Left ⌥. Expected: nothing is logged.
 
 Result: _pending_
+
+## M7.4 DictationRecorder
+
+Checked together with M7.9, once dictation inserts text.
+
+1. Press the dictation key and start speaking immediately. Expected: the first word is not clipped.
+2. Start a meeting recording, then dictate into TextEdit. Expected: dictation works, the meeting keeps
+   recording, and its transcript later contains what was said during the dictation.
+3. Expected: the orange microphone indicator is off while Voice is idle (no meeting, no dictation).
+
+Result: _pending_
