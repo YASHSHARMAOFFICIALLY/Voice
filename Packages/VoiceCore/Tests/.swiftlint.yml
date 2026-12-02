@@ -1,0 +1,7 @@
+# Tests may force-unwrap and force-try.
+disabled_rules:
+  - force_unwrapping
+  - force_try
+  - function_body_length
+  - type_body_length
+  - file_length

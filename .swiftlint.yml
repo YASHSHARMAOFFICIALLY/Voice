@@ -1,0 +1,23 @@
+included:
+  - App
+  - Packages/VoiceCore/Sources
+  - Packages/VoiceCore/Tests
+  - Packages/VoiceCore/Package.swift
+  - scripts
+excluded:
+  - .build
+  - build
+  - Packages/VoiceCore/.build
+opt_in_rules:
+  - force_unwrapping
+line_length:
+  warning: 110
+  error: 140
+function_body_length:
+  warning: 50
+force_unwrapping:
+  severity: error
+force_try:
+  severity: error
+identifier_name:
+  min_length: 1

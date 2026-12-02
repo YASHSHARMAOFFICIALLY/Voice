@@ -232,7 +232,7 @@ Each task uses this format: **ID Title.** Description. *Files:* the files it lik
 - [x] **M0.3 VoiceCore package and test script.** Create `Packages/VoiceCore`, a Swift package for platform macOS 14 with one library and one test target. Add a trivial `VoiceCore.version` with a test. Link it into the app in `project.yml`. Add `scripts/test.sh`, which runs `swift test --package-path Packages/VoiceCore`.
   - *Files:* `Packages/VoiceCore/Package.swift`, `Sources/VoiceCore/VoiceCore.swift`, `Tests/VoiceCoreTests/SmokeTests.swift`, `project.yml`, `scripts/test.sh`
   - *Done when:* `./scripts/test.sh` passes and the app imports `VoiceCore` and builds.
-- [ ] **M0.4 SwiftLint.** Add `.swiftlint.yml`:
+- [x] **M0.4 SwiftLint.** Add `.swiftlint.yml`:
   - `line_length` warning at 110 and error at 140
   - `function_body_length` warning at 50
   - `force_unwrapping` and `force_try` enabled as errors, except in tests

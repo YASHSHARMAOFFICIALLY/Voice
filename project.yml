@@ -22,6 +22,16 @@ targets:
         excludes:
           - "Resources/Info.plist"
           - "Resources/Voice.entitlements"
+    preBuildScripts:
+      - name: SwiftLint
+        basedOnDependencyAnalysis: false
+        script: |
+          export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
+          if command -v swiftlint >/dev/null 2>&1; then
+            cd "$SRCROOT" && swiftlint lint --quiet
+          else
+            echo "warning: swiftlint is not installed; run scripts/bootstrap.sh"
+          fi
     dependencies:
       - package: VoiceCore
     info:
@@ -44,5 +54,6 @@ targets:
         CURRENT_PROJECT_VERSION: "1"
         ENABLE_HARDENED_RUNTIME: YES
         ENABLE_APP_SANDBOX: NO
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
         GENERATE_INFOPLIST_FILE: NO
         CODE_SIGN_STYLE: Automatic
