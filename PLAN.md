@@ -326,7 +326,7 @@ Each task uses this format: **ID Title.** Description. *Files:* the files it lik
 
 ### M3 — On-device transcription of recorded audio
 
-- [ ] **M3.1 ModelManager for Whisper.** Add the WhisperKit dependency. ModelManager can list known variants with their sizes, report whether each is downloaded under `Models/whisper`, `download(variant, progress:)` through WhisperKit's downloader, `delete(variant)`, and get or set the selected variant. Add `defaultVariant(physicalMemory:)`: 16 GB or more gives turbo_632MB, otherwise small.
+- [x] **M3.1 ModelManager for Whisper.** Add the WhisperKit dependency. ModelManager can list known variants with their sizes, report whether each is downloaded under `Models/whisper`, `download(variant, progress:)` through WhisperKit's downloader, `delete(variant)`, and get or set the selected variant. Add `defaultVariant(physicalMemory:)`: 16 GB or more gives turbo_632MB, otherwise small.
   - *Files:* `VoiceCore/Transcription/ModelManager.swift`, `Package.swift`, tests
   - *Done when:* tests cover `defaultVariant` and the downloaded-state detection with a fake directory.
 - [ ] **M3.2 Model step in onboarding.** Download the default Whisper model with a progress bar, a cancel button and a resume-on-retry button. Show the size before downloading. Explain that this is the only download needed for dictation and transcription.

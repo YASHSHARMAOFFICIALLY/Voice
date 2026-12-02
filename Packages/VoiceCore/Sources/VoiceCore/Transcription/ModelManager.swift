@@ -1,0 +1,155 @@
+import Foundation
+import WhisperKit
+
+/// A Whisper model the app knows how to download and run.
+public struct WhisperVariant: Equatable, Hashable, Sendable, Identifiable {
+    /// The folder name in the `argmaxinc/whisperkit-coreml` repository.
+    public let name: String
+    public let displayName: String
+    /// Download size in bytes.
+    public let sizeBytes: Int64
+
+    public var id: String { name }
+
+    public var formattedSize: String {
+        ByteCountFormatter.string(fromByteCount: sizeBytes, countStyle: .file)
+    }
+
+    public static let turbo = WhisperVariant(
+        name: "openai_whisper-large-v3-v20240930_turbo_632MB",
+        displayName: "Large v3 Turbo (best accuracy)",
+        sizeBytes: 645_668_913
+    )
+    public static let small = WhisperVariant(
+        name: "openai_whisper-small",
+        displayName: "Small (for 8 GB Macs)",
+        sizeBytes: 486_487_465
+    )
+    /// Used only by integration tests.
+    public static let tiny = WhisperVariant(
+        name: "openai_whisper-tiny",
+        displayName: "Tiny (testing only)",
+        sizeBytes: 76_635_397
+    )
+
+    public static let selectable: [WhisperVariant] = [.turbo, .small]
+    public static let all: [WhisperVariant] = [.turbo, .small, .tiny]
+
+    public static func named(_ name: String) -> WhisperVariant? {
+        all.first { $0.name == name }
+    }
+}
+
+/// Downloads one model variant into `downloadBase` and returns the model folder.
+public protocol WhisperModelDownloading: Sendable {
+    func download(
+        variant: String,
+        downloadBase: URL,
+        progress: @escaping @Sendable (Double) -> Void
+    ) async throws -> URL
+}
+
+/// Downloads from Hugging Face through WhisperKit. This is the only network call the app makes for
+/// transcription, and it carries no user content.
+public struct WhisperKitDownloader: WhisperModelDownloading {
+    public init() {}
+
+    public func download(
+        variant: String,
+        downloadBase: URL,
+        progress: @escaping @Sendable (Double) -> Void
+    ) async throws -> URL {
+        try await WhisperKit.download(variant: variant, downloadBase: downloadBase) { value in
+            progress(value.fractionCompleted)
+        }
+    }
+}
+
+/// Tracks which Whisper models are on disk under `Models/whisper`, downloads and deletes them, and
+/// stores which one is selected.
+public final class ModelManager: @unchecked Sendable {
+    public static let selectedVariantKey = "whisperVariant"
+    public static let repoPath = "models/argmaxinc/whisperkit-coreml"
+    static let completeMarker = ".voice-download-complete"
+    static let requiredItems = ["AudioEncoder.mlmodelc", "TextDecoder.mlmodelc", "MelSpectrogram.mlmodelc"]
+    static let turboMinimumMemory: UInt64 = 16 * 1024 * 1024 * 1024
+
+    private let paths: AppPaths
+    private let defaults: UserDefaults
+    private let downloader: WhisperModelDownloading
+    private let physicalMemory: UInt64
+
+    public init(
+        paths: AppPaths,
+        defaults: UserDefaults = .standard,
+        downloader: WhisperModelDownloading = WhisperKitDownloader(),
+        physicalMemory: UInt64 = ProcessInfo.processInfo.physicalMemory
+    ) {
+        self.paths = paths
+        self.defaults = defaults
+        self.downloader = downloader
+        self.physicalMemory = physicalMemory
+    }
+
+    /// 16 GB or more gets the turbo model; smaller Macs get `small`.
+    public static func defaultVariant(physicalMemory: UInt64) -> WhisperVariant {
+        physicalMemory >= turboMinimumMemory ? .turbo : .small
+    }
+
+    public var knownVariants: [WhisperVariant] {
+        WhisperVariant.selectable
+    }
+
+    public var defaultVariant: WhisperVariant {
+        Self.defaultVariant(physicalMemory: physicalMemory)
+    }
+
+    /// The user's choice, or the RAM-based default when nothing valid is stored.
+    public var selectedVariant: WhisperVariant {
+        get {
+            defaults.string(forKey: Self.selectedVariantKey).flatMap(WhisperVariant.named) ?? defaultVariant
+        }
+        set {
+            defaults.set(newValue.name, forKey: Self.selectedVariantKey)
+        }
+    }
+
+    public func modelFolder(_ variant: WhisperVariant) -> URL {
+        paths.whisperModelsDir
+            .appendingPathComponent(Self.repoPath, isDirectory: true)
+            .appendingPathComponent(variant.name, isDirectory: true)
+    }
+
+    /// True once a download has finished and the CoreML bundles are still on disk.
+    public func isDownloaded(_ variant: WhisperVariant) -> Bool {
+        let folder = modelFolder(variant)
+        let files = FileManager.default
+        return ([Self.completeMarker] + Self.requiredItems).allSatisfy { item in
+            files.fileExists(atPath: folder.appendingPathComponent(item).path)
+        }
+    }
+
+    /// Downloads the variant. Files already fetched by an earlier, cancelled attempt are reused.
+    @discardableResult
+    public func download(
+        _ variant: WhisperVariant,
+        progress: @escaping @Sendable (Double) -> Void = { _ in }
+    ) async throws -> URL {
+        let base = try paths.ensure(paths.whisperModelsDir)
+        _ = try await downloader.download(variant: variant.name, downloadBase: base, progress: progress)
+        try Task.checkCancellation()
+        let folder = modelFolder(variant)
+        let marker = folder.appendingPathComponent(Self.completeMarker)
+        try Data().write(to: marker)
+        Log.transcription.notice("Downloaded model \(variant.name, privacy: .public)")
+        return folder
+    }
+
+    public func delete(_ variant: WhisperVariant) throws {
+        let folder = modelFolder(variant)
+        guard FileManager.default.fileExists(atPath: folder.path) else {
+            return
+        }
+        try FileManager.default.removeItem(at: folder)
+    }
+}

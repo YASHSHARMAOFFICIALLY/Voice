@@ -8,13 +8,15 @@ let package = Package(
         .library(name: "VoiceCore", targets: ["VoiceCore"])
     ],
     dependencies: [
-        .package(url: "https://github.com/groue/GRDB.swift.git", from: "7.0.0")
+        .package(url: "https://github.com/groue/GRDB.swift.git", from: "7.0.0"),
+        .package(url: "https://github.com/argmaxinc/WhisperKit.git", from: "1.1.1")
     ],
     targets: [
         .target(
             name: "VoiceCore",
             dependencies: [
-                .product(name: "GRDB", package: "GRDB.swift")
+                .product(name: "GRDB", package: "GRDB.swift"),
+                .product(name: "WhisperKit", package: "WhisperKit")
             ],
             swiftSettings: [.enableExperimentalFeature("StrictConcurrency=targeted")]
         ),
