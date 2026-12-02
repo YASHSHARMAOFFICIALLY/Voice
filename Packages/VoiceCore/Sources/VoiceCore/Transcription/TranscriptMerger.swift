@@ -38,12 +38,20 @@ public struct TranscriptMerger: Sendable {
         let others = system.map {
             Self.segment($0, speaker: TranscriptSegment.others, offsetMs: systemOffsetMs)
         }
-        let you = mic
-            .map { Self.segment($0, speaker: TranscriptSegment.you, offsetMs: micOffsetMs) }
+        let you = mic.map { Self.segment($0, speaker: TranscriptSegment.you, offsetMs: micOffsetMs) }
+        return dropEchoes(in: others + you)
+    }
+
+    /// Drops `You` segments that echo an `Others` segment, and sorts by start time. Running it
+    /// again on its own output changes nothing.
+    public func dropEchoes(in segments: [TranscriptSegment]) -> [TranscriptSegment] {
+        let others = segments.filter { $0.speaker != TranscriptSegment.you }
+        let you = segments
+            .filter { $0.speaker == TranscriptSegment.you }
             .filter { candidate in
                 !others.contains { isEcho(mic: candidate, system: $0) }
             }
-        // The sort is stable on (start, track) so equal start times always come out in the same order.
+        // Sorting on (start, position) keeps equal start times in a fixed order, `Others` first.
         return (others + you).enumerated()
             .sorted { ($0.element.startMs, $0.offset) < ($1.element.startMs, $1.offset) }
             .map(\.element)
