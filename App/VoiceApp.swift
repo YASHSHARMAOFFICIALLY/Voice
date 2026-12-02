@@ -5,12 +5,13 @@ import VoiceCore
 struct VoiceApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @StateObject private var onboarding = OnboardingModel()
+    @ObservedObject private var meeting = MeetingController.shared
 
     var body: some Scene {
         MenuBarExtra {
-            MenuBarView(onboarding: onboarding)
+            MenuBarView(onboarding: onboarding, meeting: meeting)
         } label: {
-            MenuBarLabel(onboarding: onboarding)
+            MenuBarLabel(onboarding: onboarding, meeting: meeting)
         }
         Window("Voice", id: WindowID.main) {
             MainWindowView()

@@ -11,25 +11,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     /// Meetings left in `transcribing` by a quit or crash are picked up again.
     private func resumeUnfinishedTranscriptions() {
+        let services = AppServices.shared
         Task.detached(priority: .utility) {
-            do {
-                let paths = AppPaths.current()
-                let models = ModelManager(paths: paths)
-                let variant = models.selectedVariant
-                guard models.isDownloaded(variant) else {
-                    return
-                }
-                let processor = MeetingProcessor(
-                    paths: paths,
-                    database: try AppDatabase(url: paths.databaseURL),
-                    transcriber: WhisperKitTranscriber(models: models, variant: variant, paths: paths),
-                    archiveAudio: true,
-                    diarizer: FluidAudioDiarizer(paths: paths)
-                )
-                await processor.resumePending()
-            } catch {
-                Log.transcription.error("Resume failed: \(error.localizedDescription, privacy: .public)")
-            }
+            await services.processor?.resumePending()
         }
     }
 

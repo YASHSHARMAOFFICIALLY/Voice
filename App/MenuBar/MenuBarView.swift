@@ -3,9 +3,12 @@ import VoiceCore
 
 struct MenuBarView: View {
     @ObservedObject var onboarding: OnboardingModel
+    @ObservedObject var meeting: MeetingController
     @Environment(\.openWindow) private var openWindow
 
     var body: some View {
+        recordingControls
+        Divider()
         if onboarding.status(.microphone) != .granted {
             Button("Fix permissions") {
                 showOnboarding()
@@ -32,6 +35,31 @@ struct MenuBarView: View {
         .keyboardShortcut("q")
     }
 
+    @ViewBuilder private var recordingControls: some View {
+        switch meeting.state {
+        case .recording:
+            Text("Recording \(meeting.elapsedText)" + (meeting.sourceApp.map { " · \($0)" } ?? ""))
+            Button("Stop Recording") {
+                meeting.stop()
+            }
+        case .processing:
+            Text("Transcribing…")
+            startButton
+        case .idle:
+            startButton
+        }
+        if let error = meeting.lastError {
+            Text(error)
+        }
+    }
+
+    private var startButton: some View {
+        Button("Start Recording") {
+            meeting.start()
+        }
+        .disabled(onboarding.status(.microphone) != .granted)
+    }
+
     private func showOnboarding() {
         onboarding.restart()
         openWindow(id: WindowID.onboarding)
@@ -43,6 +71,7 @@ struct MenuBarView: View {
 /// onboarding on first launch.
 struct MenuBarLabel: View {
     @ObservedObject var onboarding: OnboardingModel
+    @ObservedObject var meeting: MeetingController
     @Environment(\.openWindow) private var openWindow
 
     private let menuTracking = NotificationCenter.default.publisher(
@@ -51,8 +80,8 @@ struct MenuBarLabel: View {
     private let poll = Timer.publish(every: 5, on: .main, in: .common).autoconnect()
 
     var body: some View {
-        Image(systemName: needsAttention ? "exclamationmark.triangle.fill" : "waveform")
-            .accessibilityLabel(needsAttention ? "Voice, microphone permission needed" : "Voice")
+        icon
+            .accessibilityLabel(accessibilityText)
             .onAppear(perform: showOnboardingOnFirstRun)
             .onReceive(menuTracking) { _ in
                 onboarding.refresh()
@@ -60,6 +89,23 @@ struct MenuBarLabel: View {
             .onReceive(poll) { _ in
                 onboarding.refresh()
             }
+    }
+
+    @ViewBuilder private var icon: some View {
+        if meeting.isRecording {
+            Image(systemName: "record.circle.fill")
+                .symbolRenderingMode(.palette)
+                .foregroundStyle(.red)
+        } else {
+            Image(systemName: needsAttention ? "exclamationmark.triangle.fill" : "waveform")
+        }
+    }
+
+    private var accessibilityText: String {
+        if meeting.isRecording {
+            return "Voice, recording"
+        }
+        return needsAttention ? "Voice, microphone permission needed" : "Voice"
     }
 
     private var needsAttention: Bool {

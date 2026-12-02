@@ -365,9 +365,10 @@ Each task uses this format: **ID Title.** Description. *Files:* the files it lik
 
 ### M4 — Live meeting mode
 
-- [ ] **M4.1 MeetingController and menu bar controls.** States: idle, recording, processing. The menu shows "Start Recording" or "Stop Recording", the elapsed time, and the source app. The icon switches to a red record symbol while recording. Starting creates the meeting with the title "Meeting <date time>". Stopping enqueues `MeetingProcessor`.
+- [x] **M4.1 MeetingController and menu bar controls.** States: idle, recording, processing. The menu shows "Start Recording" or "Stop Recording", the elapsed time, and the source app. The icon switches to a red record symbol while recording. Starting creates the meeting with the title "Meeting <date time>". Stopping enqueues `MeetingProcessor`.
   - *Files:* `App/Meeting/MeetingController.swift`, `App/MenuBar/MenuBarView.swift`
   - *Done when:* (manual) start, talk for 30 s, stop, and the meeting row reaches `ready` with segments in the DB (check with `sqlite3`).
+  > Manual check pending in docs/MANUAL_QA.md
 - [ ] **M4.2 Live notes panel.** A floating window that does not take over the screen. It has a title field, a plain-text editor for rough notes (autosaved to `userNotes` with a 1 s debounce), elapsed time, and two level meters, mic and system, so the user can see both are being captured. Opening it is optional and toggled from the menu.
   - *Files:* `App/Meeting/LiveNotesPanel.swift`, `App/Meeting/LevelMetersView.swift`
   - *Done when:* (manual) typed notes survive force-quitting the app mid-meeting, and the meters move when speaking and when audio plays.

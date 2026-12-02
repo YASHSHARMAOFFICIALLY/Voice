@@ -119,3 +119,23 @@ Still to check by hand, on a real call with two or more remote speakers:
 3. Expected: remote speech is labeled `Speaker 1`, `Speaker 2`… instead of `Others`, your own speech stays
    `You`, and most segments carry the right speaker.
 4. Turn the setting off and record again. Expected: remote speech is labeled `Others`.
+
+## M4.1 MeetingController and menu bar controls
+
+Needs microphone permission and a downloaded speech model (finish onboarding first).
+
+1. Click the menu bar icon and choose "Start Recording". Expected: the icon turns into a red record
+   symbol and the menu shows "Recording 0:05" (counting up) and "Stop Recording".
+2. Talk for 30 s, then choose "Stop Recording". Expected: the icon returns to the waveform and the menu
+   shows "Transcribing…" until the transcript is stored.
+3. Check the database:
+   ```sh
+   sqlite3 ~/Library/Application\ Support/Voice/voice.sqlite \
+     "select title, status from meetings order by createdAt desc limit 1;
+      select speaker, startMs, text from segments
+      where meetingId = (select id from meetings order by createdAt desc limit 1);"
+   ```
+   Expected: the title is "Meeting <date time>", the status is `ready`, and the segments hold what you said.
+4. Without a downloaded model: stop a recording. Expected: the menu shows "Download the speech model to
+   transcribe this meeting.", the row stays `transcribing`, and it becomes `ready` on the next launch
+   after the model is downloaded.
