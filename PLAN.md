@@ -572,7 +572,7 @@ Each task uses this format: **ID Title.** Description. *Files:* the files it lik
 - [x] **M9.4 Two-hour synthetic meeting test.** `scripts/make-long-fixture.swift` writes 2 h mic and system CAFs by looping the fixtures with silence gaps. An integration test (`VOICE_INTEGRATION=1`) runs MeetingProcessor on them with the `small` model, logs peak `phys_footprint` (from `task_vm_info`) and the wall time, and asserts the segments cover more than 90% of the speech span.
   - *Files:* `scripts/make-long-fixture.swift`, `Tests/.../LongMeetingIntegrationTests.swift`
   - *Done when:* it passes locally, peak memory is under 1.5 GB with turbo (manual run), and the numbers are in `docs/PERFORMANCE.md`.
-- [ ] **M9.5 Capture overhead.** Check that the writers do not accumulate buffers (bounded queue, with a dropped-buffer counter logged), that the SCStream video is minimal, and that the meters are throttled to 20 Hz.
+- [x] **M9.5 Capture overhead.** Check that the writers do not accumulate buffers (bounded queue, with a dropped-buffer counter logged), that the SCStream video is minimal, and that the meters are throttled to 20 Hz.
   - *Files:* `VoiceCore/Audio/*`
   - *Done when:* (manual) during a 30-minute recording with live transcription deferred, CPU averages under 5% and memory stays flat within ±20 MB in Activity Monitor. Record this in `docs/PERFORMANCE.md`.
 - [ ] **M9.6 Disk and retention job.** Run the archive (M3.9) and the retention policy (M8.6) on launch and every 24 h, and log the bytes freed.

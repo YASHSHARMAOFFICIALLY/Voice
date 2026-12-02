@@ -26,9 +26,16 @@ public final class AudioFileWriter: AudioBufferSink, @unchecked Sendable {
     private var converter: AVAudioConverter?
     private var converterInputRate: Double = 0
     private var frames: Int64 = 0
+    private let maxPending: Int
+    private let backlog = Locked<(pending: Int, dropped: Int)>((0, 0))
 
-    public init(url: URL) throws {
+    /// About 20 s of audio at the usual 100 ms per buffer.
+    public static let defaultMaxPending = 200
+
+    /// - Parameter maxPending: how many buffers may wait for the disk before new ones are dropped.
+    public init(url: URL, maxPending: Int = AudioFileWriter.defaultMaxPending) throws {
         self.url = url
+        self.maxPending = maxPending
         let settings: [String: Any] = [
             AVFormatIDKey: kAudioFormatLinearPCM,
             AVSampleRateKey: Self.sampleRate,
@@ -57,9 +64,39 @@ public final class AudioFileWriter: AudioBufferSink, @unchecked Sendable {
         guard let mono = MonoDownmix.monoFloat(from: buffer) else {
             return
         }
+        // A stalled disk must not grow memory without bound: past the limit, buffers are dropped.
+        let droppedSoFar = backlog.withLock { state -> Int? in
+            guard state.pending < maxPending else {
+                state.dropped += 1
+                return state.dropped
+            }
+            state.pending += 1
+            return nil
+        }
+        if let droppedSoFar {
+            if droppedSoFar == 1 || droppedSoFar.isMultiple(of: 100) {
+                Log.audio.error("AudioFileWriter backlog full, \(droppedSoFar) buffers dropped")
+            }
+            return
+        }
         queue.async { [weak self] in
             self?.write(mono, endOfStream: false)
+            self?.backlog.withLock { $0.pending -= 1 }
         }
+    }
+
+    /// Buffers dropped because the disk could not keep up.
+    public var droppedBuffers: Int {
+        backlog.withLock { $0.dropped }
+    }
+
+    /// Test hooks: hold back and release the file queue to simulate a stalled disk.
+    func suspendWrites() {
+        queue.suspend()
+    }
+
+    func resumeWrites() {
+        queue.resume()
     }
 
     /// Flushes pending audio and closes the file. Further appends are ignored.
@@ -70,6 +107,10 @@ public final class AudioFileWriter: AudioBufferSink, @unchecked Sendable {
             }
             write(nil, endOfStream: true)
             file = nil
+            let dropped = backlog.withLock { $0.dropped }
+            if dropped > 0 {
+                Log.audio.error("AudioFileWriter closed with \(dropped) dropped buffers")
+            }
             converter = nil
         }
     }

@@ -75,4 +75,33 @@ final class AudioFileWriterTests: XCTestCase {
         XCTAssertEqual(writer.framesWritten, frames)
         XCTAssertEqual(Double(frames), 3200, accuracy: 32)
     }
+
+    func testAStalledDiskDropsBuffersInsteadOfQueueingWithoutBound() throws {
+        let url = AudioTestSupport.tempURL("bounded.caf")
+        let writer = try AudioFileWriter(url: url, maxPending: 5)
+        writer.suspendWrites()
+        for _ in 0..<12 {
+            writer.append(AudioTestSupport.sine(seconds: 0.1, sampleRate: 16000, channelGains: [0.5]))
+        }
+        XCTAssertEqual(writer.droppedBuffers, 7)
+        writer.resumeWrites()
+        // Once the disk catches up there is room again.
+        _ = writer.framesWritten
+        writer.append(AudioTestSupport.sine(seconds: 0.1, sampleRate: 16000, channelGains: [0.5]))
+        writer.close()
+        XCTAssertEqual(writer.droppedBuffers, 7)
+
+        let (samples, _) = try AudioTestSupport.readSamples(url)
+        XCTAssertEqual(Double(samples.count), 6 * 1600, accuracy: 160)
+    }
+
+    func testNothingIsDroppedWhenTheDiskKeepsUp() throws {
+        let writer = try AudioFileWriter(url: AudioTestSupport.tempURL("steady.caf"), maxPending: 5)
+        for _ in 0..<50 {
+            writer.append(AudioTestSupport.sine(seconds: 0.1, sampleRate: 16000, channelGains: [0.5]))
+            _ = writer.framesWritten
+        }
+        writer.close()
+        XCTAssertEqual(writer.droppedBuffers, 0)
+    }
 }

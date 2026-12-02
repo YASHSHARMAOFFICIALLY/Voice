@@ -49,3 +49,20 @@ outside the process. The run on the user's 8 GB Mac is still pending.
 | Mac | Model | Wall time | Peak memory |
 | --- | --- | --- | --- |
 | _pending (8 GB Apple Silicon)_ | | | |
+
+## Capture overhead (M9.5)
+
+What keeps recording cheap:
+
+- `AudioFileWriter` holds at most 200 buffers (about 20 s) waiting for the disk. Past that, new
+  buffers are dropped and counted; the count is logged in the `audio` category ("backlog full",
+  and again when the file closes). A healthy recording logs nothing.
+- The ScreenCaptureKit stream asks for 2×2 px video at 1 frame per second; the frames are ignored.
+- Level meters publish one value per 50 ms (20 Hz), whatever the buffer size.
+
+Target: during a 30-minute recording with live transcription deferred, CPU averages under 5% and
+memory stays flat within ±20 MB in Activity Monitor.
+
+| Mac | Average CPU | Memory at start | Memory at end | Dropped buffers |
+| --- | --- | --- | --- | --- |
+| _pending_ | | | | |

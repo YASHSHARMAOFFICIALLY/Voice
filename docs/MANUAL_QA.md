@@ -528,3 +528,14 @@ Run both commands in `docs/PERFORMANCE.md` → "Two-hour synthetic meeting" on t
 Expected: both pass, turbo's peak is under 1.5 GB. Add the numbers to the table there.
 
 Result: _pending_ (passed on the cloud VM: small 394 MB, turbo 609 MB)
+
+## M9.5 Capture overhead
+
+1. Settings → Recording: turn off "Transcribe live on battery" and unplug (or turn on Low Power Mode),
+   so live transcription is deferred.
+2. Record for 30 minutes with Activity Monitor open on the Voice process.
+   Expected: CPU averages under 5%; Memory stays within ±20 MB of its value one minute in.
+3. Console.app, category `audio`: expected no "backlog full" or "dropped buffers" lines.
+4. Write the numbers in `docs/PERFORMANCE.md` → "Capture overhead".
+
+Result: _pending_
