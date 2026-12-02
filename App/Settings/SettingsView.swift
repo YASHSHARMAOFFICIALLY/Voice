@@ -65,6 +65,8 @@ struct SettingsView: View {
             ModelsTab()
         case .language:
             LanguageTab()
+        case .storage:
+            StorageTab()
         default:
             SettingsPlaceholder(title: tab.title)
         }

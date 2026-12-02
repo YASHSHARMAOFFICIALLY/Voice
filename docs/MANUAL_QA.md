@@ -452,3 +452,18 @@ Result: _pending_
 4. Set Language to Hindi and dictate in Hindi. Expected: Devanagari text. Set it back to Auto-detect.
 
 Result: _pending_
+
+## M8.6 Storage settings
+
+1. Settings → Storage. Expected: the data folder path and its disk usage are shown; Reveal in Finder
+   opens it.
+2. Click Change… while recording. Expected: a message asks you to stop first.
+3. While idle, Change… to an empty folder on another volume. Expected: progress, Voice restarts,
+   history and playback still work, and the old folder is gone.
+4. Change… to a folder that already has files. Expected: "Choose an empty folder"; nothing moves.
+5. Set Delete audio to "After 7 days" with a meeting older than that. Expected: its audio is gone, the
+   transcript and notes remain, playback is unavailable.
+6. Delete All Data… → Continue → Delete Everything. Expected: two confirmations, then Voice restarts
+   with empty history and onboarding's model download needed again.
+
+Result: _pending_
