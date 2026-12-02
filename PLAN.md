@@ -280,7 +280,7 @@ Each task uses this format: **ID Title.** Description. *Files:* the files it lik
   - *Files:* `App/Resources/Info.plist`, `project.yml`
   - *Done when:* the built app's Info.plist contains the key (`plutil -p`) and the first mic request shows that text (manual).
   > Manual check pending in docs/MANUAL_QA.md
-- [ ] **M1.3 Onboarding state machine.** Add a pure `OnboardingFlow` with these steps: welcome, microphone (required), screenRecording (needed for meetings, skippable), accessibility (needed for dictation, skippable), models (added in M3.2), done. `next(statuses:)` skips steps that are already granted.
+- [x] **M1.3 Onboarding state machine.** Add a pure `OnboardingFlow` with these steps: welcome, microphone (required), screenRecording (needed for meetings, skippable), accessibility (needed for dictation, skippable), models (added in M3.2), done. `next(statuses:)` skips steps that are already granted.
   - *Files:* `VoiceCore/Permissions/OnboardingFlow.swift`, tests
   - *Done when:* tests cover all granted, none granted, skip paths and the done state.
 - [ ] **M1.4 Onboarding window UI.** A single window with one screen per step. Each screen gives one sentence on why the permission is needed and what stays local, a "Grant" button and an "Open System Settings" link. Status is polled every 1 s with a check mark. The screen-recording step also shows **"Quit & Reopen"**, because macOS only applies that grant after relaunch; relaunch with `NSWorkspace.openApplication` and then terminate.
