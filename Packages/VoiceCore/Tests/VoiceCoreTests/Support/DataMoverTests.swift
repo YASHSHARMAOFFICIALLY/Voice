@@ -133,19 +133,3 @@ final class DataMoverTests: XCTestCase {
         XCTAssertEqual(DiskUsage.fileCount(at: destination), 0)
     }
 }
-
-/// A value guarded by a lock, for closures that must be `Sendable`.
-final class Locked<Value>: @unchecked Sendable {
-    private let lock = NSLock()
-    private var value: Value
-
-    init(_ value: Value) {
-        self.value = value
-    }
-
-    func withLock<Result>(_ body: (inout Value) -> Result) -> Result {
-        lock.lock()
-        defer { lock.unlock() }
-        return body(&value)
-    }
-}

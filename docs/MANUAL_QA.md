@@ -521,3 +521,10 @@ Result: _pending_
 3. Turn on Low Power Mode (System Settings → Battery) and record. Expected: deferred, as in step 1.
 
 Result: _pending_
+
+## M9.4 Two-hour synthetic meeting on a real Mac
+
+Run both commands in `docs/PERFORMANCE.md` → "Two-hour synthetic meeting" on the target Mac.
+Expected: both pass, turbo's peak is under 1.5 GB. Add the numbers to the table there.
+
+Result: _pending_ (passed on the cloud VM: small 394 MB, turbo 609 MB)

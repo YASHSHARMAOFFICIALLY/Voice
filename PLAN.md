@@ -569,7 +569,7 @@ Each task uses this format: **ID Title.** Description. *Files:* the files it lik
 - [x] **M9.3 PowerPolicy.** A pure function from battery or AC, `isLowPowerModeEnabled`, `thermalState` and the user setting "Transcribe live on battery" (default on) to whether to run live chunks now or defer them until the meeting ends. Read the inputs from `IOPSCopyPowerSourcesInfo` and `ProcessInfo`.
   - *Files:* `VoiceCore/Jobs/PowerPolicy.swift`, tests
   - *Done when:* table tests cover every combination, and thermal `.serious` always defers.
-- [ ] **M9.4 Two-hour synthetic meeting test.** `scripts/make-long-fixture.swift` writes 2 h mic and system CAFs by looping the fixtures with silence gaps. An integration test (`VOICE_INTEGRATION=1`) runs MeetingProcessor on them with the `small` model, logs peak `phys_footprint` (from `task_vm_info`) and the wall time, and asserts the segments cover more than 90% of the speech span.
+- [x] **M9.4 Two-hour synthetic meeting test.** `scripts/make-long-fixture.swift` writes 2 h mic and system CAFs by looping the fixtures with silence gaps. An integration test (`VOICE_INTEGRATION=1`) runs MeetingProcessor on them with the `small` model, logs peak `phys_footprint` (from `task_vm_info`) and the wall time, and asserts the segments cover more than 90% of the speech span.
   - *Files:* `scripts/make-long-fixture.swift`, `Tests/.../LongMeetingIntegrationTests.swift`
   - *Done when:* it passes locally, peak memory is under 1.5 GB with turbo (manual run), and the numbers are in `docs/PERFORMANCE.md`.
 - [ ] **M9.5 Capture overhead.** Check that the writers do not accumulate buffers (bounded queue, with a dropped-buffer counter logged), that the SCStream video is minimal, and that the meters are throttled to 20 Hz.

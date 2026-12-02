@@ -1,7 +1,6 @@
 # Performance
 
-Measured numbers go here. Nothing below has been measured yet: the figures need a real Mac with a
-microphone and a downloaded model.
+Measured numbers go here. Sections marked _pending_ need a real Mac with a microphone.
 
 ## Dictation latency (M7.10)
 
@@ -22,3 +21,31 @@ counted. Dictations that could not be pasted (no Accessibility) have no latency.
 | Mac | Model | Utterance | Runs | p50 | p90 |
 | --- | --- | --- | --- | --- | --- |
 | _pending_ | | | | | |
+
+## Two-hour synthetic meeting (M9.4)
+
+`scripts/make-long-fixture.swift <dir> [hours]` writes `mic.caf` and `system.caf` by looping the
+`meeting_a` and `meeting_b` fixtures every 20 s with silence between them. `LongMeetingIntegrationTests`
+runs `MeetingProcessor` on them with a real model, samples `phys_footprint` every 0.5 s and asserts
+that transcript segments overlap more than 90% of the spoken clips on each track.
+
+```sh
+./scripts/test.sh --integration --filter LongMeetingIntegrationTests                        # small
+VOICE_LONG_MODEL=turbo ./scripts/test.sh --integration --filter LongMeetingIntegrationTests
+VOICE_LONG_HOURS=0.05 ./scripts/test.sh --integration --filter LongMeetingIntegrationTests  # quick check
+```
+
+Measured on a cloud macOS VM (Apple M4 Pro, virtual, 16 GB), 2 h of audio per track, debug build:
+
+| Model | Wall time | Speed | Peak `phys_footprint` | Segments | Mic coverage | System coverage |
+| --- | --- | --- | --- | --- | --- | --- |
+| small | 510 s | 14.1x real time | 394 MB | 2229 | 100% | 100% |
+| turbo | 1754 s | 4.1x real time | 609 MB | 3136 | 100% | 100% |
+
+Turbo's peak is under the 1.5 GB target. Caveats: a virtual Mac may not use the Neural Engine, so
+the speed on real hardware will differ, and `phys_footprint` may not count all memory Core ML holds
+outside the process. The run on the user's 8 GB Mac is still pending.
+
+| Mac | Model | Wall time | Peak memory |
+| --- | --- | --- | --- |
+| _pending (8 GB Apple Silicon)_ | | | |
