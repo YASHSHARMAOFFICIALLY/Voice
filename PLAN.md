@@ -346,7 +346,7 @@ Each task uses this format: **ID Title.** Description. *Files:* the files it lik
 - [x] **M3.5 TranscriptMerger.** Label mic segments `You` and system segments `Others`. Add each track's offset, then sort by start. **Echo dedupe:** drop a mic segment that overlaps a system segment in time by at least 50% and has token Jaccard similarity of at least 0.6. This handles speaker bleed when no headphones are used.
   - *Files:* `VoiceCore/Transcription/TranscriptMerger.swift`, tests
   - *Done when:* tests cover the offset math, the ordering, an echo dropped, and a non-echo overlap (different words) kept.
-- [ ] **M3.6 Database v2 and TranscriptStore.** Add the `segments` table and per-track progress columns. TranscriptStore has `append(segments, meetingID)`, `segments(meetingID)` and `deleteAll(meetingID)`.
+- [x] **M3.6 Database v2 and TranscriptStore.** Add the `segments` table and per-track progress columns. TranscriptStore has `append(segments, meetingID)`, `segments(meetingID)` and `deleteAll(meetingID)`.
   - *Files:* `VoiceCore/Storage/Database.swift`, `VoiceCore/Storage/TranscriptStore.swift`, tests
   - *Done when:* tests prove that append and read are ordered and that deleting a meeting cascades to its segments.
 - [ ] **M3.7 MeetingProcessor (transcription stage).** An actor that takes a meeting ID and moves it from `transcribing` to `ready` or `failed`. It transcribes each track from where the stored progress says to resume, then filters, merges and stores the segments. It is idempotent: rerunning it on a `ready` meeting is a no-op, and on a half-done meeting it resumes. On launch, the app re-enqueues meetings stuck in `transcribing`.

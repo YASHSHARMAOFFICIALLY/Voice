@@ -27,6 +27,9 @@ public struct Meeting: Codable, Equatable, Identifiable, Sendable, FetchableReco
     public var errorMessage: String?
     public var userNotes: String
     public var createdAt: Date
+    /// How far each track has been transcribed, in milliseconds of that track's audio.
+    public var micDoneMs: Int
+    public var systemDoneMs: Int
 
     public init(
         id: String = UUID().uuidString,
@@ -41,7 +44,9 @@ public struct Meeting: Codable, Equatable, Identifiable, Sendable, FetchableReco
         status: MeetingStatus = .recording,
         errorMessage: String? = nil,
         userNotes: String = "",
-        createdAt: Date? = nil
+        createdAt: Date? = nil,
+        micDoneMs: Int = 0,
+        systemDoneMs: Int = 0
     ) {
         self.id = id
         self.title = title
@@ -56,6 +61,8 @@ public struct Meeting: Codable, Equatable, Identifiable, Sendable, FetchableReco
         self.errorMessage = errorMessage
         self.userNotes = userNotes
         self.createdAt = createdAt ?? startedAt
+        self.micDoneMs = micDoneMs
+        self.systemDoneMs = systemDoneMs
     }
 }
 

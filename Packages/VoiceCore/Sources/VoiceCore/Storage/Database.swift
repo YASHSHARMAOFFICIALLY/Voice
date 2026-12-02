@@ -40,6 +40,9 @@ public struct AppDatabase: Sendable {
         migrator.registerMigration("v1") { db in
             try createMeetings(db)
         }
+        migrator.registerMigration("v2") { db in
+            try createSegments(db)
+        }
         return migrator
     }
 
@@ -59,6 +62,23 @@ public struct AppDatabase: Sendable {
             table.column("errorMessage", .text)
             table.column("userNotes", .text).notNull().defaults(to: "")
             table.column("createdAt", .datetime).notNull()
+        }
+    }
+
+    private static func createSegments(_ db: Database) throws {
+        try db.create(table: "segments") { table in
+            table.autoIncrementedPrimaryKey("id")
+            table.column("meetingId", .text).notNull().references("meetings", onDelete: .cascade)
+            table.column("speaker", .text).notNull()
+            table.column("startMs", .integer).notNull()
+            table.column("endMs", .integer).notNull()
+            table.column("text", .text).notNull()
+        }
+        try db.create(index: "segments_meetingId_startMs", on: "segments", columns: ["meetingId", "startMs"])
+        // How far each track has been transcribed, in milliseconds of that track's audio.
+        try db.alter(table: "meetings") { table in
+            table.add(column: "micDoneMs", .integer).notNull().defaults(to: 0)
+            table.add(column: "systemDoneMs", .integer).notNull().defaults(to: 0)
         }
     }
 }
