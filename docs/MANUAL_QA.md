@@ -245,3 +245,15 @@ Result: _pending_
 4. For a meeting marked "Failed", click Retry. Expected: it goes back to "Processing".
 
 Result: _pending_
+
+## M6.2 Meeting detail
+
+1. Select a 30-minute meeting with notes. Expected: the header shows the title, date, duration and source
+   app; editing the title and pressing Return renames it in the sidebar.
+2. Notes tab: your own lines are in the normal text colour, lines added by AI are grey, followed by
+   Summary, Decisions and Action items. Scrolling has no visible lag.
+3. Transcript tab: rows show a timestamp and a coloured speaker name. Scrolling has no visible lag.
+4. Tick an action item, quit Voice and reopen it. Expected: the item is still ticked.
+5. For a meeting without notes, "Generate notes" writes them; "Regenerate notes" replaces them.
+
+Result: _pending_

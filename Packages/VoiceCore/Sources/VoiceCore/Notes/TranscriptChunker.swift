@@ -10,10 +10,15 @@ public enum TranscriptChunker {
         (text.count + 3) / 4
     }
 
+    /// `mm:ss` for a position in the recording.
+    public static func timestamp(ms: Int) -> String {
+        let seconds = max(0, ms) / 1000
+        return String(format: "%02d:%02d", seconds / 60, seconds % 60)
+    }
+
     /// `[mm:ss] Speaker: text`. Minutes keep counting past 59, so a 2-hour mark reads `[120:00]`.
     public static func line(_ segment: TranscriptSegment) -> String {
-        let seconds = max(0, segment.startMs) / 1000
-        let stamp = String(format: "%02d:%02d", seconds / 60, seconds % 60)
+        let stamp = timestamp(ms: segment.startMs)
         let text = segment.text.trimmingCharacters(in: .whitespacesAndNewlines)
         return "[\(stamp)] \(segment.speaker): \(text)"
     }

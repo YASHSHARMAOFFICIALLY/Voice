@@ -437,7 +437,7 @@ Each task uses this format: **ID Title.** Description. *Files:* the files it lik
 - [x] **M6.1 History list.** A `NavigationSplitView` sidebar grouped into Today, Yesterday, Previous 7 days and Earlier, with a status badge (recording, processing, failed, ready). It updates live through GRDB `ValueObservation`. A `failed` meeting shows "Retry".
   - *Files:* `App/History/MeetingListView.swift`, `App/History/HistoryViewModel.swift`, `VoiceCore/Storage/MeetingStore.swift` (date grouping, tested)
   - *Done when:* grouping tests pass, and (manual) a meeting appears and changes status live while it is processed.
-- [ ] **M6.2 Meeting detail.** The header shows an editable title, date, duration and source app. A "Notes" tab shows enhanced notes, with AI lines greyed using NoteDiff, then the summary, decisions and checkable action items. A "Transcript" tab shows speaker-coloured rows with timestamps.
+- [x] **M6.2 Meeting detail.** The header shows an editable title, date, duration and source app. A "Notes" tab shows enhanced notes, with AI lines greyed using NoteDiff, then the summary, decisions and checkable action items. A "Transcript" tab shows speaker-coloured rows with timestamps.
   - *Files:* `App/History/MeetingDetailView.swift`, `NotesTab.swift`, `TranscriptTab.swift`
   - *Done when:* (manual) both tabs render for a 30-minute meeting without visible lag, and a checked action item persists after relaunch.
 - [ ] **M6.3 Database v4 and FTS5 search.** Add `segmentsFts` and `meetingsFts` using GRDB `synchronize(withTable:)` and the tokenizer `unicode61 remove_diacritics 2`. `SearchService.search(query)` returns meeting IDs plus `snippet()` with highlight markers. Sanitize user input into prefix tokens: `budg` matches `budget`.

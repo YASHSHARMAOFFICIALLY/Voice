@@ -1,0 +1,72 @@
+import SwiftUI
+import VoiceCore
+
+struct MeetingDetailView: View {
+    let meeting: Meeting
+    @StateObject private var model = MeetingDetailModel()
+    @State private var title = ""
+    @State private var tab = Tab.notes
+
+    enum Tab: String, CaseIterable, Identifiable {
+        case notes = "Notes"
+        case transcript = "Transcript"
+
+        var id: String { rawValue }
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            header
+                .padding([.horizontal, .top], 16)
+            Picker("View", selection: $tab) {
+                ForEach(Tab.allCases) { tab in
+                    Text(tab.rawValue).tag(tab)
+                }
+            }
+            .pickerStyle(.segmented)
+            .labelsHidden()
+            .frame(maxWidth: 260)
+            .padding(16)
+            Divider()
+            switch tab {
+            case .notes:
+                NotesTab(meeting: meeting, model: model)
+            case .transcript:
+                TranscriptTab(segments: model.segments)
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .onAppear(perform: sync)
+        .onChange(of: meeting) { sync() }
+    }
+
+    private var header: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            TextField("Title", text: $title)
+                .textFieldStyle(.plain)
+                .font(.title2.weight(.semibold))
+                .onSubmit { model.rename(meeting, to: title) }
+            Text(Self.subtitle(for: meeting))
+                .font(.callout)
+                .foregroundStyle(.secondary)
+        }
+    }
+
+    private func sync() {
+        title = meeting.title
+        model.load(meeting)
+    }
+
+    /// "2 Dec 2026 at 3:00 PM · 31 min · Zoom"
+    static func subtitle(for meeting: Meeting) -> String {
+        var parts = [meeting.startedAt.formatted(date: .abbreviated, time: .shortened)]
+        if let end = meeting.endedAt {
+            let minutes = max(1, Int((end.timeIntervalSince(meeting.startedAt) / 60).rounded()))
+            parts.append("\(minutes) min")
+        }
+        if let app = meeting.sourceApp, !app.isEmpty {
+            parts.append(app)
+        }
+        return parts.joined(separator: " · ")
+    }
+}

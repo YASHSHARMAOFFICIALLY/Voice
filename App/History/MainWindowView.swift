@@ -10,8 +10,8 @@ struct MainWindowView: View {
                 .navigationSplitViewColumnWidth(min: 220, ideal: 260)
         } detail: {
             if let meeting = history.selectedMeeting {
-                Text(meeting.title)
-                    .font(.title2)
+                MeetingDetailView(meeting: meeting)
+                    .id(meeting.id)
             } else {
                 Text("Select a meeting")
                     .foregroundStyle(.secondary)
