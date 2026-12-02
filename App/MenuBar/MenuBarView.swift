@@ -6,10 +6,17 @@ struct MenuBarView: View {
     @ObservedObject var meeting: MeetingController
     @ObservedObject private var notesPanel = LiveNotesPanel.shared
     @ObservedObject private var callPrompt = CallPromptController.shared
+    @AppStorage(DictationMode.defaultsKey) private var dictationMode = DictationMode.clean.rawValue
     @Environment(\.openWindow) private var openWindow
 
     var body: some View {
         recordingControls
+        Divider()
+        Picker("Dictation Mode", selection: $dictationMode) {
+            ForEach(DictationMode.allCases, id: \.rawValue) { mode in
+                Text(mode.title).tag(mode.rawValue)
+            }
+        }
         Divider()
         if onboarding.status(.microphone) != .granted {
             Button("Fix permissions") {

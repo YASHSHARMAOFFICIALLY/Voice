@@ -359,3 +359,17 @@ Checked together with M7.9. Copy an image or rich text first so the clipboard re
 5. With a clipboard manager installed (for example Maccy): the dictated text does not appear in its history.
 
 Result: _pending_
+
+## M7.8 Rewrite modes
+
+Needs the notes model downloaded (M5.3). Checked together with M7.9.
+
+1. Menu bar → Dictation Mode → Email. Dictate "hi asha the report is ready I will send it tomorrow".
+   Expected: a short email body is inserted, with nothing that was not said.
+2. Pick Bullets and dictate three things to buy. Expected: three "- " lines.
+3. Pick Raw. Expected: Whisper's text is inserted unchanged (fillers included).
+4. Quit and relaunch. Expected: the menu still shows the mode picked last.
+5. Delete the notes model, pick Email and dictate. Expected: the cleaned text is inserted and the HUD
+   shows "Rewrite skipped".
+
+Result: _pending_
