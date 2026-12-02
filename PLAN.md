@@ -434,7 +434,7 @@ Each task uses this format: **ID Title.** Description. *Files:* the files it lik
 
 ### M6 — Meeting history window, search, export
 
-- [ ] **M6.1 History list.** A `NavigationSplitView` sidebar grouped into Today, Yesterday, Previous 7 days and Earlier, with a status badge (recording, processing, failed, ready). It updates live through GRDB `ValueObservation`. A `failed` meeting shows "Retry".
+- [x] **M6.1 History list.** A `NavigationSplitView` sidebar grouped into Today, Yesterday, Previous 7 days and Earlier, with a status badge (recording, processing, failed, ready). It updates live through GRDB `ValueObservation`. A `failed` meeting shows "Retry".
   - *Files:* `App/History/MeetingListView.swift`, `App/History/HistoryViewModel.swift`, `VoiceCore/Storage/MeetingStore.swift` (date grouping, tested)
   - *Done when:* grouping tests pass, and (manual) a meeting appears and changes status live while it is processed.
 - [ ] **M6.2 Meeting detail.** The header shows an editable title, date, duration and source app. A "Notes" tab shows enhanced notes, with AI lines greyed using NoteDiff, then the summary, decisions and checkable action items. A "Transcript" tab shows speaker-coloured rows with timestamps.

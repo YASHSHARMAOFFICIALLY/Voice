@@ -122,6 +122,37 @@ public struct MeetingStore: Sendable {
         }
     }
 
+    /// Calls `onChange` on the main queue with every meeting, newest first: once right away and
+    /// again after each change. Observation stops when the returned value is released.
+    public func observeList(
+        onError: @escaping @Sendable (Error) -> Void = { _ in },
+        onChange: @escaping @Sendable ([Meeting]) -> Void
+    ) -> AnyDatabaseCancellable {
+        ValueObservation
+            .tracking { db in
+                try Meeting.order(Column("startedAt").desc).fetchAll(db)
+            }
+            .start(in: writer, scheduling: .async(onQueue: .main), onError: onError, onChange: onChange)
+    }
+
+    /// Puts a `failed` meeting back in `transcribing` so it can be processed again. Returns false
+    /// for a meeting in any other status.
+    @discardableResult
+    public func retry(_ id: String) throws -> Bool {
+        try writer.write { db in
+            guard var meeting = try Meeting.fetchOne(db, key: id) else {
+                throw MeetingStoreError.notFound(id)
+            }
+            guard meeting.status == .failed else {
+                return false
+            }
+            meeting.status = .transcribing
+            meeting.errorMessage = nil
+            try meeting.update(db)
+            return true
+        }
+    }
+
     public func updateStatus(_ id: String, to status: MeetingStatus, errorMessage: String? = nil) throws {
         try update(id) { meeting in
             meeting.status = status

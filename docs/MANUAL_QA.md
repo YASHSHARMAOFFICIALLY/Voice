@@ -235,3 +235,13 @@ Result: _pending_
    `*.safetensors` and `.voice-download-complete`.
 
 Result: _pending_
+
+## M6.1 History list
+
+1. Open Voice from the menu bar with a few meetings recorded on different days.
+2. Expected: the sidebar groups them under Today, Yesterday, Previous 7 days and Earlier, newest first.
+3. Start a recording, then stop it. Expected: the meeting appears at once with "Recording", changes to
+   "Processing" and then loses its badge when ready, without reopening the window.
+4. For a meeting marked "Failed", click Retry. Expected: it goes back to "Processing".
+
+Result: _pending_
