@@ -16,6 +16,8 @@ public actor MeetingProcessor {
     private let options: @Sendable () -> TranscriptionOptions
     private let windowMs: Int
     private let archiver: AudioArchiver?
+    private let diarizer: Diarizer?
+    private let diarizationEnabled: @Sendable () -> Bool
     private let filter = HallucinationFilter()
     private let merger = TranscriptMerger()
 
@@ -26,6 +28,8 @@ public actor MeetingProcessor {
         reader: AudioTrackReading = AudioTrackReader(),
         windowMs: Int = MeetingProcessor.defaultWindowMs,
         archiveAudio: Bool = false,
+        diarizer: Diarizer? = nil,
+        diarizationEnabled: @escaping @Sendable () -> Bool = { ExperimentalSettings.isDiarizationEnabled() },
         options: @escaping @Sendable () -> TranscriptionOptions = { TranscriptionOptions() }
     ) {
         self.paths = paths
@@ -35,6 +39,8 @@ public actor MeetingProcessor {
         self.reader = reader
         self.windowMs = max(1000, windowMs)
         self.options = options
+        self.diarizer = diarizer
+        self.diarizationEnabled = diarizationEnabled
         self.archiver = archiveAudio ? AudioArchiver(paths: paths, meetings: meetings) : nil
     }
 
@@ -53,7 +59,8 @@ public actor MeetingProcessor {
             for track in AudioTrack.allCases {
                 try await transcribe(track, of: meeting)
             }
-            let merged = merger.dropEchoes(in: try transcripts.segments(meetingID: meetingID))
+            var merged = merger.dropEchoes(in: try transcripts.segments(meetingID: meetingID))
+            merged = await labelRemoteSpeakers(merged, of: meeting)
             try transcripts.replaceAll(merged, meetingID: meetingID)
             try meetings.updateStatus(meetingID, to: .ready)
             Log.transcription.notice("Meeting transcribed, \(merged.count) segments")
@@ -74,6 +81,25 @@ public actor MeetingProcessor {
         let pending = (try? meetings.list(status: .transcribing)) ?? []
         for meeting in pending.reversed() {
             _ = try? await process(meeting.id)
+        }
+    }
+
+    /// Experimental: splits `Others` into `Speaker 1`, `Speaker 2`… A failure keeps `Others`.
+    private func labelRemoteSpeakers(
+        _ segments: [TranscriptSegment],
+        of meeting: Meeting
+    ) async -> [TranscriptSegment] {
+        guard let diarizer, diarizationEnabled(), let systemPath = meeting.systemPath else {
+            return segments
+        }
+        do {
+            let url = paths.absolute(systemPath)
+            let samples = try reader.samples(of: url, fromMs: 0, toMs: try reader.durationMs(of: url))
+            let spans = try await diarizer.diarize(samples: samples)
+            return SpeakerLabeler.relabel(segments, spans: spans, offsetMs: meeting.systemOffsetMs)
+        } catch {
+            Log.transcription.error("Diarization failed: \(error.localizedDescription, privacy: .public)")
+            return segments
         }
     }
 

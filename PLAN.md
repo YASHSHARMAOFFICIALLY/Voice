@@ -358,9 +358,10 @@ Each task uses this format: **ID Title.** Description. *Files:* the files it lik
 - [x] **M3.9 AudioArchiver.** After transcription succeeds, convert each CAF to AAC m4a (48 kbps mono) with `AVAudioFile` and AAC settings. Verify the duration matches within 0.5 s, update the paths, then delete the CAF. If conversion fails, keep the CAF.
   - *Files:* `VoiceCore/Audio/AudioArchiver.swift`, tests
   - *Done when:* a test archives `meeting_a.wav` converted to CAF and gets an m4a with the same duration within 0.5 s. The CAF is removed only after verification.
-- [ ] **M3.10 Experimental remote-speaker diarization.** Off by default and behind the `experimentalDiarization` setting. Run FluidAudio diarization on `system` audio only and relabel `Others` segments as `Speaker 1`, `Speaker 2` and so on by the largest time overlap.
+- [x] **M3.10 Experimental remote-speaker diarization.** Off by default and behind the `experimentalDiarization` setting. Run FluidAudio diarization on `system` audio only and relabel `Others` segments as `Speaker 1`, `Speaker 2` and so on by the largest time overlap.
   - *Files:* `VoiceCore/Transcription/Diarizer.swift`, `Package.swift`, labeling tests
   - *Done when:* the overlap-labeling logic is unit tested with fake diarization spans, and (manual, `VOICE_INTEGRATION`) `meeting_a.wav` and `meeting_b.wav` concatenated yield 2 speakers.
+  > Manual check pending in docs/MANUAL_QA.md
 
 ### M4 — Live meeting mode
 

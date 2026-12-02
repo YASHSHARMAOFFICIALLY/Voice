@@ -260,4 +260,51 @@ final class MeetingProcessorTests: XCTestCase {
         XCTAssertEqual(try meetings.fetch("c")?.status, .ready)
         XCTAssertEqual(transcriber.calls.count, 4)
     }
+
+    private func makeDiarizingProcessor(enabled: Bool, diarizer: FakeDiarizer) -> MeetingProcessor {
+        MeetingProcessor(
+            paths: paths,
+            database: database,
+            transcriber: transcriber,
+            reader: FakeTrackReader(durations: ["mic.caf": 20_000, "system.caf": 20_000]),
+            windowMs: 10_000,
+            diarizer: diarizer,
+            diarizationEnabled: { enabled }
+        )
+    }
+
+    func testDiarizationIsOffByDefaultAndRelabelsOthersWhenOn() async throws {
+        let diarizer = FakeDiarizer(spans: [
+            DiarizationSpan(speakerID: "s1", startMs: 0, endMs: 10_000),
+            DiarizationSpan(speakerID: "s2", startMs: 10_000, endMs: 20_000)
+        ])
+        try seed("off")
+        _ = try await makeDiarizingProcessor(enabled: false, diarizer: diarizer).process("off")
+        XCTAssertEqual(Set(try transcripts.segments(meetingID: "off").map(\.speaker)), ["You", "Others"])
+
+        try seed("on")
+        _ = try await makeDiarizingProcessor(enabled: true, diarizer: diarizer).process("on")
+        let speakers = try transcripts.segments(meetingID: "on").map(\.speaker)
+        XCTAssertEqual(speakers, ["Speaker 1", "You", "Speaker 2", "You"])
+    }
+
+    func testDiarizationFailureKeepsOthers() async throws {
+        try seed()
+        let processor = makeDiarizingProcessor(enabled: true, diarizer: FakeDiarizer(spans: nil))
+        let status = try await processor.process("m1")
+        XCTAssertEqual(status, .ready)
+        XCTAssertEqual(Set(try transcripts.segments(meetingID: "m1").map(\.speaker)), ["You", "Others"])
+    }
+}
+
+struct FakeDiarizer: Diarizer {
+    /// `nil` makes `diarize` throw.
+    var spans: [DiarizationSpan]?
+
+    func diarize(samples: [Float]) async throws -> [DiarizationSpan] {
+        guard let spans else {
+            throw FakeModelError()
+        }
+        return spans
+    }
 }

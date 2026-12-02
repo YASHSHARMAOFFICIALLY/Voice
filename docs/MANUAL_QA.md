@@ -102,3 +102,20 @@ Needs a fresh install (delete `~/Library/Application Support/Voice/Models` and r
    to contain the model folder.
 
 Result: _pending_
+
+## M3.10 Experimental remote-speaker diarization
+
+Automated so far: `./scripts/test.sh --integration` runs FluidAudio on `meeting_a.wav` followed by
+`meeting_b.wav` and finds 2 speakers. In that run the change of speaker was placed at 20.0 s; the real
+boundary is at 12.2 s. Speaker labels near a change of speaker can therefore be wrong, which is why the
+feature is off by default.
+
+Still to check by hand, on a real call with two or more remote speakers:
+
+1. Turn the setting on: `defaults write <bundle id> experimentalDiarization -bool YES` (a Settings toggle
+   comes in M8).
+2. Record a meeting and wait for it to become ready. The first run downloads the diarization models to
+   `~/Library/Application Support/Voice/Models/diarization`.
+3. Expected: remote speech is labeled `Speaker 1`, `Speaker 2`… instead of `Others`, your own speech stays
+   `You`, and most segments carry the right speaker.
+4. Turn the setting off and record again. Expected: remote speech is labeled `Others`.

@@ -23,7 +23,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                     paths: paths,
                     database: try AppDatabase(url: paths.databaseURL),
                     transcriber: WhisperKitTranscriber(models: models, variant: variant, paths: paths),
-                    archiveAudio: true
+                    archiveAudio: true,
+                    diarizer: FluidAudioDiarizer(paths: paths)
                 )
                 await processor.resumePending()
             } catch {

@@ -36,7 +36,7 @@ The app appears as a waveform icon in the menu bar; it has no Dock icon until yo
 |---|---|
 | `scripts/bootstrap.sh` | Installs build tools and regenerates `Voice.xcodeproj` from `project.yml` |
 | `scripts/build.sh` | Builds the Debug app with `xcodebuild` |
-| `scripts/test.sh` | Runs the VoiceCore unit tests (`swift test`); no network or models needed |
+| `scripts/test.sh` | Runs the VoiceCore unit tests (`swift test`); no network or models needed. `--integration` adds the tests that run real models (downloads Whisper tiny, about 77 MB, and the diarization models) |
 | `scripts/lint.sh` | Runs `swiftlint --strict` |
 | `scripts/make-fixtures.sh` | Regenerates the `say`-based test audio fixtures (`--force` to overwrite) |
 
@@ -59,7 +59,7 @@ App/                     app target: SwiftUI, AppKit glue, system integration
   Debug/                 DEBUG-only menu items
   Resources/             Info.plist, entitlements
 Packages/VoiceCore/      Swift package with all unit-testable logic and its tests
-  Sources/VoiceCore/     Support, Permissions, Audio, Storage
+  Sources/VoiceCore/     Support, Permissions, Audio, Storage, Transcription
   Tests/VoiceCoreTests/  unit tests + Fixtures/*.wav
 docs/                    MANUAL_QA.md (checks that need a human)
 ```
@@ -67,7 +67,17 @@ docs/                    MANUAL_QA.md (checks that need a human)
 ## Data on disk
 
 Everything is stored under `~/Library/Application Support/Voice/`: `voice.sqlite` and
-`Recordings/<meeting-uuid>/mic.caf` and `system.caf` (16 kHz mono 16-bit PCM).
+`Recordings/<meeting-uuid>/mic.caf` and `system.caf` (16 kHz mono 16-bit PCM), and `Models/whisper/` for the
+speech model. Once a meeting is transcribed its recordings are converted to `mic.m4a` and `system.m4a`
+(AAC, 48 kbps); a CAF is deleted only after its m4a is verified.
+
+## Transcription
+
+After a recording ends, `MeetingProcessor` transcribes each track with WhisperKit in 5-minute windows,
+drops hallucinated segments, labels the mic `You` and system audio `Others`, removes mic echoes of system
+audio and stores the segments in `voice.sqlite`. Progress is saved per window, so a meeting interrupted by
+a quit or crash resumes on the next launch without duplicate segments. Splitting `Others` into
+`Speaker 1`, `Speaker 2`… is experimental and off by default (`experimentalDiarization`).
 
 ## Status
 
@@ -79,3 +89,4 @@ real calls, hardware) are listed in [docs/MANUAL_QA.md](docs/MANUAL_QA.md).
 | M0 Project setup | done (M0.5 manual check pending) |
 | M1 Permissions and onboarding | done (manual checks pending) |
 | M2 Mic and system audio capture | done (manual checks pending) |
+| M3 On-device transcription | done (M3.2 and M3.10 manual checks pending) |
