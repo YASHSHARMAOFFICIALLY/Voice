@@ -462,7 +462,7 @@ Each task uses this format: **ID Title.** Description. *Files:* the files it lik
 
 ### M7 — Voice keyboard (dictation anywhere)
 
-- [ ] **M7.1 DictationStateMachine.** A pure state machine with the states idle → recording → transcribing → inserting → idle and error. Rules:
+- [x] **M7.1 DictationStateMachine.** A pure state machine with the states idle → recording → transcribing → inserting → idle and error. Rules:
   - Hold mode: key down starts, key up stops.
   - Toggle mode: one press starts, the next press stops.
   - Recordings shorter than 300 ms are discarded.
