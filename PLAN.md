@@ -352,7 +352,7 @@ Each task uses this format: **ID Title.** Description. *Files:* the files it lik
 - [x] **M3.7 MeetingProcessor (transcription stage).** An actor that takes a meeting ID and moves it from `transcribing` to `ready` or `failed`. It transcribes each track from where the stored progress says to resume, then filters, merges and stores the segments. It is idempotent: rerunning it on a `ready` meeting is a no-op, and on a half-done meeting it resumes. On launch, the app re-enqueues meetings stuck in `transcribing`.
   - *Files:* `VoiceCore/Transcription/MeetingProcessor.swift`, tests with a fake Transcriber
   - *Done when:* tests prove the status transitions, the failure path that stores `errorMessage`, resume after a simulated crash, and no duplicate segments on a rerun.
-- [ ] **M3.8 Integration test with a real model.** Gated by `VOICE_INTEGRATION=1`, so CI skips it. It downloads `openai_whisper-tiny` to a cache directory and transcribes `hello.wav` and `meeting_a.wav`.
+- [x] **M3.8 Integration test with a real model.** Gated by `VOICE_INTEGRATION=1`, so CI skips it. It downloads `openai_whisper-tiny` to a cache directory and transcribes `hello.wav` and `meeting_a.wav`.
   - *Files:* `Tests/.../WhisperKitIntegrationTests.swift`, `scripts/test.sh` (`--integration` flag)
   - *Done when:* `./scripts/test.sh --integration` passes locally, the hello transcript contains "hello" and "test" (case-insensitive), and `silence_10s.wav` yields no segments after the filter.
 - [ ] **M3.9 AudioArchiver.** After transcription succeeds, convert each CAF to AAC m4a (48 kbps mono) with `AVAudioFile` and AAC settings. Verify the duration matches within 0.5 s, update the paths, then delete the CAF. If conversion fails, keep the CAF.
