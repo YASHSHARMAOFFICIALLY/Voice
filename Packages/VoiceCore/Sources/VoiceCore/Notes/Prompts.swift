@@ -52,6 +52,22 @@ public enum Prompts {
         return "Partial notes:\n" + parts.joined(separator: "\n\n")
     }
 
+    public static let enhanceSystem = """
+        You expand a person's rough meeting notes using what was said in the meeting.
+        Rules:
+        - Copy every line of the rough notes into your reply exactly as written, character for \
+        character, in the same order. Never reword, merge, fix or drop one.
+        - Under a line, add short "- " bullets with details from the meeting that belong to it.
+        - Put important points the notes missed at the end under "## Also discussed".
+        - Use only what was said. Do not invent facts, names, numbers or dates.
+        - Write in the same language as the rough notes.
+        - Reply with the Markdown notes only.
+        """
+
+    public static func enhanceUser(userNotes: String, source: String) -> String {
+        "Rough notes:\n\(userNotes)\n\n\(source)"
+    }
+
     /// Appended to the user prompt for the single retry after an unusable reply.
     public static func retrySuffix(reason: String) -> String {
         "\n\nYour previous reply could not be used: \(reason) Reply again with the JSON object only."
