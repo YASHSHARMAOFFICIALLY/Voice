@@ -678,7 +678,7 @@ The default free and paid tiers, used unless a human changes them in `docs/RELEA
 - [x] **M11.7 Launch checklist.** Add `docs/LAUNCH.md` covering the version bump, changelog, `release.sh`, appcast, site deploy, the Sparkle update test from the previous version, and the manual QA sign-off.
   - *Files:* `docs/LAUNCH.md`
   - *Done when:* every step references an existing script or doc, and a dry run of the steps up to `release.sh` succeeds.
-  > Dry run on 2026-12-02: steps 1 to 4 ran for 0.1.0 and `scripts/release.sh --dry-run` produced `dist/Voice-0.1.0.dmg` (without SPARKLE_KEY_FILE, so no appcast entry). Steps 5 onward have never run.
+  > Dry run on 2026-12-02: steps 1 to 4 ran for 0.1.0 (except the integration tests, last run in M9) and `scripts/release.sh --dry-run` produced `dist/Voice-0.1.0.dmg` (without SPARKLE_KEY_FILE, so no appcast entry). Steps 5 onward have never run.
 
 ---
 
@@ -686,35 +686,35 @@ The default free and paid tiers, used unless a human changes them in `docs/RELEA
 
 ### 4.1 Unit tests (VoiceCore; must run in CI with `./scripts/test.sh`, no network, no models)
 
-- [ ] AppPaths: relative and absolute paths round-trip
-- [ ] AudioFileWriter: format conversion, frame count, mono downmix
-- [ ] LevelMeter: RMS values
-- [ ] SampleBufferConversion: CMSampleBuffer → PCM buffer
-- [ ] RecordingSession: offsets, mic-only fallback
-- [ ] MeetingStore: CRUD, status CHECK constraint, crash recovery, date grouping, delete cascade
-- [ ] HallucinationFilter: every rule, plus true positives kept
-- [ ] TranscriptMerger: offsets, ordering, echo dedupe
-- [ ] ChunkPlanner: silence cuts, no gaps or overlaps, tail
-- [ ] MeetingProcessor: transitions, resume, idempotency, no-LLM path
-- [ ] CallDetector: debounce, start and end, multiple apps
-- [ ] OnboardingFlow: step skipping
-- [ ] LLM clients: request shape, response parsing, error mapping (stubbed `URLProtocol`)
-- [ ] NotesParser: messy-output cases
-- [ ] TranscriptChunker: budget, no split segments
-- [ ] Summarizer: call counts, retry once
-- [ ] NotesEnhancer and NoteDiff: user lines preserved, fallback
-- [ ] LLMRouter: privacy rules, tier rules
-- [ ] SearchService: FTS hits, prefix matching, injection-safe query
-- [ ] MarkdownExporter: golden output
-- [ ] DictationStateMachine, ModifierHoldLogic: all transitions
-- [ ] TextCleaner: at least 25 cases, including Indian English idioms
-- [ ] TextInserter: pasteboard snapshot and restore
-- [ ] RewriteService: timeout fallback
-- [ ] Vocabulary: prompt truncation, replacements
-- [ ] KeychainStore: CRUD
-- [ ] DataMover, RetentionPolicy: interrupted move is safe, date selection
-- [ ] ModelHost, JobQueue, PowerPolicy: lifecycle, priorities, policy table
-- [ ] FeatureGate, MeetingQuota, LicenseService: tiers, month rollover, grace period
+- [x] AppPaths: relative and absolute paths round-trip
+- [x] AudioFileWriter: format conversion, frame count, mono downmix
+- [x] LevelMeter: RMS values
+- [x] SampleBufferConversion: CMSampleBuffer → PCM buffer
+- [x] RecordingSession: offsets, mic-only fallback
+- [x] MeetingStore: CRUD, status CHECK constraint, crash recovery, date grouping, delete cascade
+- [x] HallucinationFilter: every rule, plus true positives kept
+- [x] TranscriptMerger: offsets, ordering, echo dedupe
+- [x] ChunkPlanner: silence cuts, no gaps or overlaps, tail
+- [x] MeetingProcessor: transitions, resume, idempotency, no-LLM path
+- [x] CallDetector: debounce, start and end, multiple apps
+- [x] OnboardingFlow: step skipping
+- [x] LLM clients: request shape, response parsing, error mapping (stubbed `URLProtocol`)
+- [x] NotesParser: messy-output cases
+- [x] TranscriptChunker: budget, no split segments
+- [x] Summarizer: call counts, retry once
+- [x] NotesEnhancer and NoteDiff: user lines preserved, fallback
+- [x] LLMRouter: privacy rules, tier rules
+- [x] SearchService: FTS hits, prefix matching, injection-safe query
+- [x] MarkdownExporter: golden output
+- [x] DictationStateMachine, ModifierHoldLogic: all transitions
+- [x] TextCleaner: at least 25 cases, including Indian English idioms
+- [x] TextInserter: pasteboard snapshot and restore
+- [x] RewriteService: timeout fallback
+- [x] Vocabulary: prompt truncation, replacements
+- [x] KeychainStore: CRUD
+- [x] DataMover, RetentionPolicy: interrupted move is safe, date selection
+- [x] ModelHost, JobQueue, PowerPolicy: lifecycle, priorities, policy table
+- [x] FeatureGate, MeetingQuota, LicenseService: tiers, month rollover, grace period
 
 Integration tests, run locally with `VOICE_INTEGRATION=1`: WhisperKit tiny on the fixtures, the 2-hour synthetic meeting, and FluidAudio diarization.
 
