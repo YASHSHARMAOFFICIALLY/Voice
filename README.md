@@ -55,13 +55,14 @@ project.yml              XcodeGen project definition
 scripts/                 bootstrap, build, test, lint
 App/                     app target: SwiftUI, AppKit glue, system integration
   MenuBar/ History/      menu bar extra, main window
+  Meeting/ Dictation/    live meeting mode, voice keyboard
   Onboarding/            permissions walkthrough
   Debug/                 DEBUG-only menu items
   Resources/             Info.plist, entitlements
 Packages/VoiceCore/      Swift package with all unit-testable logic and its tests
-  Sources/VoiceCore/     Support, Permissions, Audio, Storage, Transcription
+  Sources/VoiceCore/     Support, Permissions, Audio, Storage, Transcription, Notes, Dictation, Export
   Tests/VoiceCoreTests/  unit tests + Fixtures/*.wav
-docs/                    MANUAL_QA.md (checks that need a human)
+docs/                    MANUAL_QA.md (checks that need a human), PERFORMANCE.md
 ```
 
 ## Data on disk
@@ -108,6 +109,17 @@ recording folder.
 then Notes, Summary, Decisions, Action items (`- [ ]`) and, optionally, the transcript. Empty sections
 are left out.
 
+## Voice keyboard
+
+Hold Right ⌥ alone (or ⌃⌥Space), speak, release. `DictationRecorder` captures the microphone into
+memory at 16 kHz, the Whisper model already loaded for meetings transcribes it, `TextCleaner` removes
+fillers and repeated words, applies "scratch that", "new line" and "new paragraph" and fixes capitals and
+punctuation, and `TextInserter` pastes the result into the frontmost app and then restores the clipboard.
+The dictation mode in the menu bar is Raw, Clean (default), Email or Bullets; the last two use the notes
+LLM and fall back to Clean after 8 s. A small HUD shows the level while listening and never takes focus.
+Password fields are refused. Without Accessibility the text is left on the clipboard for ⌘V. Escape
+cancels. The last 200 dictations are kept in `voice.sqlite` for "Paste Last Dictation".
+
 ## Status
 
 Progress is tracked by the checkboxes in [PLAN.md](PLAN.md). Checks that need a human (permission dialogs,
@@ -122,3 +134,4 @@ real calls, hardware) are listed in [docs/MANUAL_QA.md](docs/MANUAL_QA.md).
 | M4 Live meeting mode | done (manual checks pending) |
 | M5 Notes | done (M5.2 and M5.3 manual checks pending) |
 | M6 History, search, export | done (manual checks pending) |
+| M7 Voice keyboard | done (manual checks pending; latency not yet measured, see docs/PERFORMANCE.md) |
