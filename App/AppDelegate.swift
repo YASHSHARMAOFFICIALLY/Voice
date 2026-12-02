@@ -8,6 +8,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         logPermissionStatuses()
         resumeUnfinishedTranscriptions()
         CallPromptController.shared.start()
+        DictationHotkeys.install()
     }
 
     /// Recordings cut off by a crash, and meetings left in `transcribing`, are picked up again.

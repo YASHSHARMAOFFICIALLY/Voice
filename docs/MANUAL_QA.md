@@ -301,3 +301,12 @@ Result: _pending_
    under `~/Library/Application Support/Voice/Recordings/` is gone.
 
 Result: _pending_
+
+## M7.2 Combo hotkey
+
+1. Run a Debug build and open Console.app filtered on the subsystem's `dictation` category.
+2. Hold ⌃⌥Space for a second, then release. Expected: "Dictation recording started" on key down and
+   "Dictation recording stopped" on release.
+3. Tap ⌃⌥Space very briefly (under 300 ms). Expected: "Dictation recording discarded".
+
+Result: _pending_

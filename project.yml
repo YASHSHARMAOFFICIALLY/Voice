@@ -22,6 +22,9 @@ packages:
   swift-transformers:
     url: https://github.com/huggingface/swift-transformers
     exactVersion: 1.4.0
+  KeyboardShortcuts:
+    url: https://github.com/sindresorhus/KeyboardShortcuts
+    exactVersion: 2.4.0
 targets:
   Voice:
     type: application
@@ -53,6 +56,7 @@ targets:
         product: HuggingFace
       - package: swift-transformers
         product: Tokenizers
+      - package: KeyboardShortcuts
     info:
       path: App/Resources/Info.plist
       properties:

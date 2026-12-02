@@ -471,7 +471,7 @@ Each task uses this format: **ID Title.** Description. *Files:* the files it lik
   - Key presses while transcribing are ignored.
   - *Files:* `VoiceCore/Dictation/DictationStateMachine.swift`, tests
   - *Done when:* tests cover every transition, including the short discard, Esc during recording, toggle mode and the max-duration stop.
-- [ ] **M7.2 Combo hotkey.** `KeyboardShortcuts.Name.dictate` with default `⌃⌥Space`. `onKeyDown` and `onKeyUp` feed the state machine.
+- [x] **M7.2 Combo hotkey.** `KeyboardShortcuts.Name.dictate` with default `⌃⌥Space`. `onKeyDown` and `onKeyUp` feed the state machine.
   - *Files:* `App/Dictation/DictationHotkeys.swift`, `project.yml`
   - *Done when:* (manual) holding ⌃⌥Space logs recording start and releasing it logs stop.
 - [ ] **M7.3 Modifier-only hotkey (Right ⌥ hold), the default.** Use a global and a local `NSEvent` monitor for `.flagsChanged` (keyCode 61) and `.keyDown`. Holding Right ⌥ alone starts dictation after 150 ms. If any other key is pressed during the hold, cancel the dictation so ⌥+letter typing still works. This requires Accessibility.
