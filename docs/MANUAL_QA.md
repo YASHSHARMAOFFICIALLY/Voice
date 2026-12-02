@@ -373,3 +373,18 @@ Needs the notes model downloaded (M5.3). Checked together with M7.9.
    shows "Rewrite skipped".
 
 Result: _pending_
+
+## M7.9 End-to-end dictation and history
+
+Needs a downloaded speech model, microphone permission and Accessibility.
+
+1. Open TextEdit, hold Right ⌥ and say "um so this is a test new line second line", then release.
+   Expected: "So this is a test." and "Second line." on two lines.
+2. Menu bar → Paste Last Dictation with the cursor in TextEdit. Expected: the same text again.
+3. Hold the key and press Escape. Expected: the HUD disappears and nothing is inserted.
+4. Press Escape while the HUD shows "Transcribing". Expected: nothing is inserted.
+5. `sqlite3 ~/Library/Application\ Support/Voice/voice.sqlite "select count(*) from dictations"`.
+   Expected: one row per dictation, never more than 200.
+6. Also run the checks listed under M7.4, M7.5, M7.7 and M7.8.
+
+Result: _pending_

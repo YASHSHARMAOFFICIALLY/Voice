@@ -9,6 +9,7 @@ import VoiceCore
 final class ModifierHoldMonitor {
     static let shared = ModifierHoldMonitor()
     static let rightOptionKeyCode: UInt16 = 61
+    static let escapeKeyCode: UInt16 = 53
 
     private var logic = ModifierHoldLogic()
     private var monitors: [Any] = []
@@ -49,6 +50,9 @@ final class ModifierHoldMonitor {
     private func handle(_ event: NSEvent) {
         switch event.type {
         case .keyDown:
+            if event.keyCode == Self.escapeKeyCode {
+                DictationController.shared.cancel()
+            }
             apply(.otherKeyDown)
         case .flagsChanged where event.keyCode == Self.rightOptionKeyCode:
             // Right ⌥ alone: option is the only modifier held.

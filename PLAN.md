@@ -508,7 +508,7 @@ Each task uses this format: **ID Title.** Description. *Files:* the files it lik
 - [x] **M7.8 Rewrite modes.** The modes are `raw`, `clean` (TextCleaner only, the default), `email` and `bullets`. `RewriteService` uses the LLM router with mode prompts. It has an 8 s timeout; on timeout or error it falls back to the `clean` output and the HUD notes "Rewrite skipped". The mode is picked from the menu bar and is sticky.
   - *Files:* `VoiceCore/Dictation/RewriteService.swift`, `VoiceCore/Notes/Prompts.swift`, `App/MenuBar/MenuBarView.swift`, tests
   - *Done when:* tests with a fake LLM cover the email prompt being used, the timeout fallback and `raw` bypassing everything.
-- [ ] **M7.9 End-to-end wiring and dictation history.** Wire hotkey → recorder → transcriber (shared warm model) → cleaner → rewrite → inserter. Add migration v5 `dictations`, keeping the last 200 and pruning on insert. Add the menu item "Paste last dictation". History can be turned off in M8.10.
+- [x] **M7.9 End-to-end wiring and dictation history.** Wire hotkey → recorder → transcriber (shared warm model) → cleaner → rewrite → inserter. Add migration v5 `dictations`, keeping the last 200 and pruning on insert. Add the menu item "Paste last dictation". History can be turned off in M8.10.
   - *Files:* `App/Dictation/DictationController.swift`, `VoiceCore/Storage/DictationStore.swift`, tests (pruning)
   - *Done when:* the pruning test keeps exactly 200. (Manual) dictating "um so this is a test new line second line" into TextEdit gives "So this is a test.\nSecond line."
 - [ ] **M7.10 Latency instrumentation.** Log the stages: key-up → transcribed → cleaned → inserted, and store `latencyMs`. Add a DEBUG menu item "Show dictation latency stats" that shows p50 and p90.

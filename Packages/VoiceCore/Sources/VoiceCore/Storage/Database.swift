@@ -49,7 +49,6 @@ public struct AppDatabase: Sendable {
         migrator.registerMigration("v4") { db in
             try createSearch(db)
         }
-        // v5 (dictations) is added with the voice keyboard; migrations run in registration order.
         migrator.registerMigration("v6") { db in
             try db.create(table: "speakerNames") { table in
                 table.column("meetingId", .text).notNull().references("meetings", onDelete: .cascade)
@@ -58,7 +57,24 @@ public struct AppDatabase: Sendable {
                 table.primaryKey(["meetingId", "speaker"])
             }
         }
+        // Registered after v6 because v6 shipped first; GRDB applies whatever is not yet applied.
+        migrator.registerMigration("v5") { db in
+            try createDictations(db)
+        }
         return migrator
+    }
+
+    private static func createDictations(_ db: Database) throws {
+        try db.create(table: "dictations") { table in
+            table.autoIncrementedPrimaryKey("id")
+            table.column("createdAt", .datetime).notNull()
+            table.column("rawText", .text).notNull()
+            table.column("finalText", .text).notNull()
+            table.column("mode", .text).notNull()
+            table.column("appBundleId", .text)
+            table.column("durationMs", .integer).notNull()
+            table.column("latencyMs", .integer)
+        }
     }
 
     private static func createMeetings(_ db: Database) throws {

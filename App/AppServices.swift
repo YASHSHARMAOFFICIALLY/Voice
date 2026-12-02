@@ -13,6 +13,7 @@ final class AppServices {
     let meetings: MeetingStore?
     private let lock = NSLock()
     private var cachedProcessor: (variant: WhisperVariant, processor: MeetingProcessor)?
+    private var cachedTranscriber: (variant: WhisperVariant, transcriber: WhisperKitTranscriber)?
 
     private init() {
         paths = AppPaths.current()
@@ -39,6 +40,27 @@ final class AppServices {
     )
     private let localLLM = LocalLLMCache()
 
+    /// One Whisper model in memory, shared by meetings and dictation. Call with `lock` held.
+    private func sharedTranscriber(_ variant: WhisperVariant) -> WhisperKitTranscriber {
+        if let cachedTranscriber, cachedTranscriber.variant == variant {
+            return cachedTranscriber.transcriber
+        }
+        let transcriber = WhisperKitTranscriber(models: models, variant: variant, paths: paths)
+        cachedTranscriber = (variant, transcriber)
+        return transcriber
+    }
+
+    /// The transcriber for dictation, or nil while the selected model is not downloaded.
+    var dictationTranscriber: Transcriber? {
+        lock.lock()
+        defer { lock.unlock() }
+        let variant = models.selectedVariant
+        return models.isDownloaded(variant) ? sharedTranscriber(variant) : nil
+    }
+
+    private(set) lazy var dictations = database.map(DictationStore.init(database:))
+    private(set) lazy var rewriter = RewriteService { [router] in router.notesLLM() }
+
     /// The transcription pipeline for the selected model, or nil while that model is not downloaded.
     var processor: MeetingProcessor? {
         lock.lock()
@@ -53,7 +75,7 @@ final class AppServices {
         let processor = MeetingProcessor(
             paths: paths,
             database: database,
-            transcriber: WhisperKitTranscriber(models: models, variant: variant, paths: paths),
+            transcriber: sharedTranscriber(variant),
             archiveAudio: true,
             diarizer: FluidAudioDiarizer(paths: paths),
             notesLLM: { [router] in router.notesLLM() }

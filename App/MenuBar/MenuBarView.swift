@@ -12,6 +12,9 @@ struct MenuBarView: View {
     var body: some View {
         recordingControls
         Divider()
+        Button("Paste Last Dictation") {
+            DictationController.shared.pasteLast()
+        }
         Picker("Dictation Mode", selection: $dictationMode) {
             ForEach(DictationMode.allCases, id: \.rawValue) { mode in
                 Text(mode.title).tag(mode.rawValue)
