@@ -297,7 +297,7 @@ Each task uses this format: **ID Title.** Description. *Files:* the files it lik
 - [x] **M2.1 AppPaths.** Add the root directory (default Application Support/Voice), `recordingsDir(meetingID)`, `modelsDir`, `databaseURL`, and `relative(_:)`/`absolute(_:)` helpers. Directories are created lazily.
   - *Files:* `VoiceCore/Support/AppPaths.swift`, tests
   - *Done when:* tests prove that relative and absolute paths round-trip when the root is a temp directory.
-- [ ] **M2.2 AudioFileWriter.** Accepts an `AVAudioPCMBuffer` in any format. It converts with `AVAudioConverter` to 16 kHz mono Int16 and appends to a `.caf` file on its own serial queue. It exposes `framesWritten` and `close()`. Mono downmix averages the channels.
+- [x] **M2.2 AudioFileWriter.** Accepts an `AVAudioPCMBuffer` in any format. It converts with `AVAudioConverter` to 16 kHz mono Int16 and appends to a `.caf` file on its own serial queue. It exposes `framesWritten` and `close()`. Mono downmix averages the channels.
   - *Files:* `VoiceCore/Audio/AudioFileWriter.swift`, tests
   - *Done when:* a test feeds 1 s of a 48 kHz stereo Float32 sine and the file reads back at 16 kHz mono, 16000 ± 160 frames, with non-zero RMS.
 - [ ] **M2.3 MicCapture.** Install an `AVAudioEngine` input tap that feeds a writer. Record the host time of the first sample. Publish the RMS level about 20 times per second. On `AVAudioEngineConfigurationChange`, for example when AirPods connect, restart the engine and keep writing to the same file.
