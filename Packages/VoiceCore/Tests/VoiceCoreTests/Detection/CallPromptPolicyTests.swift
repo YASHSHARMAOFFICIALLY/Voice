@@ -53,4 +53,26 @@ final class CallPromptPolicyTests: XCTestCase {
         XCTAssertEqual(CallPromptSettings(defaults: defaults), allOff)
         defaults.removePersistentDomain(forName: name)
     }
+
+    func testADisabledAppIsNeverPrompted() throws {
+        let noZoom = CallPromptSettings(disabledApps: [zoom.bundleID])
+        XCTAssertEqual(action(.callStarted(zoom), active: [zoom], settings: noZoom), .none)
+        XCTAssertEqual(action(.callStarted(slack), active: [slack], settings: noZoom), .prompt(slack))
+        // Auto-stop still works for a recording the user started by hand during a Zoom call.
+        XCTAssertEqual(action(.callEnded(zoom), recording: true, settings: noZoom), .stopRecording)
+
+        let name = "voice.test.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
+        defer { defaults.removePersistentDomain(forName: name) }
+        XCTAssertEqual(CallPromptSettings(defaults: defaults).disabledApps, [])
+        defaults.set([zoom.bundleID], forKey: SettingsKeys.disabledCallApps)
+        XCTAssertEqual(CallPromptSettings(defaults: defaults).disabledApps, [zoom.bundleID])
+    }
+
+    func testEveryBrowserIncludingWebKitHelpersCanBeDisabled() {
+        let browsers = Set(KnownApps.all.filter(\.isBrowser).map(\.bundleID))
+        let webKit = KnownApps.app(for: "com.apple.WebKit.GPU")
+        XCTAssertNotNil(webKit)
+        XCTAssertTrue(browsers.contains(webKit?.bundleID ?? ""))
+    }
 }

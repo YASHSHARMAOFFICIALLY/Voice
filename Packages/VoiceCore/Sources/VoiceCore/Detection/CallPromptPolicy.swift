@@ -16,16 +16,20 @@ public struct CallPromptSettings: Equatable, Sendable {
 
     public var promptOnCall: Bool
     public var autoStop: Bool
+    /// Bundle IDs of the known apps the user does not want prompts for.
+    public var disabledApps: Set<String>
 
-    public init(promptOnCall: Bool = true, autoStop: Bool = true) {
+    public init(promptOnCall: Bool = true, autoStop: Bool = true, disabledApps: Set<String> = []) {
         self.promptOnCall = promptOnCall
         self.autoStop = autoStop
+        self.disabledApps = disabledApps
     }
 
     /// Both default to on when nothing is stored.
     public init(defaults: UserDefaults) {
         promptOnCall = defaults.object(forKey: Self.promptKey) as? Bool ?? true
         autoStop = defaults.object(forKey: Self.autoStopKey) as? Bool ?? true
+        disabledApps = Set(defaults.stringArray(forKey: SettingsKeys.disabledCallApps) ?? [])
     }
 }
 
@@ -43,7 +47,8 @@ public enum CallPromptPolicy {
     ) -> CallPromptAction {
         switch event {
         case .callStarted(let app):
-            guard settings.promptOnCall, !isRecording, promptedApp == nil else {
+            guard settings.promptOnCall, !settings.disabledApps.contains(app.bundleID),
+                  !isRecording, promptedApp == nil else {
                 return .none
             }
             return .prompt(app)

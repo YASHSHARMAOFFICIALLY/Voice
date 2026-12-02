@@ -59,6 +59,8 @@ struct SettingsView: View {
         switch tab {
         case .general:
             GeneralTab()
+        case .recording:
+            RecordingTab()
         case .dictation:
             DictationTab()
         case .models:

@@ -41,6 +41,7 @@ public final class DictationRecorder: @unchecked Sendable {
         guard !isRunning else {
             return
         }
+        AudioDevices.applySelection(to: engine)
         let input = engine.inputNode
         let format = input.outputFormat(forBus: 0)
         guard format.sampleRate > 0, format.channelCount > 0 else {

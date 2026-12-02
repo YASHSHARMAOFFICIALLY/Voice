@@ -57,6 +57,7 @@ public final class MicCapture: AudioCaptureSource, @unchecked Sendable {
     }
 
     private func startEngine() throws {
+        AudioDevices.applySelection(to: engine)
         let input = engine.inputNode
         let format = input.outputFormat(forBus: 0)
         guard format.sampleRate > 0, format.channelCount > 0 else {

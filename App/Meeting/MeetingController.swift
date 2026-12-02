@@ -100,6 +100,7 @@ final class MeetingController: ObservableObject {
                 hasSystemTrack = session.hasSystemTrack
                 elapsed = 0
                 state = .recording
+                ConsentReminder.showIfEnabled()
                 updateLevelTimer()
                 startTimer(from: meeting.startedAt)
                 startLiveTranscription(of: meeting.id)

@@ -483,3 +483,17 @@ Needs your own Anthropic or OpenAI API key.
    Turn off "Meeting notes" under "Use cloud AI for" and regenerate: "Processed on this Mac".
 
 Result: _pending_
+
+## M8.9 Recording settings
+
+1. Settings → Recording. Expected: the input device list shows every connected microphone.
+2. Plug in an external mic, choose it, record 10 s while tapping only that mic. Expected: the mic
+   track contains the taps. Repeat with dictation.
+3. Unplug it and record again. Expected: the picker shows "Not connected" and the system default is used.
+4. Turn off Zoom under "Offer to record calls in" and start a Zoom call. Expected: no prompt. Start a
+   FaceTime call. Expected: the prompt appears.
+5. Turn off "Offer to record when a call starts". Expected: no prompts at all, and the app list hides.
+6. Start a recording. Expected: a "Recording started" consent reminder. Turn the setting off and
+   start again: no reminder.
+
+Result: _pending_
