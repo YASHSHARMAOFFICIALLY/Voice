@@ -313,7 +313,7 @@ Each task uses this format: **ID Title.** Description. *Files:* the files it lik
   Convert each audio `CMSampleBuffer` to an `AVAudioPCMBuffer` and pass it to the writer. Record the host time of the first sample. Report stream errors, including permission revoked, through a callback.
   - *Files:* `VoiceCore/Audio/SystemAudioCapture.swift`, `VoiceCore/Audio/SampleBufferConversion.swift`, conversion test
   - *Done when:* the conversion test turns a synthetic `CMSampleBuffer` into a buffer of the same frame count, and a recording made while YouTube plays contains the audio (manual).
-- [ ] **M2.5 Database v1 and MeetingStore.** Add a GRDB `DatabasePool` at `AppPaths.databaseURL`, a migrator with `v1` (the meetings table from §2.7), and a `MeetingStore` with create, update status, fetch and list. Use `eraseDatabaseOnSchemaChange` only in DEBUG builds.
+- [x] **M2.5 Database v1 and MeetingStore.** Add a GRDB `DatabasePool` at `AppPaths.databaseURL`, a migrator with `v1` (the meetings table from §2.7), and a `MeetingStore` with create, update status, fetch and list. Use `eraseDatabaseOnSchemaChange` only in DEBUG builds.
   - *Files:* `VoiceCore/Storage/Database.swift`, `VoiceCore/Storage/MeetingStore.swift`, `Package.swift` (GRDB), tests
   - *Done when:* tests on an in-memory database create a meeting, update its status, and see an invalid status rejected by the CHECK constraint.
 - [ ] **M2.6 RecordingSession.** `start(meetingID)` creates the folder and DB row, then starts the mic and system capture. If screen recording is not granted, it records the mic only and sets `systemPath = nil`. `stop()` closes the writers, computes `micOffsetMs` and `systemOffsetMs` relative to the earlier first sample, and sets `endedAt`.
