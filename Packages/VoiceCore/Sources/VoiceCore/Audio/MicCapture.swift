@@ -17,6 +17,15 @@ public final class MicCapture: AudioCaptureSource, @unchecked Sendable {
     private var firstHostTimeNs: UInt64?
     private var configObserver: NSObjectProtocol?
     private var running = false
+    /// Host time, in seconds, at which the last delivered buffer ended.
+    private var lastBufferEnd: Double?
+    /// True from a device change until the first buffer from the new device.
+    private var bridgingGap = false
+    private let restartQueue = DispatchQueue(label: "voice.mic-restart")
+
+    /// How often, and how many times, a failed restart is retried: 5 tries in under 1 s.
+    static let restartRetryDelay: TimeInterval = 0.2
+    static let restartAttempts = 5
 
     public init() {}
 
@@ -28,6 +37,8 @@ public final class MicCapture: AudioCaptureSource, @unchecked Sendable {
         lock.withLock {
             self.sink = sink
             self.firstHostTimeNs = nil
+            self.lastBufferEnd = nil
+            self.bridgingGap = false
             self.running = true
         }
         try startEngine()
@@ -60,12 +71,26 @@ public final class MicCapture: AudioCaptureSource, @unchecked Sendable {
     }
 
     private func handle(_ buffer: AVAudioPCMBuffer, time: AVAudioTime) {
+        var gap: Double = 0
         let (sink, levels) = lock.withLock { () -> (AudioBufferSink?, [Float]) in
-            if firstHostTimeNs == nil, time.isHostTimeValid {
+            if time.isHostTimeValid {
                 let seconds = AVAudioTime.seconds(forHostTime: time.hostTime)
-                firstHostTimeNs = HostTime.nanoseconds(fromSeconds: seconds)
+                if firstHostTimeNs == nil {
+                    firstHostTimeNs = HostTime.nanoseconds(fromSeconds: seconds)
+                }
+                if bridgingGap, let lastBufferEnd {
+                    gap = seconds - lastBufferEnd
+                }
+                bridgingGap = false
+                lastBufferEnd = seconds + Double(buffer.frameLength) / buffer.format.sampleRate
             }
             return (self.sink, meter.process(buffer))
+        }
+        // Audio lost while switching devices is replaced by silence of the same length, so the
+        // mic track stays in step with the system track.
+        if let silence = MicGap.silence(seconds: gap, format: buffer.format) {
+            Log.audio.notice("Bridged a \(Int(gap * 1000)) ms gap after the input device change")
+            sink?.append(silence)
         }
         sink?.append(buffer)
         guard let onLevel else {
@@ -89,15 +114,59 @@ public final class MicCapture: AudioCaptureSource, @unchecked Sendable {
     }
 
     private func restartAfterConfigurationChange() {
+        restartQueue.async { [weak self] in
+            self?.restart(attempt: 1)
+        }
+    }
+
+    /// A new device can take a moment to report a usable format, so a failed restart is retried.
+    private func restart(attempt: Int) {
         guard lock.withLock({ running }) else {
             return
         }
-        Log.audio.notice("Input device configuration changed; restarting microphone capture")
+        lock.withLock { bridgingGap = true }
         engine.stop()
         do {
             try startEngine()
+            let format = engine.inputNode.outputFormat(forBus: 0)
+            Log.audio.notice(
+                "Input device changed; microphone capture restarted at \(Int(format.sampleRate)) Hz"
+            )
         } catch {
-            Log.audio.error("Mic restart failed: \(error.localizedDescription, privacy: .public)")
+            Log.audio.error("Mic restart \(attempt) failed: \(error.localizedDescription, privacy: .public)")
+            guard attempt < Self.restartAttempts else {
+                return
+            }
+            restartQueue.asyncAfter(deadline: .now() + Self.restartRetryDelay) { [weak self] in
+                self?.restart(attempt: attempt + 1)
+            }
         }
+    }
+}
+
+/// The silence that stands in for audio lost during an input device change.
+public enum MicGap {
+    /// Gaps shorter than this are normal scheduling jitter and are left alone.
+    public static let minimumSeconds: Double = 0.02
+    /// A longer gap means the Mac slept or had no input device; it is not filled.
+    public static let maximumSeconds: Double = 30
+
+    public static func frames(seconds: Double, sampleRate: Double) -> Int {
+        guard seconds >= minimumSeconds, seconds <= maximumSeconds, sampleRate > 0 else {
+            return 0
+        }
+        return Int((seconds * sampleRate).rounded())
+    }
+
+    public static func silence(seconds: Double, format: AVAudioFormat) -> AVAudioPCMBuffer? {
+        let count = frames(seconds: seconds, sampleRate: format.sampleRate)
+        guard count > 0,
+              let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: AVAudioFrameCount(count))
+        else {
+            return nil
+        }
+        // A new PCM buffer's memory is already zeroed.
+        buffer.frameLength = AVAudioFrameCount(count)
+        return buffer
     }
 }

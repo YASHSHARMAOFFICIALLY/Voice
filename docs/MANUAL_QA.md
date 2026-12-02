@@ -197,3 +197,15 @@ Needs the speech model downloaded and an Apple Silicon Mac (the target is an M1)
 4. Check the row: `sqlite3 ~/Library/Application\ Support/Voice/voice.sqlite "select status, endedAt from meetings order by startedAt desc limit 1"`. Expected: `ready` once transcription ends, with `endedAt` about 30 s after the start, and the meeting has transcript segments.
 
 Known limit: the track offsets are only known from the last live pass, so in a recovered meeting "You" and "Others" can be up to a few hundred milliseconds out of step.
+
+## M4.8 Device-change resilience
+
+Needs AirPods (or any Bluetooth headset) and, for step 4, a USB microphone.
+
+1. Start a recording with the built-in microphone and play a video so the system track has audio. Talk.
+2. After about 20 s, connect the AirPods so they become the input device. Keep talking for 20 s.
+3. Expected in the log (`log stream --predicate 'subsystem BEGINSWITH "com.example.voice"'`): "Input device changed; microphone capture restarted at … Hz" and "Bridged a … ms gap", with the gap under 1000 ms. Both level meters keep moving.
+4. Optional: repeat with a USB mic, unplugging it mid-recording.
+5. Stop. Expected: `mic.caf` plays your voice before and after the switch, the transcript has "You" segments after the switch, and the two tracks stay in step.
+
+Result: _pending_

@@ -392,9 +392,10 @@ Each task uses this format: **ID Title.** Description. *Files:* the files it lik
   - *Files:* `VoiceCore/Storage/MeetingStore.swift`, `App/AppDelegate.swift`, tests
   - *Done when:* a test seeds a `recording` row plus a CAF and recovery moves it to `transcribing`. (Manual) `kill -9` during a recording, relaunch, and the meeting appears with its transcript.
   > Manual check pending in docs/MANUAL_QA.md
-- [ ] **M4.8 Device-change resilience.** Mic recording continues across input device changes, for example AirPods connecting or a USB mic being unplugged. Log the change and insert no gap longer than 1 s.
+- [x] **M4.8 Device-change resilience.** Mic recording continues across input device changes, for example AirPods connecting or a USB mic being unplugged. Log the change and insert no gap longer than 1 s.
   - *Files:* `VoiceCore/Audio/MicCapture.swift`
   - *Done when:* (manual) connecting AirPods mid-recording keeps both tracks recording, and the transcript continues after the switch.
+  > Manual check pending in docs/MANUAL_QA.md
 
 ### M5 — Notes: summary, decisions, action items, enhanced user notes
 
