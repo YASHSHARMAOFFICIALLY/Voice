@@ -89,6 +89,11 @@ meeting and keeps every line you wrote word for word. The notes, the action item
 wrote them are stored in `voice.sqlite`. With no LLM available the meeting is `ready` with its transcript
 only, and notes can be generated later; regenerating replaces the notes and action items.
 
+`LLMRouter` picks the LLM. The local MLX model is the default. A cloud provider (Anthropic or OpenAI) is
+used only when "Use cloud AI" is on **and** your API key for it is in the Keychain; the provider is stored
+with the notes and shown as "Processed on this Mac" or "Sent to Anthropic (your key)". The cloud setting
+and key entry arrive with Settings (M8), so today notes are always written on this Mac.
+
 ## Status
 
 Progress is tracked by the checkboxes in [PLAN.md](PLAN.md). Checks that need a human (permission dialogs,
@@ -100,3 +105,5 @@ real calls, hardware) are listed in [docs/MANUAL_QA.md](docs/MANUAL_QA.md).
 | M1 Permissions and onboarding | done (manual checks pending) |
 | M2 Mic and system audio capture | done (manual checks pending) |
 | M3 On-device transcription | done (M3.2 and M3.10 manual checks pending) |
+| M4 Live meeting mode | done (manual checks pending) |
+| M5 Notes | done (M5.2 and M5.3 manual checks pending) |

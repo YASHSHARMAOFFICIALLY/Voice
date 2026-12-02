@@ -428,7 +428,7 @@ Each task uses this format: **ID Title.** Description. *Files:* the files it lik
 - [x] **M5.8 Database v3 and the pipeline summarizing stage.** Add the migration v3 columns and the `actionItems` table. MeetingProcessor moves from `transcribing` to `summarizing` to `ready` and stores `notesJSON`, `enhancedNotes`, the action items and `llmProvider`. When no LLM is available (no local model and cloud disabled), the meeting goes to `ready` with a transcript only and a "Generate notes" call to action. Add "Regenerate notes", which reruns this stage only.
   - *Files:* `VoiceCore/Storage/Database.swift`, `VoiceCore/Notes/NotesStore.swift`, `VoiceCore/Transcription/MeetingProcessor.swift`, tests
   - *Done when:* tests cover the full fake pipeline, the no-LLM path and idempotent regeneration, which replaces rather than duplicates action items.
-- [ ] **M5.9 Provider routing and disclosure.** `LLMRouter` picks local MLX by default. It uses a cloud provider only if that provider is enabled in Settings **and** its key exists in the Keychain. Store and show the provider: "Processed on this Mac" or "Sent to Anthropic (your key)".
+- [x] **M5.9 Provider routing and disclosure.** `LLMRouter` picks local MLX by default. It uses a cloud provider only if that provider is enabled in Settings **and** its key exists in the Keychain. Store and show the provider: "Processed on this Mac" or "Sent to Anthropic (your key)".
   - *Files:* `VoiceCore/Notes/LLMRouter.swift`, tests
   - *Done when:* tests prove that cloud is never chosen when disabled, even if a key exists, and that local is chosen when cloud is enabled but the key is missing.
 

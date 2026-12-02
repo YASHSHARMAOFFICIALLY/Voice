@@ -16,7 +16,7 @@ final class AppServices {
 
     private init() {
         paths = AppPaths.current()
-        models = ModelManager(paths: paths)
+        models = ModelManager(paths: paths, llmDownloader: HubLLMDownloader())
         do {
             let database = try AppDatabase(url: paths.databaseURL)
             self.database = database
@@ -27,6 +27,17 @@ final class AppServices {
             meetings = nil
         }
     }
+
+    /// Picks the LLM for notes: the downloaded local model, or a cloud provider the user enabled.
+    /// API keys arrive with the Keychain store in M8.7; until then no cloud provider can be chosen.
+    private(set) lazy var router = LLMRouter(
+        apiKey: { _ in nil },
+        localClient: { [models, localLLM] in
+            let variant = models.selectedLLMVariant
+            return models.isLLMDownloaded(variant) ? localLLM.client(for: models.llmFolder(variant)) : nil
+        }
+    )
+    private let localLLM = LocalLLMCache()
 
     /// The transcription pipeline for the selected model, or nil while that model is not downloaded.
     var processor: MeetingProcessor? {
@@ -44,9 +55,27 @@ final class AppServices {
             database: database,
             transcriber: WhisperKitTranscriber(models: models, variant: variant, paths: paths),
             archiveAudio: true,
-            diarizer: FluidAudioDiarizer(paths: paths)
+            diarizer: FluidAudioDiarizer(paths: paths),
+            notesLLM: { [router] in router.notesLLM() }
         )
         cachedProcessor = (variant, processor)
         return processor
+    }
+}
+
+/// Keeps one `MLXLLMClient` per model folder, so the model is not reloaded for every meeting.
+final class LocalLLMCache: @unchecked Sendable {
+    private let lock = NSLock()
+    private var cached: (directory: URL, client: MLXLLMClient)?
+
+    func client(for directory: URL) -> MLXLLMClient {
+        lock.lock()
+        defer { lock.unlock() }
+        if let cached, cached.directory == directory {
+            return cached.client
+        }
+        let client = MLXLLMClient(directory: directory)
+        cached = (directory, client)
+        return client
     }
 }
