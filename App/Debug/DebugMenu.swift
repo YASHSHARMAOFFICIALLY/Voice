@@ -24,6 +24,13 @@ struct DebugMenu: View {
                 runLLMSmokeTest()
             }
             .disabled(isTestingLLM)
+            Toggle("Force Pro tier", isOn: Binding(
+                get: { Licensing.shared.debugForcePro },
+                set: { Licensing.shared.debugForcePro = $0 }
+            ))
+            Button("Show paywall") {
+                PaywallWindow.show(.meetingQuota)
+            }
             Button("Crash now") {
                 CrashReporting.crashNow()
             }

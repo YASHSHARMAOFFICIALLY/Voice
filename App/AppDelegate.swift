@@ -7,6 +7,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NSApp.setActivationPolicy(.accessory)
         Log.app.notice("launched")
         CrashReporting.apply()
+        Licensing.shared.startRefreshing()
         logPermissionStatuses()
         // The menu bar icon is already up; everything that needs the database waits for it here.
         AppServices.whenReady { [weak self] services in

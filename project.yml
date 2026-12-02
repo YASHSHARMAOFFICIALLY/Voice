@@ -81,6 +81,10 @@ targets:
         SUEnableSystemProfiling: false
         SUEnableAutomaticChecks: true
         VoiceSentryDSN: $(VOICE_SENTRY_DSN)
+        VoiceDodoHost: $(VOICE_DODO_HOST)
+        VoiceDodoBusinessID: $(VOICE_DODO_BUSINESS_ID)
+        VoiceDodoProductIDs: $(VOICE_DODO_PRODUCT_IDS)
+        VoiceCheckoutURL: $(VOICE_CHECKOUT_URL)
     entitlements:
       path: App/Resources/Voice.entitlements
       properties:

@@ -16,4 +16,11 @@ VOICE_SPARKLE_PUBLIC_KEY =
 // Sentry DSN for opt-in crash reports. Empty means nothing is ever sent.
 VOICE_SENTRY_DSN =
 
+// Dodo Payments licensing (docs/RELEASE.md). With no business or product ID, keys cannot be activated.
+VOICE_DODO_HOST = https:/$()/live.dodopayments.com
+VOICE_DODO_BUSINESS_ID =
+// Comma-separated: the monthly, yearly and lifetime products.
+VOICE_DODO_PRODUCT_IDS =
+VOICE_CHECKOUT_URL =
+
 #include? "Release.xcconfig"

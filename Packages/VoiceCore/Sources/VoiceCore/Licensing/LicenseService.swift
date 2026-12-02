@@ -134,12 +134,27 @@ public final class LicenseService: @unchecked Sendable {
 
     // MARK: State
 
-    private var stored: (key: String, instanceID: String)? {
-        guard let key = try? secrets.get(Self.keyAccount),
-              let instanceID = try? secrets.get(Self.instanceAccount) else {
-            return nil
+    private struct Stored {
+        var key: String
+        var instanceID: String
+    }
+
+    /// The Keychain is read once; `tier` is asked for often.
+    private let cache = Locked<Stored??>(nil)
+
+    private var stored: Stored? {
+        cache.withLock { cached in
+            if let cached {
+                return cached
+            }
+            var loaded: Stored?
+            if let key = try? secrets.get(Self.keyAccount),
+               let instanceID = try? secrets.get(Self.instanceAccount) {
+                loaded = Stored(key: key, instanceID: instanceID)
+            }
+            cached = .some(loaded)
+            return loaded
         }
-        return (key, instanceID)
     }
 
     public var status: LicenseStatus {
@@ -175,6 +190,7 @@ public final class LicenseService: @unchecked Sendable {
     }
 
     private func clear() throws {
+        cache.withLock { $0 = nil }
         do {
             try secrets.delete(Self.keyAccount)
             try secrets.delete(Self.instanceAccount)
@@ -231,6 +247,7 @@ public final class LicenseService: @unchecked Sendable {
             )
             throw LicenseError.wrongProduct
         }
+        cache.withLock { $0 = nil }
         do {
             try secrets.set(key, for: Self.keyAccount)
             try secrets.set(activation.id, for: Self.instanceAccount)

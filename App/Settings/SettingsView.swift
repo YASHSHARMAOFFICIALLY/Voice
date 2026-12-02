@@ -73,18 +73,8 @@ struct SettingsView: View {
             AIProvidersTab()
         case .privacy:
             PrivacyTab()
-        default:
-            SettingsPlaceholder(title: tab.title)
+        case .license:
+            LicenseTab()
         }
-    }
-}
-
-/// Shown by a tab whose controls are not built yet.
-struct SettingsPlaceholder: View {
-    let title: String
-
-    var body: some View {
-        Text("\(title) settings are not available yet.")
-            .foregroundStyle(.secondary)
     }
 }

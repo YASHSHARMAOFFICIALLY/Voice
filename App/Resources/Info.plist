@@ -34,6 +34,14 @@
 	<string>$(VOICE_FEED_URL)</string>
 	<key>SUPublicEDKey</key>
 	<string>$(VOICE_SPARKLE_PUBLIC_KEY)</string>
+	<key>VoiceCheckoutURL</key>
+	<string>$(VOICE_CHECKOUT_URL)</string>
+	<key>VoiceDodoBusinessID</key>
+	<string>$(VOICE_DODO_BUSINESS_ID)</string>
+	<key>VoiceDodoHost</key>
+	<string>$(VOICE_DODO_HOST)</string>
+	<key>VoiceDodoProductIDs</key>
+	<string>$(VOICE_DODO_PRODUCT_IDS)</string>
 	<key>VoiceSentryDSN</key>
 	<string>$(VOICE_SENTRY_DSN)</string>
 </dict>

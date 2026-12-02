@@ -650,9 +650,10 @@ The default free and paid tiers, used unless a human changes them in `docs/RELEA
   > The validate response carries no product or business ID, so the product check can only happen at activation; revalidation trusts the stored instance ID. `valid: false` covers expired, disabled and refunded keys alike, without a reason.
   - *Files:* `VoiceCore/Licensing/LicenseService.swift`, tests with a `URLProtocol` stub and a fake clock
   - *Done when:* tests cover activate success, a wrong product rejected, expired or disabled keys giving free, offline on day 29 staying pro, offline on day 31 giving free, and deactivate clearing the Keychain.
-- [ ] **M11.3 License UI and paywall.** The License tab has a key field, a status line, Activate/Deactivate buttons and "Buy Pro" (opens the checkout URL). A paywall sheet appears when the user hits a gated feature or the 6th meeting, with "Buy", "Enter key" and "Not now".
+- [x] **M11.3 License UI and paywall.** The License tab has a key field, a status line, Activate/Deactivate buttons and "Buy Pro" (opens the checkout URL). A paywall sheet appears when the user hits a gated feature or the 6th meeting, with "Buy", "Enter key" and "Not now".
   - *Files:* `App/Settings/LicenseTab.swift`, `App/Licensing/PaywallView.swift`
   - *Done when:* (manual) with a Dodo Payments test-mode key, activation unlocks Pro immediately, and deactivation reverts to free.
+  > Manual check pending in docs/MANUAL_QA.md (needs a Dodo Payments test-mode key)
 - [ ] **M11.4 Apply the gates.** Wire `FeatureGate` checks into meeting start, rewrite modes, cloud provider use, and vocabulary size.
   - *Files:* `App/Meeting/MeetingController.swift`, `VoiceCore/Dictation/RewriteService.swift`, `VoiceCore/Notes/LLMRouter.swift`, `App/Settings/LanguageTab.swift`, tests
   - *Done when:* tests prove that the router ignores cloud on free and that rewrite falls back to clean on free. (Manual) the 6th meeting shows the paywall.

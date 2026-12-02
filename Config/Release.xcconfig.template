@@ -18,3 +18,11 @@ VOICE_SPARKLE_PUBLIC_KEY =
 //   https:/$()/<key>@<org>.ingest.sentry.io/<project>
 // Leave empty to ship without crash reporting.
 VOICE_SENTRY_DSN =
+
+// Dodo Payments licensing (docs/RELEASE.md, "Dodo Payments setup").
+VOICE_DODO_HOST = https:/$()/live.dodopayments.com
+VOICE_DODO_BUSINESS_ID = bus_XXXXXXXX
+// Comma-separated product IDs: monthly, yearly, lifetime.
+VOICE_DODO_PRODUCT_IDS = pdt_AAAA,pdt_BBBB,pdt_CCCC
+// Where "Buy Pro" goes: the pricing section of the site, or one product's checkout link.
+VOICE_CHECKOUT_URL = https:/$()/yourdomain.com/#pricing

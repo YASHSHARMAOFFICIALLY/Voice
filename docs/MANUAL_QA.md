@@ -620,3 +620,21 @@ On a new macOS user account (or a second Mac) that has never run Voice:
    current release and relaunches.
 
 Result: _pending_ (blocked: no notarized DMG yet)
+
+## M11.3 License UI and paywall
+
+Needs a Dodo Payments test-mode product and key (M11.6). Put the test business and product IDs in
+`Config/Debug.xcconfig` (`VOICE_DODO_BUSINESS_ID`, `VOICE_DODO_PRODUCT_IDS`, `VOICE_CHECKOUT_URL`).
+
+1. Settings → License shows "Free plan". Paste the test key → Activate. Expected: the status line
+   changes to "Pro · key ••••XXXX · last checked <today>" at once; the key appears in the Dodo
+   dashboard with one activation named "<Mac model> <8 characters>".
+2. A wrong key shows "That license key was not found". A key of another product shows "That key is
+   for a different product" and leaves no activation behind in the dashboard.
+3. "Deactivate on this Mac". Expected: back to "Free plan"; the activation is gone in the dashboard.
+4. Debug → "Show paywall". Expected: a window with Buy (opens the checkout URL), Enter key (shows a
+   key field; activating closes the window) and Not now.
+5. Without the IDs (plain Debug build): Activate is disabled and the tab says keys cannot be
+   activated.
+
+Result: _pending_
