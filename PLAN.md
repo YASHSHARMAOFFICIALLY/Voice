@@ -584,7 +584,7 @@ Each task uses this format: **ID Title.** Description. *Files:* the files it lik
 
 ### M10 — Packaging: signing, notarization, DMG, Sparkle, crash logging
 
-- [ ] **M10.1 Versioning.** Put `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` in `project.yml`. `scripts/bump-version.sh <semver>` updates both, with the build number taken from `git rev-list --count HEAD`.
+- [x] **M10.1 Versioning.** Put `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` in `project.yml`. `scripts/bump-version.sh <semver>` updates both, with the build number taken from `git rev-list --count HEAD`.
   - *Files:* `project.yml`, `scripts/bump-version.sh`
   - *Done when:* running it changes only those two values, and the app's About panel shows them.
 - [ ] **M10.2 Developer ID signing.** Read `DEVELOPMENT_TEAM` and the bundle ID from `Config/Release.xcconfig`, which is git-ignored, with a committed template. Use Developer ID Application, hardened runtime, and entitlements reviewed down to the minimum needed.

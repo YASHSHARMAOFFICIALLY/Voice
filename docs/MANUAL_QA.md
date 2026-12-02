@@ -560,3 +560,10 @@ Result: _pending_
 4. Write the numbers in `docs/PERFORMANCE.md` → "Launch".
 
 Result: _pending_
+
+## M10.1 Versioning
+
+1. `scripts/bump-version.sh 0.1.1 && scripts/bootstrap.sh && scripts/build.sh`, then run the app.
+2. Menu bar → "About Voice". Expected: "Version 0.1.1 (N)" where N is `git rev-list --count HEAD`.
+
+Result: _pending_ (script output and the built Info.plist were checked; the panel was not looked at)

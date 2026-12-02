@@ -40,6 +40,11 @@ struct MenuBarView: View {
             NSApp.activate(ignoringOtherApps: true)
         }
         .keyboardShortcut(",")
+        Button("About Voice") {
+            // Shows CFBundleShortVersionString and CFBundleVersion from project.yml.
+            NSApp.activate(ignoringOtherApps: true)
+            NSApp.orderFrontStandardAboutPanel(nil)
+        }
         #if DEBUG
         DebugMenu()
         #endif
