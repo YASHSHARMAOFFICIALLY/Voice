@@ -163,3 +163,19 @@ Needs microphone permission and a downloaded speech model (finish onboarding fir
    `Mic in use by: us.zoom.xos`.
 3. Leave the call. Expected: within 3 s the log shows `Mic in use by: nobody`.
 4. Start a Voice recording with no call open. Expected: no line naming `com.example.voice`.
+
+## M4.5 Call-detected prompt and auto-stop
+
+Allow notifications for Voice when asked on first launch.
+
+1. With Voice idle, join a Zoom test call at https://zoom.us/test. Expected: after about 5 s a
+   notification "Zoom detected — Record this call?" with a "Record" action appears, and the menu shows
+   "Zoom detected" with "Record This Call". Nothing is recorded yet (the icon is still the waveform).
+2. Do nothing for 30 s. Expected: still not recording.
+3. Click "Record" on the notification (or "Record This Call" in the menu). Expected: recording starts and
+   the menu shows "Recording 0:03 · Zoom".
+4. Leave the call. Expected: within 20 s the recording stops and a "Recording saved" notification appears.
+5. Join again, ignore the prompt and leave. Expected: the menu prompt disappears about 15 s after leaving.
+6. Turn the behaviors off and repeat steps 1 and 4 (a Settings toggle comes in M8.9):
+   `defaults write com.example.voice promptOnCallDetected -bool NO` and
+   `defaults write com.example.voice autoStopWhenCallEnds -bool NO`. Expected: no prompt, no auto-stop.

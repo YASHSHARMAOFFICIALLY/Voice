@@ -7,6 +7,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         Log.app.notice("launched")
         logPermissionStatuses()
         resumeUnfinishedTranscriptions()
+        CallPromptController.shared.start()
     }
 
     /// Meetings left in `transcribing` by a quit or crash are picked up again.

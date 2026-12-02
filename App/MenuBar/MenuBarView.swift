@@ -5,6 +5,7 @@ struct MenuBarView: View {
     @ObservedObject var onboarding: OnboardingModel
     @ObservedObject var meeting: MeetingController
     @ObservedObject private var notesPanel = LiveNotesPanel.shared
+    @ObservedObject private var callPrompt = CallPromptController.shared
     @Environment(\.openWindow) private var openWindow
 
     var body: some View {
@@ -48,12 +49,23 @@ struct MenuBarView: View {
             }
         case .processing:
             Text("Transcribing…")
+            callPromptItems
             startButton
         case .idle:
+            callPromptItems
             startButton
         }
         if let error = meeting.lastError {
             Text(error)
+        }
+    }
+
+    @ViewBuilder private var callPromptItems: some View {
+        if let app = callPrompt.promptedApp {
+            Text("\(app.displayName) detected")
+            Button("Record This Call") {
+                callPrompt.recordPromptedCall()
+            }
         }
     }
 
