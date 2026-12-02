@@ -32,6 +32,8 @@ struct OnboardingWindow: View {
             PermissionStepView(permission: .screenRecording, model: model)
         case .accessibility:
             PermissionStepView(permission: .accessibility, model: model)
+        case .model:
+            ModelDownloadStep(model: model)
         case .done:
             textStep(
                 title: "You're set",
@@ -67,7 +69,7 @@ struct OnboardingWindow: View {
                 Button("Continue") {
                     model.next()
                 }
-                .disabled(!model.flow.canAdvance(statuses: model.statuses))
+                .disabled(!model.canAdvance)
             }
         }
     }

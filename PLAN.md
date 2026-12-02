@@ -329,9 +329,10 @@ Each task uses this format: **ID Title.** Description. *Files:* the files it lik
 - [x] **M3.1 ModelManager for Whisper.** Add the WhisperKit dependency. ModelManager can list known variants with their sizes, report whether each is downloaded under `Models/whisper`, `download(variant, progress:)` through WhisperKit's downloader, `delete(variant)`, and get or set the selected variant. Add `defaultVariant(physicalMemory:)`: 16 GB or more gives turbo_632MB, otherwise small.
   - *Files:* `VoiceCore/Transcription/ModelManager.swift`, `Package.swift`, tests
   - *Done when:* tests cover `defaultVariant` and the downloaded-state detection with a fake directory.
-- [ ] **M3.2 Model step in onboarding.** Download the default Whisper model with a progress bar, a cancel button and a resume-on-retry button. Show the size before downloading. Explain that this is the only download needed for dictation and transcription.
+- [x] **M3.2 Model step in onboarding.** Download the default Whisper model with a progress bar, a cancel button and a resume-on-retry button. Show the size before downloading. Explain that this is the only download needed for dictation and transcription.
   - *Files:* `App/Onboarding/ModelDownloadStep.swift`, `VoiceCore/Permissions/OnboardingFlow.swift`, flow tests
   - *Done when:* (manual) a fresh install downloads the model and finishes onboarding, and a cancelled download can be retried.
+  > Manual check pending in docs/MANUAL_QA.md
 - [ ] **M3.3 Transcriber.** Add `protocol Transcriber { func transcribe(fileURL:, options:) async throws -> [RawSegment] }` and `func transcribe(samples: [Float], options:)`. `WhisperKitTranscriber` uses VAD chunking (`chunkingStrategy: .vad`), the language from options (`nil` means auto), `temperature 0` with fallback, and prompt tokens from custom vocabulary (empty until M8.5). `RawSegment` has `startMs`, `endMs`, `text`, `avgLogprob` and `noSpeechProb`.
   - *Files:* `VoiceCore/Transcription/Transcriber.swift`, `VoiceCore/Transcription/WhisperKitTranscriber.swift`
   - *Done when:* the code compiles and M3.8 passes.

@@ -89,4 +89,42 @@ final class OnboardingFlowTests: XCTestCase {
         XCTAssertEqual(OnboardingFlow.resuming(statuses: none).step, .microphone)
         XCTAssertEqual(OnboardingFlow.resuming(statuses: all).step, .done)
     }
+
+    func testModelStepComesLastAndBlocksUntilTheModelIsReady() {
+        var flow = OnboardingFlow()
+        flow.next(statuses: all, modelReady: false)
+        XCTAssertEqual(flow.step, .model)
+        XCTAssertFalse(flow.step.isSkippable)
+        XCTAssertFalse(flow.canAdvance(statuses: all, modelReady: false))
+        flow.next(statuses: all, modelReady: false)
+        XCTAssertEqual(flow.step, .model)
+        flow.skip(statuses: all, modelReady: false)
+        XCTAssertEqual(flow.step, .model)
+        XCTAssertTrue(flow.canAdvance(statuses: all, modelReady: true))
+        flow.next(statuses: all, modelReady: true)
+        XCTAssertEqual(flow.step, .done)
+    }
+
+    func testModelStepFollowsSkippedPermissions() {
+        var statuses = none
+        statuses[.microphone] = .granted
+        var flow = OnboardingFlow(step: .microphone)
+        flow.next(statuses: statuses, modelReady: false)
+        XCTAssertEqual(flow.step, .screenRecording)
+        flow.skip(statuses: statuses, modelReady: false)
+        XCTAssertEqual(flow.step, .accessibility)
+        flow.skip(statuses: statuses, modelReady: false)
+        XCTAssertEqual(flow.step, .model)
+    }
+
+    func testModelStepIsSkippedWhenAlreadyDownloaded() {
+        var flow = OnboardingFlow(step: .accessibility)
+        flow.skip(statuses: none, modelReady: true)
+        XCTAssertEqual(flow.step, .done)
+    }
+
+    func testResumingLandsOnTheModelStepWhenOnlyTheModelIsMissing() {
+        XCTAssertEqual(OnboardingFlow.resuming(statuses: all, modelReady: false).step, .model)
+        XCTAssertEqual(OnboardingFlow.resuming(statuses: all, modelReady: true).step, .done)
+    }
 }

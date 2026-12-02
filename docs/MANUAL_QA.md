@@ -86,3 +86,19 @@ Needs a Debug build with Microphone and Screen Recording granted.
 5. Revoke Screen Recording and repeat. Expect only `mic.caf`.
 
 Result: _pending_
+
+## M3.2 Model step in onboarding
+
+Needs a fresh install (delete `~/Library/Application Support/Voice/Models` and run
+`defaults delete com.example.voice`) and an internet connection.
+
+1. Launch Voice and go through onboarding to the "Speech model" step. Expect the model name and its
+   size to be shown before anything downloads, and Continue to be disabled.
+2. Click Download. Expect a progress bar that moves and a Cancel button.
+3. Click Cancel. Expect "Download cancelled" and a "Resume download" button.
+4. Click Resume download. Expect it to finish, show "Model downloaded" and enable Continue.
+5. Click Continue. Expect the "You're set" screen.
+6. Expect `~/Library/Application Support/Voice/Models/whisper/models/argmaxinc/whisperkit-coreml/`
+   to contain the model folder.
+
+Result: _pending_
