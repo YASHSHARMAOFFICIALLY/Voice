@@ -154,3 +154,12 @@ Needs microphone permission and a downloaded speech model (finish onboarding fir
    ```
    Expected: the title and notes you typed.
 5. "Hide Live Notes" and the window's close button both hide the panel; the recording continues.
+
+## M4.3 MicUsageMonitor
+
+1. Run the app from Xcode or watch its log:
+   `log stream --predicate 'subsystem == "com.example.voice" && category == "app"'`.
+2. Join a Zoom test call at https://zoom.us/test. Expected: within 3 s the log shows
+   `Mic in use by: us.zoom.xos`.
+3. Leave the call. Expected: within 3 s the log shows `Mic in use by: nobody`.
+4. Start a Voice recording with no call open. Expected: no line naming `com.example.voice`.

@@ -373,9 +373,10 @@ Each task uses this format: **ID Title.** Description. *Files:* the files it lik
   - *Files:* `App/Meeting/LiveNotesPanel.swift`, `App/Meeting/LevelMetersView.swift`
   - *Done when:* (manual) typed notes survive force-quitting the app mid-meeting, and the meters move when speaking and when audio plays.
   > Manual check pending in docs/MANUAL_QA.md
-- [ ] **M4.3 MicUsageMonitor.** Use the CoreAudio `kAudioHardwarePropertyProcessObjectList` property. For each process with `kAudioProcessPropertyIsRunningInput`, read `kAudioProcessPropertyBundleID`. Report the set of bundle IDs using input, excluding this app. Fall back to `kAudioDevicePropertyDeviceIsRunningSomewhere` on the default input together with the frontmost app on macOS versions where the process list is unavailable. Use property listeners rather than polling where possible, or poll every 2 s.
+- [x] **M4.3 MicUsageMonitor.** Use the CoreAudio `kAudioHardwarePropertyProcessObjectList` property. For each process with `kAudioProcessPropertyIsRunningInput`, read `kAudioProcessPropertyBundleID`. Report the set of bundle IDs using input, excluding this app. Fall back to `kAudioDevicePropertyDeviceIsRunningSomewhere` on the default input together with the frontmost app on macOS versions where the process list is unavailable. Use property listeners rather than polling where possible, or poll every 2 s.
   - *Files:* `VoiceCore/Detection/MicUsageMonitor.swift`
   - *Done when:* (manual) joining a Zoom test call, at zoom.us/test, logs `us.zoom.xos` within 3 s, and leaving the call clears it.
+  > Manual check pending in docs/MANUAL_QA.md
 - [ ] **M4.4 CallDetector.** A pure state machine. Its input is a timestamped set of bundle IDs using the mic. It emits `callStarted(app)` after 5 s of continuous use by a known app and `callEnded(app)` after 15 s without use. Add `KnownApps` covering Zoom, Teams, Slack, Webex, FaceTime, Discord and the browsers (Chrome, Safari, Arc, Firefox, Edge, Brave). For browsers the display name is "Browser call".
   - *Files:* `VoiceCore/Detection/CallDetector.swift`, `VoiceCore/Detection/KnownApps.swift`, tests
   - *Done when:* tests cover the debounce (a 3 s blip emits nothing), start, end, an unknown app ignored, and a second app joining mid-call.
