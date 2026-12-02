@@ -14,6 +14,33 @@ final class AppServices {
     private let lock = NSLock()
     private var cachedProcessor: (variant: WhisperVariant, processor: MeetingProcessor)?
 
+    /// Rows still in `recording` are from a crash. This runs inside `init`, so it is over before
+    /// anything can start a new recording.
+    private static func recoverInterrupted(_ meetings: MeetingStore, paths: AppPaths) {
+        do {
+            let recovered = try meetings.recoverInterrupted(paths: paths)
+            if !recovered.isEmpty {
+                Log.app.notice("Recovered \(recovered.count) interrupted recording(s)")
+            }
+        } catch {
+            Log.app.error("Crash recovery failed: \(error.localizedDescription, privacy: .public)")
+        }
+    }
+
+    /// Opens the database and runs migrations on a background thread, then calls `body` on the main
+    /// thread. Launch work goes through here so the menu bar icon never waits for the disk.
+    static func whenReady(_ body: @escaping @MainActor (AppServices) -> Void) {
+        let started = Date()
+        DispatchQueue.global(qos: .userInitiated).async {
+            let services = shared
+            let elapsedMs = Int(Date().timeIntervalSince(started) * 1000)
+            Log.app.notice("Services ready in \(elapsedMs) ms")
+            DispatchQueue.main.async {
+                MainActor.assumeIsolated { body(services) }
+            }
+        }
+    }
+
     private init() {
         paths = AppPaths.current()
         models = ModelManager(paths: paths, llmDownloader: HubLLMDownloader())
@@ -30,7 +57,9 @@ final class AppServices {
         do {
             let database = try AppDatabase(url: paths.databaseURL)
             self.database = database
-            meetings = MeetingStore(database: database)
+            let meetings = MeetingStore(database: database)
+            self.meetings = meetings
+            Self.recoverInterrupted(meetings, paths: paths)
         } catch {
             Log.storage.error("Cannot open the database: \(error.localizedDescription, privacy: .public)")
             database = nil

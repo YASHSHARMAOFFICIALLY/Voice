@@ -7,25 +7,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NSApp.setActivationPolicy(.accessory)
         Log.app.notice("launched")
         logPermissionStatuses()
-        resumeUnfinishedTranscriptions()
-        CallPromptController.shared.start()
-        DictationHotkeys.install()
-        AppServices.shared.startModelHost()
-        StorageMaintenance.start()
+        // The menu bar icon is already up; everything that needs the database waits for it here.
+        AppServices.whenReady { [weak self] services in
+            self?.resumeUnfinishedTranscriptions(services)
+            CallPromptController.shared.start()
+            DictationHotkeys.install()
+            services.startModelHost()
+            StorageMaintenance.start()
+        }
     }
 
-    /// Recordings cut off by a crash, and meetings left in `transcribing`, are picked up again.
-    private func resumeUnfinishedTranscriptions() {
-        let services = AppServices.shared
-        // Before anything can start a recording: rows still in `recording` are from a crash.
-        do {
-            let recovered = try services.meetings?.recoverInterrupted(paths: services.paths) ?? []
-            if !recovered.isEmpty {
-                Log.app.notice("Recovered \(recovered.count) interrupted recording(s)")
-            }
-        } catch {
-            Log.app.error("Crash recovery failed: \(error.localizedDescription, privacy: .public)")
-        }
+    /// Meetings left in `transcribing` are picked up again.
+    private func resumeUnfinishedTranscriptions(_ services: AppServices) {
         Task.detached(priority: .utility) {
             await services.processor?.resumePending()
         }

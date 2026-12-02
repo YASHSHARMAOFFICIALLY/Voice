@@ -33,7 +33,9 @@ final class MeetingController: ObservableObject {
 
     static let autosaveDelay: Duration = .seconds(1)
 
-    private let services: AppServices
+    /// Resolved on first use, so creating the controller at launch does not open the database.
+    private lazy var services = makeServices()
+    private let makeServices: () -> AppServices
     private var session: RecordingSession?
     private var timer: Timer?
     private var levelTimer: Timer?
@@ -43,8 +45,8 @@ final class MeetingController: ObservableObject {
     private var processingCount = 0
     private var isChangingState = false
 
-    init(services: AppServices = .shared) {
-        self.services = services
+    init(services: @escaping @autoclosure () -> AppServices = .shared) {
+        makeServices = services
     }
 
     var isRecording: Bool {

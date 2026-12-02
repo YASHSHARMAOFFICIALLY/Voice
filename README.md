@@ -145,3 +145,4 @@ real calls, hardware) are listed in [docs/MANUAL_QA.md](docs/MANUAL_QA.md).
 | M6 History, search, export | done (manual checks pending) |
 | M7 Voice keyboard | done (manual checks pending; latency not yet measured, see docs/PERFORMANCE.md) |
 | M8 Settings | done (manual checks pending; M8.8 needs your own API key to check) |
+| M9 Performance and battery | done (measured on a cloud VM only; real-Mac numbers pending in `docs/PERFORMANCE.md`) |

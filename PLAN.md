@@ -578,7 +578,7 @@ Each task uses this format: **ID Title.** Description. *Files:* the files it lik
 - [x] **M9.6 Disk and retention job.** Run the archive (M3.9) and the retention policy (M8.6) on launch and every 24 h, and log the bytes freed.
   - *Files:* `App/AppDelegate.swift`, `VoiceCore/Storage/RetentionPolicy.swift`
   - *Done when:* (manual) a 2 h meeting uses 60 MB or less after archiving, and an old meeting's audio is removed while its transcript stays.
-- [ ] **M9.7 Launch performance.** Open the DB and run migrations off the main thread, and show the menu bar icon immediately.
+- [x] **M9.7 Launch performance.** Open the DB and run migrations off the main thread, and show the menu bar icon immediately.
   - *Files:* `App/AppDelegate.swift`, `VoiceCore/Storage/Database.swift`
   - *Done when:* (manual) the icon appears within 1 s of launch with 500 meetings in the DB (DEBUG seed).
 

@@ -14,7 +14,7 @@ final class DictationController: ObservableObject {
     private let hud = DictationHUD.shared
     private let recorder = DictationRecorder()
     private let inserter = TextInserter()
-    private let services = AppServices.shared
+    private var services: AppServices { .shared }
     private var tick: Timer?
     private var work: Task<Void, Never>?
     /// What the current dictation has produced so far, for the history row.

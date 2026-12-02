@@ -66,3 +66,16 @@ memory stays flat within ±20 MB in Activity Monitor.
 | Mac | Average CPU | Memory at start | Memory at end | Dropped buffers |
 | --- | --- | --- | --- | --- |
 | _pending_ | | | | |
+
+## Launch (M9.7)
+
+The database is opened and migrated on a background thread (`AppServices.whenReady`); the menu bar
+icon does not wait for it. Crash recovery, the call detector, hotkeys, the model host and the storage
+job start once it is ready. Console, category `app`, logs "Services ready in N ms".
+
+Target: icon visible within 1 s of launch with 500 meetings in the database
+(Debug → "Seed 500 fake meetings").
+
+| Mac | Meetings | Icon visible | "Services ready" |
+| --- | --- | --- | --- |
+| _pending_ | 500 | | |

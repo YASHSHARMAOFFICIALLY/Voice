@@ -550,3 +550,13 @@ Result: _pending_
 3. Leave the app running for more than 24 h. Expected: a second "Storage job" line.
 
 Result: _pending_
+
+## M9.7 Launch performance
+
+1. Debug build: menu bar → Debug → "Seed 500 fake meetings". Quit.
+2. Launch from Finder with a stopwatch (or screen recording).
+   Expected: the menu bar icon appears within 1 s. Console, category `app`: "Services ready in N ms".
+3. Right after launch, press the meeting hotkey and the dictation hotkey. Expected: both work.
+4. Write the numbers in `docs/PERFORMANCE.md` → "Launch".
+
+Result: _pending_

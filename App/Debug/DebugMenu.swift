@@ -17,6 +17,9 @@ struct DebugMenu: View {
             Button("Seed 100 fake meetings") {
                 DebugSeeder.seed(count: 100)
             }
+            Button("Seed 500 fake meetings") {
+                DebugSeeder.seed(count: 500)
+            }
             Button(isTestingLLM ? "Running LLM…" : "LLM smoke test") {
                 runLLMSmokeTest()
             }
