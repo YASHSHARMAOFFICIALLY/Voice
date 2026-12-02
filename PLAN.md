@@ -343,7 +343,7 @@ Each task uses this format: **ID Title.** Description. *Files:* the files it lik
   - n-gram repetition loops: the same 3+ word phrase 4 or more times in a row is collapsed to one copy
   - *Files:* `VoiceCore/Transcription/HallucinationFilter.swift`, tests
   - *Done when:* table tests cover each rule, and a normal sentence containing "thank you" with high confidence is kept.
-- [ ] **M3.5 TranscriptMerger.** Label mic segments `You` and system segments `Others`. Add each track's offset, then sort by start. **Echo dedupe:** drop a mic segment that overlaps a system segment in time by at least 50% and has token Jaccard similarity of at least 0.6. This handles speaker bleed when no headphones are used.
+- [x] **M3.5 TranscriptMerger.** Label mic segments `You` and system segments `Others`. Add each track's offset, then sort by start. **Echo dedupe:** drop a mic segment that overlaps a system segment in time by at least 50% and has token Jaccard similarity of at least 0.6. This handles speaker bleed when no headphones are used.
   - *Files:* `VoiceCore/Transcription/TranscriptMerger.swift`, tests
   - *Done when:* tests cover the offset math, the ordering, an echo dropped, and a non-echo overlap (different words) kept.
 - [ ] **M3.6 Database v2 and TranscriptStore.** Add the `segments` table and per-track progress columns. TranscriptStore has `append(segments, meetingID)`, `segments(meetingID)` and `deleteAll(meetingID)`.
