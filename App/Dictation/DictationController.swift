@@ -114,26 +114,8 @@ final class DictationController: ObservableObject {
         tick = nil
     }
 
-    /// Unloads the Whisper model once dictation has been idle for the "keep warm" time.
-    private func scheduleUnload() {
-        unloadTask?.cancel()
-        let minutes = max(1, UserDefaults.standard.integer(forKey: SettingsKeys.keepModelWarmMinutes))
-        unloadTask = Task { [services] in
-            try? await Task.sleep(for: .seconds(minutes * 60))
-            // A meeting being recorded or transcribed still needs the model.
-            guard !Task.isCancelled, MeetingController.shared.state == .idle else {
-                return
-            }
-            await services.unloadTranscriber()
-            Log.dictation.notice("Speech model unloaded after \(minutes) idle minutes")
-        }
-    }
-
-    private var unloadTask: Task<Void, Never>?
-
     private func stopAndTranscribe() {
         stopTick()
-        scheduleUnload()
         let keyUp = Date()
         keyUpDate = keyUp
         let samples = recorder.stop()

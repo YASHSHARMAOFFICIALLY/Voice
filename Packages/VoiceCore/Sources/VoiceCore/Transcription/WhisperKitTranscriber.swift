@@ -6,7 +6,7 @@ public enum WhisperKitTranscriberError: Error, Equatable {
 }
 
 /// Runs Whisper on this Mac through WhisperKit. The model is loaded on first use and kept.
-public actor WhisperKitTranscriber: Transcriber {
+public actor WhisperKitTranscriber: HostedModel {
     private let modelFolder: URL
     private let tokenizerFolder: URL
     private var whisperKit: WhisperKit?
@@ -39,6 +39,10 @@ public actor WhisperKitTranscriber: Transcriber {
         )
         let results = try await whisperKit.transcribe(audioArray: samples, decodeOptions: decoding)
         return Self.rawSegments(from: results.flatMap(\.segments))
+    }
+
+    public func load() async throws {
+        _ = try await loadedModel()
     }
 
     /// Frees the model's memory. The next transcription loads it again.

@@ -10,6 +10,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         resumeUnfinishedTranscriptions()
         CallPromptController.shared.start()
         DictationHotkeys.install()
+        AppServices.shared.startModelHost()
         StorageMaintenance.applyRetention()
     }
 

@@ -13,11 +13,20 @@ final class AppServices {
     let meetings: MeetingStore?
     private let lock = NSLock()
     private var cachedProcessor: (variant: WhisperVariant, processor: MeetingProcessor)?
-    private var cachedTranscriber: (variant: WhisperVariant, transcriber: WhisperKitTranscriber)?
 
     private init() {
         paths = AppPaths.current()
         models = ModelManager(paths: paths, llmDownloader: HubLLMDownloader())
+        modelHost = ModelHost(
+            source: { [models, paths] in
+                let variant = models.selectedVariant
+                guard models.isDownloaded(variant) else {
+                    return nil
+                }
+                return (variant.name, WhisperKitTranscriber(models: models, variant: variant, paths: paths))
+            },
+            idleTimeout: { ModelHost.idleTimeoutSetting() }
+        )
         do {
             let database = try AppDatabase(url: paths.databaseURL)
             self.database = database
@@ -40,28 +49,21 @@ final class AppServices {
     )
     private let localLLM = LocalLLMCache()
 
-    /// One Whisper model in memory, shared by meetings and dictation. Call with `lock` held.
-    private func sharedTranscriber(_ variant: WhisperVariant) -> WhisperKitTranscriber {
-        if let cachedTranscriber, cachedTranscriber.variant == variant {
-            return cachedTranscriber.transcriber
+    /// The one Whisper model in memory, shared by meetings and dictation.
+    let modelHost: ModelHost
+    private var memoryPressure: DispatchSourceMemoryPressure?
+
+    /// Prewarms the model on AC power and frees it under memory pressure.
+    func startModelHost() {
+        memoryPressure = modelHost.monitorMemoryPressure()
+        Task.detached(priority: .utility) { [modelHost] in
+            await modelHost.prewarm()
         }
-        let transcriber = WhisperKitTranscriber(models: models, variant: variant, paths: paths)
-        cachedTranscriber = (variant, transcriber)
-        return transcriber
     }
 
     /// The transcriber for dictation, or nil while the selected model is not downloaded.
     var dictationTranscriber: Transcriber? {
-        lock.lock()
-        defer { lock.unlock() }
-        let variant = models.selectedVariant
-        return models.isDownloaded(variant) ? sharedTranscriber(variant) : nil
-    }
-
-    /// Frees the Whisper model's memory; it loads again on the next use.
-    func unloadTranscriber() async {
-        let transcriber = lock.withLock { cachedTranscriber?.transcriber }
-        await transcriber?.unload()
+        models.isDownloaded(models.selectedVariant) ? modelHost : nil
     }
 
     private(set) lazy var dictations = database.map(DictationStore.init(database:))
@@ -84,7 +86,7 @@ final class AppServices {
         let processor = MeetingProcessor(
             paths: paths,
             database: database,
-            transcriber: sharedTranscriber(variant),
+            transcriber: modelHost,
             archiveAudio: true,
             diarizer: FluidAudioDiarizer(paths: paths),
             options: { Vocabulary.transcriptionOptions() },

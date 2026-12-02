@@ -439,7 +439,7 @@ Result: _pending_
    model stays.
 4. Delete a model that is not in use. Expected: it returns to "not downloaded" and the total drops.
 5. Set "Keep dictation model warm" to 1 min, dictate, wait over a minute. Expected: Console shows
-   "Speech model unloaded"; the next dictation still works (slower once).
+   "Speech model unloaded: idle"; the next dictation still works (slower once).
 
 Result: _pending_
 

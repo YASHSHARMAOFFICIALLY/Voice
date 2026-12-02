@@ -555,7 +555,7 @@ Each task uses this format: **ID Title.** Description. *Files:* the files it lik
 
 ### M9 — Performance and battery
 
-- [ ] **M9.1 ModelHost.** An actor that owns the single shared WhisperKit instance:
+- [x] **M9.1 ModelHost.** An actor that owns the single shared WhisperKit instance:
   - Loads lazily.
   - Prewarms 10 s after launch, only when on AC power.
   - Unloads after the idle timeout from M8.4.
