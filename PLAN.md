@@ -563,7 +563,7 @@ Each task uses this format: **ID Title.** Description. *Files:* the files it lik
   - Is used by both meetings and dictation.
   - *Files:* `VoiceCore/Transcription/ModelHost.swift`, `VoiceCore/Support/Clock.swift`, tests
   - *Done when:* tests with a fake clock and loader prove one load for concurrent requests, unload after idle, reload on next use, and unload on pressure.
-- [ ] **M9.2 JobQueue.** A serial queue for heavy work with priorities: dictation, then live chunk, then post-meeting transcription, then summarization. On Macs with 8 GB of RAM or less, unload Whisper before loading the LLM and unload the LLM right after summarization.
+- [x] **M9.2 JobQueue.** A serial queue for heavy work with priorities: dictation, then live chunk, then post-meeting transcription, then summarization. On Macs with 8 GB of RAM or less, unload Whisper before loading the LLM and unload the LLM right after summarization.
   - *Files:* `VoiceCore/Jobs/JobQueue.swift`, tests
   - *Done when:* tests prove priority ordering, dictation jumping ahead of queued summarization, and the 8 GB rule calling the unload hooks in order.
 - [ ] **M9.3 PowerPolicy.** A pure function from battery or AC, `isLowPowerModeEnabled`, `thermalState` and the user setting "Transcribe live on battery" (default on) to whether to run live chunks now or defer them until the meeting ends. Read the inputs from `IOPSCopyPowerSourcesInfo` and `ProcessInfo`.

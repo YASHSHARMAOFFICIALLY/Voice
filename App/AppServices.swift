@@ -63,8 +63,17 @@ final class AppServices {
 
     /// The transcriber for dictation, or nil while the selected model is not downloaded.
     var dictationTranscriber: Transcriber? {
-        models.isDownloaded(models.selectedVariant) ? modelHost : nil
+        guard models.isDownloaded(models.selectedVariant) else {
+            return nil
+        }
+        return QueuedTranscriber(modelHost, jobs: jobs, kind: .dictation)
     }
+
+    /// Serializes transcription and summarization; dictation goes first.
+    private(set) lazy var jobs = JobQueue(
+        unloadWhisper: { [modelHost] in await modelHost.unload() },
+        unloadLLM: { [localLLM] in await localLLM.unload() }
+    )
 
     private(set) lazy var dictations = database.map(DictationStore.init(database:))
     private(set) lazy var rewriter = RewriteService(
@@ -90,7 +99,8 @@ final class AppServices {
             archiveAudio: true,
             diarizer: FluidAudioDiarizer(paths: paths),
             options: { Vocabulary.transcriptionOptions() },
-            notesLLM: { [router] in router.notesLLM() }
+            notesLLM: { [router] in router.notesLLM() },
+            jobs: jobs
         )
         cachedProcessor = (variant, processor)
         return processor
@@ -111,5 +121,10 @@ final class LocalLLMCache: @unchecked Sendable {
         let client = MLXLLMClient(directory: directory)
         cached = (directory, client)
         return client
+    }
+
+    func unload() async {
+        let client = lock.withLock { cached?.client }
+        await client?.unload()
     }
 }

@@ -13,6 +13,7 @@ public actor MeetingProcessor {
     private let transcripts: TranscriptStore
     private let notes: NotesStore
     private let notesLLM: @Sendable () async -> NotesLLM?
+    private let jobs: JobQueue?
     private let transcriber: Transcriber
     private let reader: AudioTrackReading
     private let options: @Sendable () -> TranscriptionOptions
@@ -37,8 +38,10 @@ public actor MeetingProcessor {
         diarizer: Diarizer? = nil,
         diarizationEnabled: @escaping @Sendable () -> Bool = { ExperimentalSettings.isDiarizationEnabled() },
         options: @escaping @Sendable () -> TranscriptionOptions = { TranscriptionOptions() },
-        notesLLM: @escaping @Sendable () async -> NotesLLM? = { nil }
+        notesLLM: @escaping @Sendable () async -> NotesLLM? = { nil },
+        jobs: JobQueue? = nil
     ) {
+        self.jobs = jobs
         self.paths = paths
         self.meetings = MeetingStore(database: database)
         self.transcripts = TranscriptStore(database: database)
@@ -120,14 +123,17 @@ public actor MeetingProcessor {
             return .ready
         }
         do {
-            let summary = try await Summarizer(client: llm.client, maxChunkTokens: llm.maxChunkTokens)
-                .summarize(segments)
-            let enhancer = NotesEnhancer(client: llm.client, maxTranscriptTokens: llm.maxChunkTokens)
-            let enhanced = try await enhancer.enhance(
-                userNotes: meeting.userNotes,
-                segments: segments,
-                notes: summary
-            )
+            let (summary, enhanced) = try await jobs.runQueued(.summarization) {
+                let summary = try await Summarizer(client: llm.client, maxChunkTokens: llm.maxChunkTokens)
+                    .summarize(segments)
+                let enhancer = NotesEnhancer(client: llm.client, maxTranscriptTokens: llm.maxChunkTokens)
+                let enhanced = try await enhancer.enhance(
+                    userNotes: meeting.userNotes,
+                    segments: segments,
+                    notes: summary
+                )
+                return (summary, enhanced)
+            }
             try Task.checkCancellation()
             try notes.save(
                 summary,
@@ -196,10 +202,10 @@ public actor MeetingProcessor {
             }
             try await transcribeWindow(
                 Array(samples[chunk]),
-                fromMs: doneMs + chunk.lowerBound / framesPerMs,
-                toMs: doneMs + chunk.upperBound / framesPerMs,
+                window: (doneMs + chunk.lowerBound / framesPerMs)..<(doneMs + chunk.upperBound / framesPerMs),
                 track: track,
-                of: meeting
+                of: meeting,
+                kind: .liveChunk
             )
         }
     }
@@ -245,7 +251,8 @@ public actor MeetingProcessor {
             try Task.checkCancellation()
             let endMs = min(doneMs + windowMs, durationMs)
             let samples = try reader.samples(of: url, fromMs: doneMs, toMs: endMs)
-            try await transcribeWindow(samples, fromMs: doneMs, toMs: endMs, track: track, of: meeting)
+            let window = doneMs..<endMs
+            try await transcribeWindow(samples, window: window, track: track, of: meeting, kind: .postMeeting)
             doneMs = endMs
         }
     }
@@ -253,15 +260,17 @@ public actor MeetingProcessor {
     /// Transcribes one window and saves its segments together with the track's progress mark.
     private func transcribeWindow(
         _ samples: [Float],
-        fromMs: Int,
-        toMs: Int,
+        window: Range<Int>,
         track: AudioTrack,
-        of meeting: Meeting
+        of meeting: Meeting,
+        kind: JobKind
     ) async throws {
         let isMic = track == .mic
         let speaker = isMic ? TranscriptSegment.you : TranscriptSegment.others
-        let raw = try await transcriber.transcribe(samples: samples, options: options())
-        let shiftMs = fromMs + (isMic ? meeting.micOffsetMs : meeting.systemOffsetMs)
+        let raw = try await jobs.runQueued(kind) { [transcriber, options] in
+            try await transcriber.transcribe(samples: samples, options: options())
+        }
+        let shiftMs = window.lowerBound + (isMic ? meeting.micOffsetMs : meeting.systemOffsetMs)
         let segments = filter.filter(raw).map { segment in
             TranscriptSegment(
                 speaker: speaker,
@@ -270,6 +279,6 @@ public actor MeetingProcessor {
                 text: segment.text
             )
         }
-        try transcripts.append(segments, meetingID: meeting.id, track: track, doneMs: toMs)
+        try transcripts.append(segments, meetingID: meeting.id, track: track, doneMs: window.upperBound)
     }
 }

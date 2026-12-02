@@ -107,6 +107,18 @@ public actor ModelHost: Transcriber {
         }
     }
 
+    /// Frees the model to make room for the LLM. It loads again on the next use.
+    public func unload() {
+        guard loadTask != nil else {
+            return
+        }
+        if inFlight == 0 {
+            unloadNow()
+        } else {
+            unloadWhenIdle = true
+        }
+    }
+
     /// Calls `handleMemoryPressure` on system warnings. Keep the returned source alive.
     public nonisolated func monitorMemoryPressure() -> DispatchSourceMemoryPressure {
         let pressure = DispatchSource.makeMemoryPressureSource(eventMask: [.warning, .critical], queue: .main)
