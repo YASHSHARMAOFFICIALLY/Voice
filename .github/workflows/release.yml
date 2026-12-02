@@ -83,6 +83,7 @@ jobs:
           VOICE_CHECKOUT_URL: ${{ vars.VOICE_CHECKOUT_URL }}
         run: |
           # "//" starts a comment in xcconfig files, so URLs are written as https:/$()/host.
+          # shellcheck disable=SC2016  # the $() is literal xcconfig syntax
           escape() { printf '%s' "$1" | sed 's#//#/$()/#g'; }
           {
             echo "DEVELOPMENT_TEAM = $DEVELOPMENT_TEAM"
