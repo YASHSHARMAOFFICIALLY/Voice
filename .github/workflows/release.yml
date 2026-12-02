@@ -17,11 +17,16 @@ jobs:
   release:
     runs-on: macos-26
     timeout-minutes: 90
-    env:
-      KEYCHAIN_PATH: ${{ runner.temp }}/release.keychain-db
-      NOTARY_KEY: ${{ runner.temp }}/AuthKey.p8
-      SPARKLE_KEY_FILE: ${{ runner.temp }}/sparkle_private_key
     steps:
+      # The runner context is not available in a job-level env, so the paths are set here.
+      - name: Set the temporary file paths
+        run: |
+          {
+            echo "KEYCHAIN_PATH=$RUNNER_TEMP/release.keychain-db"
+            echo "NOTARY_KEY=$RUNNER_TEMP/AuthKey.p8"
+            echo "SPARKLE_KEY_FILE=$RUNNER_TEMP/sparkle_private_key"
+          } >> "$GITHUB_ENV"
+
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
