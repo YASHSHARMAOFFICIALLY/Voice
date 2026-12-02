@@ -1,0 +1,20 @@
+# macOS
+.DS_Store
+
+# Xcode
+*.xcodeproj
+*.xcworkspace
+xcuserdata/
+DerivedData/
+*.xcuserstate
+*.xcresult
+
+# Build output
+build/
+dist/
+.build/
+.swiftpm/
+
+# Secrets
+*.p12
+.env
