@@ -369,9 +369,10 @@ Each task uses this format: **ID Title.** Description. *Files:* the files it lik
   - *Files:* `App/Meeting/MeetingController.swift`, `App/MenuBar/MenuBarView.swift`
   - *Done when:* (manual) start, talk for 30 s, stop, and the meeting row reaches `ready` with segments in the DB (check with `sqlite3`).
   > Manual check pending in docs/MANUAL_QA.md
-- [ ] **M4.2 Live notes panel.** A floating window that does not take over the screen. It has a title field, a plain-text editor for rough notes (autosaved to `userNotes` with a 1 s debounce), elapsed time, and two level meters, mic and system, so the user can see both are being captured. Opening it is optional and toggled from the menu.
+- [x] **M4.2 Live notes panel.** A floating window that does not take over the screen. It has a title field, a plain-text editor for rough notes (autosaved to `userNotes` with a 1 s debounce), elapsed time, and two level meters, mic and system, so the user can see both are being captured. Opening it is optional and toggled from the menu.
   - *Files:* `App/Meeting/LiveNotesPanel.swift`, `App/Meeting/LevelMetersView.swift`
   - *Done when:* (manual) typed notes survive force-quitting the app mid-meeting, and the meters move when speaking and when audio plays.
+  > Manual check pending in docs/MANUAL_QA.md
 - [ ] **M4.3 MicUsageMonitor.** Use the CoreAudio `kAudioHardwarePropertyProcessObjectList` property. For each process with `kAudioProcessPropertyIsRunningInput`, read `kAudioProcessPropertyBundleID`. Report the set of bundle IDs using input, excluding this app. Fall back to `kAudioDevicePropertyDeviceIsRunningSomewhere` on the default input together with the frontmost app on macOS versions where the process list is unavailable. Use property listeners rather than polling where possible, or poll every 2 s.
   - *Files:* `VoiceCore/Detection/MicUsageMonitor.swift`
   - *Done when:* (manual) joining a Zoom test call, at zoom.us/test, logs `us.zoom.xos` within 3 s, and leaving the call clears it.

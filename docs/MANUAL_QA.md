@@ -139,3 +139,18 @@ Needs microphone permission and a downloaded speech model (finish onboarding fir
 4. Without a downloaded model: stop a recording. Expected: the menu shows "Download the speech model to
    transcribe this meeting.", the row stays `transcribing`, and it becomes `ready` on the next launch
    after the model is downloaded.
+
+## M4.2 Live notes panel
+
+1. Start a recording, then choose "Show Live Notes" in the menu. Expected: a small floating window appears
+   near the top right, stays above other windows and does not cover the screen.
+2. Speak. Expected: the "Mic" meter moves. Play audio in another app. Expected: the "System" meter moves.
+   Without screen-recording permission the panel says "System audio is not being recorded".
+3. Change the title and type a few lines of notes. Wait 2 s, then force-quit: `killall -9 Voice`.
+4. Check the row:
+   ```sh
+   sqlite3 ~/Library/Application\ Support/Voice/voice.sqlite \
+     "select title, userNotes from meetings order by createdAt desc limit 1;"
+   ```
+   Expected: the title and notes you typed.
+5. "Hide Live Notes" and the window's close button both hide the panel; the recording continues.

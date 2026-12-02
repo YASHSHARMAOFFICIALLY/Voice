@@ -17,10 +17,28 @@ final class MeetingController: ObservableObject {
     @Published private(set) var meeting: Meeting?
     @Published private(set) var elapsed: TimeInterval = 0
     @Published private(set) var lastError: String?
+    @Published private(set) var levels = RecordingLevels()
+    @Published private(set) var hasSystemTrack = false
+    /// The live notes panel edits these; changes are saved one second after the last keystroke.
+    @Published var title = "" {
+        didSet { scheduleSave(oldValue != title) }
+    }
+    @Published var notes = "" {
+        didSet { scheduleSave(oldValue != notes) }
+    }
+    /// The level meters are only refreshed while something is showing them.
+    var isMeteringLevels = false {
+        didSet { updateLevelTimer() }
+    }
+
+    static let autosaveDelay: Duration = .seconds(1)
 
     private let services: AppServices
     private var session: RecordingSession?
     private var timer: Timer?
+    private var levelTimer: Timer?
+    private var saveTask: Task<Void, Never>?
+    private var isLoadingFields = false
     private var processingCount = 0
     private var isChangingState = false
 
@@ -74,8 +92,14 @@ final class MeetingController: ObservableObject {
                 )
                 self.session = session
                 self.meeting = meeting
+                isLoadingFields = true
+                title = meeting.title
+                notes = ""
+                isLoadingFields = false
+                hasSystemTrack = session.hasSystemTrack
                 elapsed = 0
                 state = .recording
+                updateLevelTimer()
                 startTimer(from: meeting.startedAt)
                 Log.app.notice("Recording started, system track: \(meeting.systemPath != nil)")
             } catch {
@@ -92,6 +116,7 @@ final class MeetingController: ObservableObject {
         isChangingState = true
         timer?.invalidate()
         timer = nil
+        saveFieldsNow()
         Task {
             defer { isChangingState = false }
             do {
@@ -105,6 +130,8 @@ final class MeetingController: ObservableObject {
             }
             self.session = nil
             meeting = nil
+            levels = RecordingLevels()
+            updateLevelTimer()
             state = processingCount > 0 ? .processing : .idle
         }
     }
@@ -126,6 +153,60 @@ final class MeetingController: ObservableObject {
             if processingCount == 0, state == .processing {
                 state = .idle
             }
+        }
+    }
+
+    private func scheduleSave(_ changed: Bool) {
+        guard changed, !isLoadingFields, isRecording else {
+            return
+        }
+        saveTask?.cancel()
+        saveTask = Task { [weak self] in
+            try? await Task.sleep(for: Self.autosaveDelay)
+            guard !Task.isCancelled else {
+                return
+            }
+            self?.saveFieldsNow()
+        }
+    }
+
+    /// Writes the title and rough notes to the meeting row.
+    private func saveFieldsNow() {
+        saveTask?.cancel()
+        saveTask = nil
+        guard let meetingID = meeting?.id else {
+            return
+        }
+        let fallback = meeting?.title ?? ""
+        let trimmed = title.trimmingCharacters(in: .whitespacesAndNewlines)
+        let newTitle = trimmed.isEmpty ? fallback : trimmed
+        let newNotes = notes
+        do {
+            try services.meetings?.update(meetingID) { meeting in
+                meeting.title = newTitle
+                meeting.userNotes = newNotes
+            }
+        } catch {
+            Log.storage.error("Saving notes failed: \(error.localizedDescription, privacy: .public)")
+        }
+    }
+
+    private func updateLevelTimer() {
+        let wanted = isRecording && isMeteringLevels
+        if wanted, levelTimer == nil {
+            let timer = Timer(timeInterval: 0.1, repeats: true) { [weak self] _ in
+                Task { @MainActor in
+                    guard let self, let session = self.session else {
+                        return
+                    }
+                    self.levels = session.levels
+                }
+            }
+            RunLoop.main.add(timer, forMode: .common)
+            levelTimer = timer
+        } else if !wanted {
+            levelTimer?.invalidate()
+            levelTimer = nil
         }
     }
 

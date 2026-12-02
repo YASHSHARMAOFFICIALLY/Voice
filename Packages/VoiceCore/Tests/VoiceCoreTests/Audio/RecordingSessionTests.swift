@@ -78,6 +78,9 @@ final class RecordingSessionTests: XCTestCase {
         let session = makeSession(mic: mic, system: system, granted: true)
 
         let started = try await session.start(meetingID: "m1", title: "Standup", sourceApp: "us.zoom.xos")
+        XCTAssertTrue(session.hasSystemTrack)
+        XCTAssertEqual(session.levels.mic, 0.3535, accuracy: 0.01)
+        XCTAssertEqual(session.levels.system, 0.3535, accuracy: 0.01)
         XCTAssertEqual(started.status, .recording)
         XCTAssertEqual(started.micPath, "Recordings/m1/mic.caf")
         XCTAssertEqual(started.systemPath, "Recordings/m1/system.caf")

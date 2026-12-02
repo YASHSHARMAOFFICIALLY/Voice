@@ -4,6 +4,7 @@ import VoiceCore
 struct MenuBarView: View {
     @ObservedObject var onboarding: OnboardingModel
     @ObservedObject var meeting: MeetingController
+    @ObservedObject private var notesPanel = LiveNotesPanel.shared
     @Environment(\.openWindow) private var openWindow
 
     var body: some View {
@@ -41,6 +42,9 @@ struct MenuBarView: View {
             Text("Recording \(meeting.elapsedText)" + (meeting.sourceApp.map { " · \($0)" } ?? ""))
             Button("Stop Recording") {
                 meeting.stop()
+            }
+            Button(notesPanel.isVisible ? "Hide Live Notes" : "Show Live Notes") {
+                notesPanel.toggle(meeting: meeting)
             }
         case .processing:
             Text("Transcribing…")

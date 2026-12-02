@@ -21,6 +21,8 @@ public final class RecordingSession: @unchecked Sendable {
     private var meetingID: String?
     private var micWriter: AudioFileWriter?
     private var systemWriter: AudioFileWriter?
+    private var micTap: LevelTap?
+    private var systemTap: LevelTap?
 
     /// Pass `system: nil`, or return false from `screenRecordingGranted`, to record the mic only.
     public init(
@@ -43,6 +45,16 @@ public final class RecordingSession: @unchecked Sendable {
         meetingID != nil
     }
 
+    /// Current input levels for the level meters. Both are 0 when not recording.
+    public var levels: RecordingLevels {
+        RecordingLevels(mic: micTap?.level ?? 0, system: systemTap?.level ?? 0)
+    }
+
+    /// False when only the microphone is being recorded.
+    public var hasSystemTrack: Bool {
+        systemWriter != nil
+    }
+
     @discardableResult
     public func start(meetingID: String, title: String, sourceApp: String? = nil) async throws -> Meeting {
         guard self.meetingID == nil else {
@@ -51,8 +63,10 @@ public final class RecordingSession: @unchecked Sendable {
         let folder = try paths.ensure(paths.recordingsDir(meetingID))
         let micURL = folder.appendingPathComponent(Self.micFileName)
         let micWriter = try AudioFileWriter(url: micURL)
-        try await mic.start(sink: micWriter)
+        let micTap = LevelTap(next: micWriter)
+        try await mic.start(sink: micTap)
         self.micWriter = micWriter
+        self.micTap = micTap
 
         let systemURL = folder.appendingPathComponent(Self.systemFileName)
         let systemStarted = await startSystemCapture(to: systemURL)
@@ -95,6 +109,8 @@ public final class RecordingSession: @unchecked Sendable {
         self.meetingID = nil
         micWriter = nil
         systemWriter = nil
+        micTap = nil
+        systemTap = nil
         guard let meeting = try store.fetch(meetingID) else {
             throw MeetingStoreError.notFound(meetingID)
         }
@@ -123,8 +139,10 @@ public final class RecordingSession: @unchecked Sendable {
         }
         do {
             let writer = try AudioFileWriter(url: url)
-            try await system.start(sink: writer)
+            let tap = LevelTap(next: writer)
+            try await system.start(sink: tap)
             systemWriter = writer
+            systemTap = tap
             return true
         } catch {
             Log.audio.error("System audio failed to start: \(error.localizedDescription, privacy: .public)")
