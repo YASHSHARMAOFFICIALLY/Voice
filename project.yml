@@ -41,6 +41,9 @@ targets:
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         LSUIElement: true
+        NSMicrophoneUsageDescription: >-
+          Voice records your microphone to transcribe meetings and dictation. The audio is processed
+          on this Mac and stays on this Mac.
         LSMinimumSystemVersion: $(MACOSX_DEPLOYMENT_TARGET)
     entitlements:
       path: App/Resources/Voice.entitlements

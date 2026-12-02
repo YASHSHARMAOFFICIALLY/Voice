@@ -24,3 +24,12 @@ Result: _pending_
    or disabled entry.
 
 Result: _pending_
+
+## M1.2 Usage strings
+
+1. Run `tccutil reset Microphone com.example.voice`, launch the app and trigger the microphone request
+   (onboarding → Microphone → Grant).
+2. Expect the system dialog to show: "Voice records your microphone to transcribe meetings and dictation.
+   The audio is processed on this Mac and stays on this Mac."
+
+Result: _pending_

@@ -276,9 +276,10 @@ Each task uses this format: **ID Title.** Description. *Files:* the files it lik
   - *Files:* `VoiceCore/Permissions/PermissionsService.swift`, `Tests/.../PermissionsServiceTests.swift`
   - *Done when:* tests cover the status mapping with a fake probe, and a debug print of all three statuses in the app matches System Settings (manual).
   > Manual check pending in docs/MANUAL_QA.md
-- [ ] **M1.2 Usage strings.** Add `NSMicrophoneUsageDescription`. It must say plainly that audio stays on the Mac.
+- [x] **M1.2 Usage strings.** Add `NSMicrophoneUsageDescription`. It must say plainly that audio stays on the Mac.
   - *Files:* `App/Resources/Info.plist`, `project.yml`
   - *Done when:* the built app's Info.plist contains the key (`plutil -p`) and the first mic request shows that text (manual).
+  > Manual check pending in docs/MANUAL_QA.md
 - [ ] **M1.3 Onboarding state machine.** Add a pure `OnboardingFlow` with these steps: welcome, microphone (required), screenRecording (needed for meetings, skippable), accessibility (needed for dictation, skippable), models (added in M3.2), done. `next(statuses:)` skips steps that are already granted.
   - *Files:* `VoiceCore/Permissions/OnboardingFlow.swift`, tests
   - *Done when:* tests cover all granted, none granted, skip paths and the done state.
