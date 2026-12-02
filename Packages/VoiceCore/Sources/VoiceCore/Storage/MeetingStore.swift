@@ -122,6 +122,59 @@ public struct MeetingStore: Sendable {
         }
     }
 
+    // MARK: Speaker names
+
+    /// Display names by transcript speaker label for one meeting, e.g. `["Others": "Priya"]`.
+    public func speakerNames(meetingID: String) throws -> [String: String] {
+        try writer.read { db in
+            let rows = try Row.fetchAll(
+                db,
+                sql: "SELECT speaker, displayName FROM speakerNames WHERE meetingId = ?",
+                arguments: [meetingID]
+            )
+            return Dictionary(uniqueKeysWithValues: rows.map { ($0["speaker"], $0["displayName"]) })
+        }
+    }
+
+    /// Renames a speaker in one meeting. An empty name, or the label itself, removes the rename.
+    public func setSpeakerName(_ name: String, for speaker: String, meetingID: String) throws {
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        try writer.write { db in
+            if trimmed.isEmpty || trimmed == speaker {
+                try db.execute(
+                    sql: "DELETE FROM speakerNames WHERE meetingId = ? AND speaker = ?",
+                    arguments: [meetingID, speaker]
+                )
+            } else {
+                try db.execute(
+                    sql: """
+                        INSERT INTO speakerNames (meetingId, speaker, displayName) VALUES (?, ?, ?)
+                        ON CONFLICT (meetingId, speaker) DO UPDATE SET displayName = excluded.displayName
+                        """,
+                    arguments: [meetingID, speaker, trimmed]
+                )
+            }
+        }
+    }
+
+    // MARK: Delete
+
+    /// Deletes a meeting: its rows first (segments, action items and speaker names cascade), then,
+    /// only once that transaction has committed, its recording folder. A failure to remove the
+    /// folder is reported but leaves no rows pointing at missing files.
+    public func delete(_ id: String, paths: AppPaths) throws {
+        let deleted = try writer.write { db in
+            try Meeting.deleteOne(db, key: id)
+        }
+        guard deleted else {
+            throw MeetingStoreError.notFound(id)
+        }
+        let folder = paths.recordingsDir(id)
+        if FileManager.default.fileExists(atPath: folder.path) {
+            try FileManager.default.removeItem(at: folder)
+        }
+    }
+
     /// Calls `onChange` on the main queue with every meeting, newest first: once right away and
     /// again after each change. Observation stops when the returned value is released.
     public func observeList(

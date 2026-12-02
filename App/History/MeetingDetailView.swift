@@ -35,7 +35,14 @@ struct MeetingDetailView: View {
             case .notes:
                 NotesTab(meeting: meeting, model: model)
             case .transcript:
-                TranscriptTab(segments: model.segments, scrollToMs: scrollToMs, playback: playback)
+                TranscriptTab(
+                    segments: model.segments,
+                    scrollToMs: scrollToMs,
+                    playback: playback,
+                    names: model.speakerNames
+                ) {
+                    model.renameSpeaker($0, to: $1, in: meeting)
+                }
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)

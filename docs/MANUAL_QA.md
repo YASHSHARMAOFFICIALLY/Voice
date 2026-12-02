@@ -289,3 +289,15 @@ Result: _pending_
 4. Click "Show audio in Finder". Expected: Finder opens with the meeting's audio files selected.
 
 Result: _pending_
+
+## M6.8 Rename speakers and delete meetings
+
+1. On the Transcript tab click a speaker name ("Others" or "Speaker 1"), type a real name and confirm.
+   Expected: every row of that speaker shows the new name, and "Copy transcript" and "Export .md…" use it.
+2. Rename it to an empty name. Expected: the original label returns.
+3. Right-click a meeting in the sidebar and choose "Delete…". Expected: a confirmation appears; Cancel
+   keeps the meeting.
+4. Confirm the delete. Expected: the meeting leaves the list, a search no longer finds it, and its folder
+   under `~/Library/Application Support/Voice/Recordings/` is gone.
+
+Result: _pending_

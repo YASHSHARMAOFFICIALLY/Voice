@@ -10,6 +10,7 @@ final class MeetingDetailModel: ObservableObject {
     @Published private(set) var actionItems: [ActionItemRecord] = []
     @Published private(set) var segments: [TranscriptSegment] = []
     @Published private(set) var noteLines: [NoteDiff.Line] = []
+    @Published private(set) var speakerNames: [String: String] = [:]
     @Published private(set) var isGenerating = false
     @Published var message: String?
 
@@ -30,6 +31,7 @@ final class MeetingDetailModel: ObservableObject {
         notes = try? notesStore.notes(meetingID: meeting.id)
         actionItems = (try? notesStore.actionItems(meetingID: meeting.id)) ?? []
         segments = (try? TranscriptStore(database: database).segments(meetingID: meeting.id)) ?? []
+        speakerNames = (try? services.meetings?.speakerNames(meetingID: meeting.id)) ?? [:]
         let shown = meeting.enhancedNotes ?? meeting.userNotes
         noteLines = NoteDiff.mark(output: shown, userNotes: meeting.userNotes)
             .filter { !$0.text.trimmingCharacters(in: .whitespaces).isEmpty }
@@ -53,6 +55,19 @@ final class MeetingDetailModel: ObservableObject {
         }
     }
 
+    /// Renames a speaker everywhere in this meeting: transcript rows, copies and exports.
+    func renameSpeaker(_ speaker: String, to name: String, in meeting: Meeting) {
+        guard let store = services.meetings else {
+            return
+        }
+        try? store.setSpeakerName(name, for: speaker, meetingID: meeting.id)
+        speakerNames = (try? store.speakerNames(meetingID: meeting.id)) ?? [:]
+    }
+
+    func displayName(_ speaker: String) -> String {
+        speakerNames[speaker] ?? speaker
+    }
+
     // MARK: Export
 
     func markdown(for meeting: Meeting, includeTranscript: Bool) -> String {
@@ -61,6 +76,7 @@ final class MeetingDetailModel: ObservableObject {
             notes: notes,
             actionItems: actionItems,
             segments: segments,
+            speakerNames: speakerNames,
             includeTranscript: includeTranscript
         )
     }
@@ -70,7 +86,7 @@ final class MeetingDetailModel: ObservableObject {
     }
 
     func copyTranscript() {
-        copy(MarkdownExporter.transcript(segments) ?? "")
+        copy(MarkdownExporter.transcript(segments, speakerNames: speakerNames) ?? "")
     }
 
     private func copy(_ text: String) {

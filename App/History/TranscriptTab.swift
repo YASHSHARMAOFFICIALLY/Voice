@@ -7,6 +7,10 @@ struct TranscriptTab: View {
     let segments: [TranscriptSegment]
     var scrollToMs: Int?
     @ObservedObject var playback: PlaybackController
+    var names: [String: String] = [:]
+    var rename: (String, String) -> Void = { _, _ in }
+    @State private var renaming: String?
+    @State private var newName = ""
 
     var body: some View {
         if segments.isEmpty {
@@ -26,7 +30,12 @@ struct TranscriptTab: View {
                             TranscriptRow(
                                 segment: segment,
                                 color: Self.color(for: segment.speaker, in: speakers),
+                                name: names[segment.speaker] ?? segment.speaker,
                                 isHit: index == hitIndex,
+                                rename: {
+                                    newName = names[segment.speaker] ?? ""
+                                    renaming = segment.speaker
+                                },
                                 play: playback.hasAudio ? { playback.play(fromMs: segment.startMs) } : nil
                             )
                             .id(index)
@@ -37,6 +46,20 @@ struct TranscriptTab: View {
                 .onAppear { scrollToHit(proxy) }
                 .onChange(of: segments.count) { scrollToHit(proxy) }
             }
+            }
+            .alert(
+                "Rename “\(renaming ?? "")”",
+                isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })
+            ) {
+                TextField("Name", text: $newName)
+                Button("Rename") {
+                    if let renaming {
+                        rename(renaming, newName)
+                    }
+                }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text("The name is used for this speaker everywhere in this meeting, including exports.")
             }
         }
     }
@@ -74,7 +97,9 @@ struct TranscriptTab: View {
 struct TranscriptRow: View {
     let segment: TranscriptSegment
     let color: Color
+    var name: String?
     var isHit = false
+    var rename: () -> Void = {}
     var play: (() -> Void)?
 
     var body: some View {
@@ -89,9 +114,11 @@ struct TranscriptRow: View {
             .frame(width: 52, alignment: .trailing)
             .help(play == nil ? "No audio for this meeting" : "Play from here")
             VStack(alignment: .leading, spacing: 2) {
-                Text(segment.speaker)
+                Button(name ?? segment.speaker, action: rename)
+                    .buttonStyle(.plain)
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(color)
+                    .help("Rename this speaker")
                 Text(segment.text)
                     .textSelection(.enabled)
             }

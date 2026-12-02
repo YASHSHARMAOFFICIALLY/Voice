@@ -49,6 +49,15 @@ public struct AppDatabase: Sendable {
         migrator.registerMigration("v4") { db in
             try createSearch(db)
         }
+        // v5 (dictations) is added with the voice keyboard; migrations run in registration order.
+        migrator.registerMigration("v6") { db in
+            try db.create(table: "speakerNames") { table in
+                table.column("meetingId", .text).notNull().references("meetings", onDelete: .cascade)
+                table.column("speaker", .text).notNull()
+                table.column("displayName", .text).notNull()
+                table.primaryKey(["meetingId", "speaker"])
+            }
+        }
         return migrator
     }
 

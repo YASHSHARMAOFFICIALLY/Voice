@@ -65,6 +65,27 @@ final class HistoryViewModel: ObservableObject {
         observation = nil
     }
 
+    /// A meeting that is still being recorded cannot be deleted.
+    func canDelete(_ meeting: Meeting) -> Bool {
+        meeting.status != .recording
+    }
+
+    /// Removes the meeting's rows, then its recording folder. Call after the user confirmed.
+    func delete(_ meeting: Meeting) {
+        guard canDelete(meeting), let store = services.meetings else {
+            return
+        }
+        do {
+            try store.delete(meeting.id, paths: services.paths)
+        } catch {
+            Log.storage.error("Delete failed: \(error.localizedDescription, privacy: .public)")
+        }
+        if selection == meeting.id {
+            selection = nil
+        }
+        runSearch()
+    }
+
     /// Sends a failed meeting through the pipeline again.
     func retry(_ meeting: Meeting) {
         guard let store = services.meetings, (try? store.retry(meeting.id)) == true else {

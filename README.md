@@ -100,7 +100,9 @@ The main window lists every meeting under Today, Yesterday, Previous 7 days and 
 while a meeting is processed. The detail pane shows the notes (lines added by AI are grey), the summary,
 decisions, checkable action items and the transcript. Titles, notes and transcripts are indexed with
 SQLite FTS5 (`SearchService`); a search matches word prefixes and ignores case and accents.
-Clicking a transcript timestamp plays both tracks from that moment.
+Clicking a transcript timestamp plays both tracks from that moment. Clicking a speaker name renames
+that speaker for the whole meeting, exports included. Deleting a meeting removes its rows and then its
+recording folder.
 
 `MarkdownExporter` writes a meeting as Markdown: YAML front matter (title, date, duration, source app),
 then Notes, Summary, Decisions, Action items (`- [ ]`) and, optionally, the transcript. Empty sections
@@ -119,3 +121,4 @@ real calls, hardware) are listed in [docs/MANUAL_QA.md](docs/MANUAL_QA.md).
 | M3 On-device transcription | done (M3.2 and M3.10 manual checks pending) |
 | M4 Live meeting mode | done (manual checks pending) |
 | M5 Notes | done (M5.2 and M5.3 manual checks pending) |
+| M6 History, search, export | done (manual checks pending) |

@@ -4,6 +4,7 @@ import VoiceCore
 /// The history sidebar: meetings grouped into Today, Yesterday, Previous 7 days and Earlier.
 struct MeetingListView: View {
     @ObservedObject var model: HistoryViewModel
+    @State private var pendingDelete: Meeting?
 
     var body: some View {
         List(selection: $model.selection) {
@@ -12,6 +13,7 @@ struct MeetingListView: View {
                     if let meeting = model.meeting(result.meetingID) {
                         SearchResultRow(meeting: meeting, result: result)
                             .tag(meeting.id)
+                            .contextMenu { deleteButton(meeting) }
                     }
                 }
             } else {
@@ -22,12 +24,28 @@ struct MeetingListView: View {
                                 model.retry(meeting)
                             }
                             .tag(meeting.id)
+                            .contextMenu { deleteButton(meeting) }
                         }
                     }
                 }
             }
         }
         .searchable(text: $model.query, placement: .sidebar, prompt: "Search meetings")
+        .onDeleteCommand {
+            pendingDelete = model.selectedMeeting
+        }
+        .confirmationDialog(
+            "Delete “\(pendingDelete?.title ?? "")”?",
+            isPresented: Binding(get: { pendingDelete != nil }, set: { if !$0 { pendingDelete = nil } }),
+            presenting: pendingDelete
+        ) { meeting in
+            Button("Delete", role: .destructive) {
+                model.delete(meeting)
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: { _ in
+            Text("The notes, transcript and audio are removed from this Mac. This cannot be undone.")
+        }
         .overlay {
             if let results = model.results, results.isEmpty {
                 Text("No meetings match.")
@@ -37,6 +55,15 @@ struct MeetingListView: View {
                     .foregroundStyle(.secondary)
             }
         }
+    }
+}
+
+extension MeetingListView {
+    private func deleteButton(_ meeting: Meeting) -> some View {
+        Button("Delete…", role: .destructive) {
+            pendingDelete = meeting
+        }
+        .disabled(!model.canDelete(meeting))
     }
 }
 
