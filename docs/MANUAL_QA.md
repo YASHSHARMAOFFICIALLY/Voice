@@ -65,3 +65,10 @@ Covered by the M2.7 check below: the 10 s debug recording's `mic.caf` must be pl
 your voice.
 
 Result: _pending_
+
+## M2.4 SystemAudioCapture
+
+Covered by the M2.7 check below: with Screen Recording granted and a YouTube video playing, the 10 s
+debug recording's `system.caf` must contain the video's audio.
+
+Result: _pending_

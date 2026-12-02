@@ -304,10 +304,11 @@ Each task uses this format: **ID Title.** Description. *Files:* the files it lik
   - *Files:* `VoiceCore/Audio/MicCapture.swift`, `VoiceCore/Audio/LevelMeter.swift`, `LevelMeter` tests
   - *Done when:* LevelMeter tests pass (silence gives about 0, a full-scale sine gives about 0.707) and a 10 s debug recording is playable (manual, via M2.6).
   > Manual check pending in docs/MANUAL_QA.md
-- [ ] **M2.4 SystemAudioCapture.** Use an `SCStream` on the main display:
+- [x] **M2.4 SystemAudioCapture.** Use an `SCStream` on the main display:
   - `capturesAudio = true` and `excludesCurrentProcessAudio = true`
   - minimal video (2×2, `minimumFrameInterval` of 1 s, no video output added)
   - sample rate 48000, mono
+  > Manual check pending in docs/MANUAL_QA.md
 
   Convert each audio `CMSampleBuffer` to an `AVAudioPCMBuffer` and pass it to the writer. Record the host time of the first sample. Report stream errors, including permission revoked, through a callback.
   - *Files:* `VoiceCore/Audio/SystemAudioCapture.swift`, `VoiceCore/Audio/SampleBufferConversion.swift`, conversion test
