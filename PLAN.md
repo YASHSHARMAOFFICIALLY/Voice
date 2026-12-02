@@ -483,7 +483,7 @@ Each task uses this format: **ID Title.** Description. *Files:* the files it lik
 - [x] **M7.5 HUD.** A non-activating `NSPanel` at the bottom centre of the screen with the mouse. It shows a live waveform from LevelMeter, a state label (Listening / Transcribing / error message) and the current mode. It never takes focus and fades out 150 ms after inserting. An optional start/stop sound uses `NSSound`.
   - *Files:* `App/Dictation/DictationHUD.swift`
   - *Done when:* (manual) the text cursor in the target app stays focused throughout, and the HUD appears on the correct screen with two displays.
-- [ ] **M7.6 TextCleaner.** Rules, applied in this order:
+- [x] **M7.6 TextCleaner.** Rules, applied in this order:
   1. Collapse whitespace.
   2. Remove standalone fillers (`um, uh, erm, er, ah, hmm`).
   3. Collapse immediate word repeats ("I I think").
