@@ -220,7 +220,7 @@ Each task uses this format: **ID Title.** Description. *Files:* the files it lik
 - [x] **M0.1 Initialize git repo.** Run `git init`. Add a `.gitignore` covering Xcode, `*.xcodeproj`, `build/`, `dist/`, `.DS_Store`, `DerivedData`, `*.p12` and `.env`. Add a `.editorconfig` with 4 spaces for Swift.
   - *Files:* `.gitignore`, `.editorconfig`
   - *Done when:* `git status` is clean after the first commit and `Voice.xcodeproj` would be ignored.
-- [ ] **M0.2 XcodeGen project and build script.** Create `project.yml` with an app target `Voice` with these settings:
+- [x] **M0.2 XcodeGen project and build script.** Create `project.yml` with an app target `Voice` with these settings:
   - macOS 14.0 deployment, arm64 first, `LSUIElement=YES`
   - hardened runtime on, sandbox off
   - entitlement `com.apple.security.device.audio-input`
