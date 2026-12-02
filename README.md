@@ -38,6 +38,7 @@ The app appears as a waveform icon in the menu bar; it has no Dock icon until yo
 | `scripts/build.sh` | Builds the Debug app with `xcodebuild` |
 | `scripts/test.sh` | Runs the VoiceCore unit tests (`swift test`); no network or models needed |
 | `scripts/lint.sh` | Runs `swiftlint --strict` |
+| `scripts/make-fixtures.sh` | Regenerates the `say`-based test audio fixtures (`--force` to overwrite) |
 
 `Voice.xcodeproj` is generated and git-ignored. Never edit it by hand: change `project.yml`, then rerun
 `bootstrap.sh`. Rerun it too after adding or removing files under `App/`.
@@ -66,4 +67,5 @@ real calls, hardware) are listed in [docs/MANUAL_QA.md](docs/MANUAL_QA.md).
 
 | Milestone | State |
 |---|---|
-| M0 Project setup | in progress |
+| M0 Project setup | done (M0.5 manual check pending) |
+| M1 Permissions and onboarding | in progress |

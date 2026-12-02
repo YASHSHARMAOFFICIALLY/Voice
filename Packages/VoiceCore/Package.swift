@@ -14,7 +14,8 @@ let package = Package(
         ),
         .testTarget(
             name: "VoiceCoreTests",
-            dependencies: ["VoiceCore"]
+            dependencies: ["VoiceCore"],
+            resources: [.copy("Fixtures")]
         )
     ],
     swiftLanguageVersions: [.v5]
