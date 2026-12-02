@@ -72,3 +72,17 @@ Covered by the M2.7 check below: with Screen Recording granted and a YouTube vid
 debug recording's `system.caf` must contain the video's audio.
 
 Result: _pending_
+
+## M2.7 Debug "Record 10 s test"
+
+Needs a Debug build with Microphone and Screen Recording granted.
+
+1. Play a YouTube video through the speakers or headphones.
+2. Choose Debug → "Record 10 s test" from the menu bar and speak for the 10 seconds.
+3. Finder reveals `~/Library/Application Support/Voice/Recordings/<uuid>/`. Expect `mic.caf` and
+   `system.caf`.
+4. Open both in QuickTime. Expect `mic.caf` to contain your voice, `system.caf` to contain the video
+   audio, and each to last 10 s ± 0.3 s (`afinfo <file>` shows the exact duration).
+5. Revoke Screen Recording and repeat. Expect only `mic.caf`.
+
+Result: _pending_

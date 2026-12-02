@@ -319,9 +319,10 @@ Each task uses this format: **ID Title.** Description. *Files:* the files it lik
 - [x] **M2.6 RecordingSession.** `start(meetingID)` creates the folder and DB row, then starts the mic and system capture. If screen recording is not granted, it records the mic only and sets `systemPath = nil`. `stop()` closes the writers, computes `micOffsetMs` and `systemOffsetMs` relative to the earlier first sample, and sets `endedAt`.
   - *Files:* `VoiceCore/Audio/RecordingSession.swift`, tests with fake capture sources
   - *Done when:* tests prove that the offsets are computed from fake host times, and that the mic-only path stores a nil `systemPath`.
-- [ ] **M2.7 Debug "Record 10 s test".** Add a DEBUG-only menu item. It runs a `RecordingSession` for 10 s, then reveals the folder in Finder.
+- [x] **M2.7 Debug "Record 10 s test".** Add a DEBUG-only menu item. It runs a `RecordingSession` for 10 s, then reveals the folder in Finder.
   - *Files:* `App/Debug/DebugMenu.swift`
   - *Done when:* (manual) while a YouTube video plays and the user speaks, `mic.caf` contains the voice and `system.caf` contains the video audio. Both play in QuickTime and last 10 s ± 0.3 s.
+  > Manual check pending in docs/MANUAL_QA.md
 
 ### M3 — On-device transcription of recorded audio
 

@@ -56,10 +56,18 @@ scripts/                 bootstrap, build, test, lint
 App/                     app target: SwiftUI, AppKit glue, system integration
   MenuBar/ History/      menu bar extra, main window
   Onboarding/            permissions walkthrough
+  Debug/                 DEBUG-only menu items
   Resources/             Info.plist, entitlements
 Packages/VoiceCore/      Swift package with all unit-testable logic and its tests
+  Sources/VoiceCore/     Support, Permissions, Audio, Storage
+  Tests/VoiceCoreTests/  unit tests + Fixtures/*.wav
 docs/                    MANUAL_QA.md (checks that need a human)
 ```
+
+## Data on disk
+
+Everything is stored under `~/Library/Application Support/Voice/`: `voice.sqlite` and
+`Recordings/<meeting-uuid>/mic.caf` and `system.caf` (16 kHz mono 16-bit PCM).
 
 ## Status
 
@@ -70,4 +78,4 @@ real calls, hardware) are listed in [docs/MANUAL_QA.md](docs/MANUAL_QA.md).
 |---|---|
 | M0 Project setup | done (M0.5 manual check pending) |
 | M1 Permissions and onboarding | done (manual checks pending) |
-| M2 Mic and system audio capture | in progress |
+| M2 Mic and system audio capture | done (manual checks pending) |

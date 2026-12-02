@@ -22,6 +22,9 @@ struct MenuBarView: View {
             Text("Settings…")
         }
         .keyboardShortcut(",")
+        #if DEBUG
+        DebugMenu()
+        #endif
         Divider()
         Button("Quit") {
             NSApplication.shared.terminate(nil)
