@@ -26,6 +26,7 @@ struct RecordingTab: View {
     @AppStorage(SettingsKeys.promptOnCallDetected) private var promptOnCall = true
     @AppStorage(SettingsKeys.autoStopWhenCallEnds) private var autoStop = true
     @AppStorage(SettingsKeys.showConsentReminder) private var consentReminder = true
+    @AppStorage(SettingsKeys.transcribeLiveOnBattery) private var liveOnBattery = true
     @AppStorage(SettingsKeys.inputDeviceUID) private var inputDeviceUID = ""
     @State private var disabledApps = Set(
         UserDefaults.standard.stringArray(forKey: SettingsKeys.disabledCallApps) ?? []
@@ -61,6 +62,12 @@ struct RecordingTab: View {
                 Toggle("Offer to record when a call starts", isOn: $promptOnCall)
                 Toggle("Stop recording when the call ends", isOn: $autoStop)
                 Toggle("Show consent reminder when recording starts", isOn: $consentReminder)
+            }
+            Section("Live transcription") {
+                Toggle("Transcribe live on battery", isOn: $liveOnBattery)
+                Text("In Low Power Mode, or when the Mac is hot, the transcript waits until the end.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
             }
             if promptOnCall {
                 Section("Offer to record calls in") {

@@ -511,3 +511,13 @@ Result: _pending_
 5. "Send crash reports" is off by default (it does nothing until M10.6).
 
 Result: _pending_
+
+## M9.3 Power policy
+
+1. On battery, turn off Settings → Recording → "Transcribe live on battery" and record for 2 minutes.
+   Expected: no live transcript lines; Console shows "Live transcription deferred to save power";
+   the full transcript appears after stopping.
+2. Plug in and record again. Expected: live lines appear about every 30 s.
+3. Turn on Low Power Mode (System Settings → Battery) and record. Expected: deferred, as in step 1.
+
+Result: _pending_

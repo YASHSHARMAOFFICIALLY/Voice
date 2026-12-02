@@ -566,7 +566,7 @@ Each task uses this format: **ID Title.** Description. *Files:* the files it lik
 - [x] **M9.2 JobQueue.** A serial queue for heavy work with priorities: dictation, then live chunk, then post-meeting transcription, then summarization. On Macs with 8 GB of RAM or less, unload Whisper before loading the LLM and unload the LLM right after summarization.
   - *Files:* `VoiceCore/Jobs/JobQueue.swift`, tests
   - *Done when:* tests prove priority ordering, dictation jumping ahead of queued summarization, and the 8 GB rule calling the unload hooks in order.
-- [ ] **M9.3 PowerPolicy.** A pure function from battery or AC, `isLowPowerModeEnabled`, `thermalState` and the user setting "Transcribe live on battery" (default on) to whether to run live chunks now or defer them until the meeting ends. Read the inputs from `IOPSCopyPowerSourcesInfo` and `ProcessInfo`.
+- [x] **M9.3 PowerPolicy.** A pure function from battery or AC, `isLowPowerModeEnabled`, `thermalState` and the user setting "Transcribe live on battery" (default on) to whether to run live chunks now or defer them until the meeting ends. Read the inputs from `IOPSCopyPowerSourcesInfo` and `ProcessInfo`.
   - *Files:* `VoiceCore/Jobs/PowerPolicy.swift`, tests
   - *Done when:* table tests cover every combination, and thermal `.serious` always defers.
 - [ ] **M9.4 Two-hour synthetic meeting test.** `scripts/make-long-fixture.swift` writes 2 h mic and system CAFs by looping the fixtures with silence gaps. An integration test (`VOICE_INTEGRATION=1`) runs MeetingProcessor on them with the `small` model, logs peak `phys_footprint` (from `task_vm_info`) and the wall time, and asserts the segments cover more than 90% of the speech span.

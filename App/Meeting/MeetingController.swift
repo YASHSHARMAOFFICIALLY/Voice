@@ -236,6 +236,10 @@ final class MeetingController: ObservableObject {
             return
         }
         try? session?.saveOffsets()
+        guard PowerPolicy.liveTranscriptionNow() == .runNow else {
+            Log.transcription.notice("Live transcription deferred to save power")
+            return
+        }
         Task.detached(priority: .utility) {
             await processor.transcribeLive(meetingID)
         }

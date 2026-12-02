@@ -55,6 +55,7 @@ public enum SettingsKeys {
     /// CoreAudio device UID. Empty means the system default input.
     public static let inputDeviceUID = "inputDeviceUID"
     public static let showConsentReminder = "showConsentReminder"
+    public static let transcribeLiveOnBattery = "transcribeLiveOnBattery"
 
     // MARK: Privacy
     public static let crashReportsEnabled = "crashReportsEnabled"
@@ -74,6 +75,7 @@ public enum SettingsKeys {
         promptOnCallDetected: true,
         autoStopWhenCallEnds: true,
         showConsentReminder: true,
+        transcribeLiveOnBattery: true,
         dictationHistoryEnabled: true
     ]
 
