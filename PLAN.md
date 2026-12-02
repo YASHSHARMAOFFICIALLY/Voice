@@ -413,7 +413,7 @@ Each task uses this format: **ID Title.** Description. *Files:* the files it lik
   - *Files:* `VoiceCore/Transcription/ModelManager.swift`, `App/Onboarding/ModelDownloadStep.swift`, tests
   - *Done when:* tests cover the default LLM choice by RAM and the downloaded-state detection. (Manual) the step downloads the model and can be skipped.
   > Manual check pending in docs/MANUAL_QA.md
-- [ ] **M5.4 Notes schema and NotesParser.** Add `MeetingNotes: Codable { title, summary: [String], decisions: [String], actionItems: [{text, owner?, due?}] }`. The parser strips code fences, extracts the first balanced `{…}`, decodes, and validates that there are no empty strings and no more than 20 items per list. It returns a typed error carrying the reason, so the caller can retry once with that reason in the prompt.
+- [x] **M5.4 Notes schema and NotesParser.** Add `MeetingNotes: Codable { title, summary: [String], decisions: [String], actionItems: [{text, owner?, due?}] }`. The parser strips code fences, extracts the first balanced `{…}`, decodes, and validates that there are no empty strings and no more than 20 items per list. It returns a typed error carrying the reason, so the caller can retry once with that reason in the prompt.
   - *Files:* `VoiceCore/Notes/MeetingNotes.swift`, `VoiceCore/Notes/NotesParser.swift`, tests
   - *Done when:* tests cover clean JSON, fenced JSON, prose before the JSON, trailing commas rejected with a reason, and missing optional fields.
 - [ ] **M5.5 TranscriptChunker.** Formats segments as `[mm:ss] Speaker: text` and splits them at segment boundaries into chunks of at most `maxTokens`, estimated as characters ÷ 4. The default is 6000 for cloud and 2500 for local models.
