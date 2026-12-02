@@ -526,7 +526,7 @@ Each task uses this format: **ID Title.** Description. *Files:* the files it lik
 - [x] **M8.3 Hotkeys and dictation.** Recorders for `dictate` and `toggleMeetingRecording` (default ⌃⌥R). Choice between modifier-only Right ⌥ and the combo, hold vs toggle mode, and the default rewrite mode.
   - *Files:* `App/Settings/DictationTab.swift`, `App/Dictation/DictationHotkeys.swift`
   - *Done when:* (manual) changing a hotkey takes effect without relaunch, and the meeting hotkey starts and stops recording.
-- [ ] **M8.4 Models.** Lists of Whisper and LLM models with their size, state and Download/Delete/Use buttons, the total models disk usage, and a "Keep dictation model warm for N min" setting (default 15).
+- [x] **M8.4 Models.** Lists of Whisper and LLM models with their size, state and Download/Delete/Use buttons, the total models disk usage, and a "Keep dictation model warm for N min" setting (default 15).
   - *Files:* `App/Settings/ModelsTab.swift`
   - *Done when:* (manual) switching the Whisper model applies to the next dictation, and deleting the active model is blocked with a message.
 - [ ] **M8.5 Language and custom vocabulary.** Language options: Auto, English, Hindi, plus the full Whisper list. The vocabulary is a list of terms (names, jargon) passed to Whisper prompt tokens, capped at about 200 tokens, together with "heard → write" replacement pairs passed to TextCleaner.

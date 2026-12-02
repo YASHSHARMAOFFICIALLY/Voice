@@ -58,6 +58,12 @@ final class AppServices {
         return models.isDownloaded(variant) ? sharedTranscriber(variant) : nil
     }
 
+    /// Frees the Whisper model's memory; it loads again on the next use.
+    func unloadTranscriber() async {
+        let transcriber = lock.withLock { cachedTranscriber?.transcriber }
+        await transcriber?.unload()
+    }
+
     private(set) lazy var dictations = database.map(DictationStore.init(database:))
     private(set) lazy var rewriter = RewriteService { [router] in router.notesLLM() }
 

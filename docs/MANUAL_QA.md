@@ -428,3 +428,17 @@ Result: _pending_
 5. Change the default rewrite mode. Expected: the menu bar's Dictation Mode shows the same choice.
 
 Result: _pending_
+
+## M8.4 Models settings
+
+1. Settings → Models. Expected: both Whisper models and both notes models are listed with size and
+   state, and "Models on disk" shows a total.
+2. Download the model that is not in use, then click Use on it and dictate. Expected: the next dictation
+   uses it (Console: the model name in the `transcription` category).
+3. Click Delete on the model in use. Expected: a message says to choose another model first, and the
+   model stays.
+4. Delete a model that is not in use. Expected: it returns to "not downloaded" and the total drops.
+5. Set "Keep dictation model warm" to 1 min, dictate, wait over a minute. Expected: Console shows
+   "Speech model unloaded"; the next dictation still works (slower once).
+
+Result: _pending_
