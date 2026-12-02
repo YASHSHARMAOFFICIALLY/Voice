@@ -442,3 +442,13 @@ Result: _pending_
    "Speech model unloaded"; the next dictation still works (slower once).
 
 Result: _pending_
+
+## M8.5 Language and custom vocabulary
+
+1. Dictate a sentence containing "Kubernetes" (or a name Whisper gets wrong). Note the result.
+2. Settings → Language → add the term to Custom vocabulary and dictate the same sentence.
+   Expected: the term is now spelled correctly.
+3. Add the replacement "cube control" → "kubectl" and dictate "run cube control". Expected: "Run kubectl."
+4. Set Language to Hindi and dictate in Hindi. Expected: Devanagari text. Set it back to Auto-detect.
+
+Result: _pending_

@@ -529,7 +529,7 @@ Each task uses this format: **ID Title.** Description. *Files:* the files it lik
 - [x] **M8.4 Models.** Lists of Whisper and LLM models with their size, state and Download/Delete/Use buttons, the total models disk usage, and a "Keep dictation model warm for N min" setting (default 15).
   - *Files:* `App/Settings/ModelsTab.swift`
   - *Done when:* (manual) switching the Whisper model applies to the next dictation, and deleting the active model is blocked with a message.
-- [ ] **M8.5 Language and custom vocabulary.** Language options: Auto, English, Hindi, plus the full Whisper list. The vocabulary is a list of terms (names, jargon) passed to Whisper prompt tokens, capped at about 200 tokens, together with "heard → write" replacement pairs passed to TextCleaner.
+- [x] **M8.5 Language and custom vocabulary.** Language options: Auto, English, Hindi, plus the full Whisper list. The vocabulary is a list of terms (names, jargon) passed to Whisper prompt tokens, capped at about 200 tokens, together with "heard → write" replacement pairs passed to TextCleaner.
   - *Files:* `App/Settings/LanguageTab.swift`, `VoiceCore/Dictation/Vocabulary.swift`, tests
   - *Done when:* tests cover the prompt truncation and the replacement application (whole-word, case-preserving). (Manual) adding "Kubernetes" fixes its transcription.
 - [ ] **M8.6 Storage.**

@@ -65,7 +65,10 @@ final class AppServices {
     }
 
     private(set) lazy var dictations = database.map(DictationStore.init(database:))
-    private(set) lazy var rewriter = RewriteService { [router] in router.notesLLM() }
+    private(set) lazy var rewriter = RewriteService(
+        cleaner: { Vocabulary.load().cleaner },
+        llm: { [router] in router.notesLLM() }
+    )
 
     /// The transcription pipeline for the selected model, or nil while that model is not downloaded.
     var processor: MeetingProcessor? {
@@ -84,6 +87,7 @@ final class AppServices {
             transcriber: sharedTranscriber(variant),
             archiveAudio: true,
             diarizer: FluidAudioDiarizer(paths: paths),
+            options: { Vocabulary.transcriptionOptions() },
             notesLLM: { [router] in router.notesLLM() }
         )
         cachedProcessor = (variant, processor)

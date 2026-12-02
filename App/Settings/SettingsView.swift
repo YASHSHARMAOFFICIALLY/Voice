@@ -63,6 +63,8 @@ struct SettingsView: View {
             DictationTab()
         case .models:
             ModelsTab()
+        case .language:
+            LanguageTab()
         default:
             SettingsPlaceholder(title: tab.title)
         }

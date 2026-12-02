@@ -13,14 +13,40 @@ public struct TextCleaner: Sendable {
     }
 
     public func clean(_ input: String) -> String {
-        // Replacements also run first, so that "c plus plus" is matched before repeats collapse.
-        var text = applyReplacements(Self.collapseWhitespace(input))
+        // Replacements are matched first, so that "c plus plus" is found before repeats collapse.
+        // Each match becomes a placeholder that the rules below leave alone; the written form goes
+        // in at the end, exactly as the user typed it.
+        let ordered = orderedReplacements
+        var text = Self.collapseWhitespace(input)
+        for (index, pair) in ordered.enumerated() {
+            text = Self.replace(text, Self.wholeWord(pair.spoken), Self.placeholder(index))
+        }
         text = Self.removeFillers(text)
         text = Self.collapseRepeats(text)
         text = Self.applyScratchThat(text)
         text = Self.applySpokenBreaks(text)
         text = Self.punctuate(text)
-        return applyReplacements(text)
+        for (index, pair) in ordered.enumerated() {
+            text = text.replacingOccurrences(of: Self.placeholder(index), with: pair.written)
+        }
+        return text
+    }
+
+    /// Longest first, so "voice app pro" wins over "voice app".
+    private var orderedReplacements: [(spoken: String, written: String)] {
+        replacements
+            .map { (spoken: $0.key.trimmingCharacters(in: .whitespaces), written: $0.value) }
+            .filter { !$0.spoken.isEmpty }
+            .sorted { ($0.spoken.count, $0.spoken) > ($1.spoken.count, $1.spoken) }
+    }
+
+    /// Private-use characters, which no rule treats as a letter.
+    private static func placeholder(_ index: Int) -> String {
+        "\u{E000}\(index)\u{E001}"
+    }
+
+    private static func wholeWord(_ text: String) -> String {
+        "(?<![\\w])" + NSRegularExpression.escapedPattern(for: text) + "(?![\\w])"
     }
 
     // MARK: Rules
@@ -118,20 +144,6 @@ public struct TextCleaner: Sendable {
             || word.dropFirst().contains { $0.isUppercase }
             || word.dropLast().contains(".")
         return isSpecial ? line : first.uppercased() + line.dropFirst()
-    }
-
-    private func applyReplacements(_ text: String) -> String {
-        var result = text
-        // Longest first, so "voice app pro" wins over "voice app".
-        for (spoken, written) in replacements.sorted(by: { $0.key.count > $1.key.count }) {
-            let key = spoken.trimmingCharacters(in: .whitespaces)
-            guard !key.isEmpty else {
-                continue
-            }
-            let pattern = "(?<![\\w])" + NSRegularExpression.escapedPattern(for: key) + "(?![\\w])"
-            result = Self.replace(result, pattern, NSRegularExpression.escapedTemplate(for: written))
-        }
-        return result
     }
 
     private static func replace(_ text: String, _ pattern: String, _ template: String) -> String {

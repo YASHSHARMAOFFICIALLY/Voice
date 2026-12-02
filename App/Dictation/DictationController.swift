@@ -147,9 +147,10 @@ final class DictationController: ObservableObject {
             return
         }
         let rewriter = services.rewriter
+        let options = Vocabulary.transcriptionOptions()
         work = Task { [weak self] in
             do {
-                let segments = try await transcriber.transcribe(samples: samples, options: .init())
+                let segments = try await transcriber.transcribe(samples: samples, options: options)
                 let raw = segments.map { $0.text.trimmingCharacters(in: .whitespaces) }
                     .joined(separator: " ")
                 let transcribed = Date()
