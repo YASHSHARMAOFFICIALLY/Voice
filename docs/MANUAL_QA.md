@@ -606,3 +606,17 @@ Needs a Sentry project; put its DSN in `Config/Debug.xcconfig` as `VOICE_SENTRY_
 3. Turn it off again. Expected: Console shows "Crash reporting stopped".
 
 Result: _pending_
+
+## M10.8 Clean-machine install
+
+On a new macOS user account (or a second Mac) that has never run Voice:
+
+1. Download `Voice-<version>.dmg` from the GitHub Release with Safari, open it, drag Voice to
+   Applications, open it. Expected: only the "downloaded from the Internet" dialog; no "cannot be
+   opened" or "unidentified developer" warning.
+2. Go through onboarding: microphone, screen recording (relaunch), accessibility, model download.
+   Record a 1-minute meeting and dictate one sentence.
+3. Install the previous release instead, then "Check for Updates…". Expected: it updates to the
+   current release and relaunches.
+
+Result: _pending_ (blocked: no notarized DMG yet)

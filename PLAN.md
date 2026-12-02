@@ -623,8 +623,9 @@ Each task uses this format: **ID Title.** Description. *Files:* the files it lik
   - deletes the temporary keychain in an `always()` step
   - *Files:* `.github/workflows/release.yml`, `docs/RELEASE.md`
   - *Done when:* a `v0.1.0-rc1` tag produces a notarized DMG artifact. BLOCKED without secrets.
-  - BLOCKED (2026-12-02): the workflow and its docs are written, but the repository has no signing, notarization or Sparkle secrets, so no tag was pushed and it has never run. Needs: the secrets and variables listed in docs/RELEASE.md ("Release CI"), then push a `v0.1.0-rc1` tag.
+  > BLOCKED (2026-12-02): the workflow and its docs are written, but the repository has no signing, notarization or Sparkle secrets, so no tag was pushed and it has never run. Needs: the secrets and variables listed in docs/RELEASE.md ("Release CI"), then push a `v0.1.0-rc1` tag.
 - [ ] **M10.8 Clean-machine install QA.** (manual) Install from the DMG on a clean user account: Gatekeeper opens it without warnings, onboarding works end to end, and a Sparkle update from the previous release works.
+  > BLOCKED (2026-12-02): needs a notarized DMG (M10.2, M10.3 are blocked) and a clean macOS user account or second Mac. Needs: a human to run the M10.8 steps in docs/MANUAL_QA.md after the first signed release.
   - *Files:* `docs/MANUAL_QA.md`
   - *Done when:* the checklist is filled in with pass/fail and the date.
 
