@@ -100,6 +100,11 @@ The main window lists every meeting under Today, Yesterday, Previous 7 days and 
 while a meeting is processed. The detail pane shows the notes (lines added by AI are grey), the summary,
 decisions, checkable action items and the transcript. Titles, notes and transcripts are indexed with
 SQLite FTS5 (`SearchService`); a search matches word prefixes and ignores case and accents.
+Clicking a transcript timestamp plays both tracks from that moment.
+
+`MarkdownExporter` writes a meeting as Markdown: YAML front matter (title, date, duration, source app),
+then Notes, Summary, Decisions, Action items (`- [ ]`) and, optionally, the transcript. Empty sections
+are left out.
 
 ## Status
 

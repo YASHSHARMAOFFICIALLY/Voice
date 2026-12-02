@@ -450,7 +450,7 @@ Each task uses this format: **ID Title.** Description. *Files:* the files it lik
 - [x] **M6.5 Playback from the transcript.** Clicking a timestamp plays both tracks from that moment, through `AVAudioPlayer` for each track with the offsets applied. Add play/pause and the current-time position.
   - *Files:* `App/History/PlaybackController.swift`, `TranscriptTab.swift`
   - *Done when:* (manual) clicking a row 10 minutes in plays the matching words within ±1 s.
-- [ ] **M6.6 MarkdownExporter.** A pure function from a meeting, notes, segments and speaker names to Markdown. The output has YAML front matter (title, date, duration, source app), then `## Notes`, `## Summary`, `## Decisions`, `## Action items` (`- [ ]`) and an optional `## Transcript`.
+- [x] **M6.6 MarkdownExporter.** A pure function from a meeting, notes, segments and speaker names to Markdown. The output has YAML front matter (title, date, duration, source app), then `## Notes`, `## Summary`, `## Decisions`, `## Action items` (`- [ ]`) and an optional `## Transcript`.
   - *Files:* `VoiceCore/Export/MarkdownExporter.swift`, tests
   - *Done when:* a golden-string test matches exactly, empty sections are omitted, and transcript inclusion is controlled by a flag.
 - [ ] **M6.7 Export actions.** Toolbar buttons: "Copy notes" (Markdown, without the transcript), "Copy transcript", "Export .md…" (`NSSavePanel`) and "Show audio in Finder".
