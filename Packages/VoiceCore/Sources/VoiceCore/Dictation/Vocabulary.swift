@@ -61,11 +61,17 @@ public struct Vocabulary: Equatable, Sendable {
     }
 
     /// The language and vocabulary for a transcription, from the user's settings.
-    public static func transcriptionOptions(_ defaults: UserDefaults = .standard) -> TranscriptionOptions {
+    /// The free tier uses only its first ten terms.
+    public static func transcriptionOptions(
+        _ defaults: UserDefaults = .standard,
+        tier: Tier = .pro
+    ) -> TranscriptionOptions {
         let stored = defaults.string(forKey: SettingsKeys.transcriptionLanguage)
+        var vocabulary = load(defaults)
+        vocabulary.terms = FeatureGate.usableVocabulary(vocabulary.terms, tier: tier)
         return TranscriptionOptions(
             language: WhisperLanguage.code(forStored: stored),
-            vocabulary: load(defaults).promptTerms()
+            vocabulary: vocabulary.promptTerms()
         )
     }
 }

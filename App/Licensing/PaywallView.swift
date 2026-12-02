@@ -124,3 +124,23 @@ enum PaywallWindow {
         window.makeKeyAndOrderFront(nil)
     }
 }
+
+/// Email and Bullets are Pro. Picking one on the free plan shows the paywall and keeps Clean.
+@MainActor
+enum DictationModeGate {
+    /// A picker binding that refuses the Pro modes on the free plan.
+    static func gated(_ stored: Binding<String>) -> Binding<String> {
+        Binding(
+            get: { stored.wrappedValue },
+            set: { chosen in
+                if DictationMode(rawValue: chosen)?.usesLLM == true,
+                   !FeatureGate.allows(.rewriteModes, tier: Licensing.tier) {
+                    stored.wrappedValue = DictationMode.clean.rawValue
+                    PaywallWindow.show(.rewriteModes)
+                } else {
+                    stored.wrappedValue = chosen
+                }
+            }
+        )
+    }
+}

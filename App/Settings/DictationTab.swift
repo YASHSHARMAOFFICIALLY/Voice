@@ -26,7 +26,7 @@ struct DictationTab: View {
                 }
             }
             Section("Text") {
-                Picker("Default rewrite mode", selection: $mode) {
+                Picker("Default rewrite mode", selection: DictationModeGate.gated($mode)) {
                     ForEach(DictationMode.allCases, id: \.rawValue) { mode in
                         Text(mode.title).tag(mode.rawValue)
                     }

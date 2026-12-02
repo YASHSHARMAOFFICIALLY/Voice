@@ -654,9 +654,10 @@ The default free and paid tiers, used unless a human changes them in `docs/RELEA
   - *Files:* `App/Settings/LicenseTab.swift`, `App/Licensing/PaywallView.swift`
   - *Done when:* (manual) with a Dodo Payments test-mode key, activation unlocks Pro immediately, and deactivation reverts to free.
   > Manual check pending in docs/MANUAL_QA.md (needs a Dodo Payments test-mode key)
-- [ ] **M11.4 Apply the gates.** Wire `FeatureGate` checks into meeting start, rewrite modes, cloud provider use, and vocabulary size.
+- [x] **M11.4 Apply the gates.** Wire `FeatureGate` checks into meeting start, rewrite modes, cloud provider use, and vocabulary size.
   - *Files:* `App/Meeting/MeetingController.swift`, `VoiceCore/Dictation/RewriteService.swift`, `VoiceCore/Notes/LLMRouter.swift`, `App/Settings/LanguageTab.swift`, tests
   - *Done when:* tests prove that the router ignores cloud on free and that rewrite falls back to clean on free. (Manual) the 6th meeting shows the paywall.
+  > Manual check pending in docs/MANUAL_QA.md
 - [ ] **M11.5 Landing page.** A single static `site/index.html` plus `privacy.html` and `terms.html`, using plain HTML and CSS with no trackers and no JS frameworks. Sections:
   - hero (one-sentence pitch and Download button)
   - "Nothing leaves your Mac" with a plain list of what does

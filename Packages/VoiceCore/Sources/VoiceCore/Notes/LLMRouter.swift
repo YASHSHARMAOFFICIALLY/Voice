@@ -128,18 +128,22 @@ public struct LLMRouter: Sendable {
     private let apiKey: @Sendable (LLMProvider) -> String?
     private let localClient: @Sendable () -> LLMClient?
     private let cloudClient: CloudClientFactory
+    private let tier: @Sendable () -> Tier
 
     /// - Parameters:
     ///   - settings: the current cloud AI choice.
     ///   - apiKey: the provider's key from the Keychain, nil when none is stored.
     ///   - localClient: the MLX client, nil while no local model is downloaded.
     ///   - cloudClient: builds the client for a cloud provider, key and model ID.
+    ///   - tier: the license tier. Cloud AI is Pro only; on free the cloud settings are ignored.
     public init(
         settings: @escaping @Sendable () -> CloudAISettings = { CloudAISettings.load() },
         apiKey: @escaping @Sendable (LLMProvider) -> String?,
         localClient: @escaping @Sendable () -> LLMClient?,
-        cloudClient: @escaping CloudClientFactory = LLMRouter.defaultCloudClient
+        cloudClient: @escaping CloudClientFactory = LLMRouter.defaultCloudClient,
+        tier: @escaping @Sendable () -> Tier = { .pro }
     ) {
+        self.tier = tier
         self.settings = settings
         self.apiKey = apiKey
         self.localClient = localClient
@@ -160,14 +164,16 @@ public struct LLMRouter: Sendable {
         }
     }
 
-    /// The decision alone. The Keychain is not read at all while cloud AI is disabled.
+    /// The decision alone. The Keychain is not read at all while cloud AI is disabled or the tier
+    /// is free.
     public static func route(
         settings: CloudAISettings,
         apiKey: (LLMProvider) -> String?,
         localAvailable: Bool,
-        feature: LLMFeature = .meetingNotes
+        feature: LLMFeature = .meetingNotes,
+        tier: Tier = .pro
     ) -> Route {
-        if settings.allows(feature), settings.provider.isCloud,
+        if FeatureGate.allows(.cloudAI, tier: tier), settings.allows(feature), settings.provider.isCloud,
            let key = apiKey(settings.provider)?.trimmingCharacters(in: .whitespacesAndNewlines),
            !key.isEmpty {
             return .cloud(settings.provider, apiKey: key)
@@ -183,7 +189,8 @@ public struct LLMRouter: Sendable {
             settings: settings,
             apiKey: apiKey,
             localAvailable: local != nil,
-            feature: feature
+            feature: feature,
+            tier: tier()
         )
         switch route {
         case .cloud(let provider, let key):

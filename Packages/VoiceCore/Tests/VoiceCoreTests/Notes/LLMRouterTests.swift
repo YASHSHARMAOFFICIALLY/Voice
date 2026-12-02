@@ -17,6 +17,65 @@ final class LLMRouterTests: XCTestCase {
         )
     }
 
+    private func route(
+        _ settings: CloudAISettings,
+        _ apiKey: (LLMProvider) -> String?,
+        local: Bool,
+        _ feature: LLMFeature
+    ) -> LLMRouter.Route {
+        LLMRouter.route(
+            settings: settings,
+            apiKey: apiKey,
+            localAvailable: local,
+            feature: feature,
+            tier: .free
+        )
+    }
+
+    func testTheRouterIgnoresCloudOnTheFreeTier() {
+        let settings = CloudAISettings(isEnabled: true, provider: .anthropic)
+        let keys = keys
+        let read = Locked(0)
+        let apiKey: (LLMProvider) -> String? = { provider in
+            read.withLock { $0 += 1 }
+            return keys[provider]
+        }
+        for feature in LLMFeature.allCases {
+            XCTAssertEqual(
+                route(settings, apiKey, local: true, feature),
+                .local
+            )
+            XCTAssertEqual(
+                route(settings, apiKey, local: false, feature),
+                .unavailable
+            )
+        }
+        // The key is not even read on free.
+        XCTAssertEqual(read.withLock { $0 }, 0)
+        XCTAssertEqual(
+            LLMRouter.route(settings: settings, apiKey: apiKey, localAvailable: true, tier: .pro),
+            .cloud(.anthropic, apiKey: "sk-ant-test")
+        )
+    }
+
+    func testTheRouterBuildsNoCloudClientOnTheFreeTier() {
+        let built = Locked(0)
+        let keys = keys
+        let router = LLMRouter(
+            settings: { CloudAISettings(isEnabled: true, provider: .openai) },
+            apiKey: { keys[$0] },
+            localClient: { FakeLLMClient(["local"]) },
+            cloudClient: { _, _, _ in
+                built.withLock { $0 += 1 }
+                return FakeLLMClient(["cloud"])
+            },
+            tier: { .free }
+        )
+        XCTAssertEqual(router.notesLLM()?.provider, "local")
+        XCTAssertEqual(router.notesLLM(for: .dictation)?.provider, "local")
+        XCTAssertEqual(built.withLock { $0 }, 0)
+    }
+
     func testLocalIsTheDefault() {
         XCTAssertEqual(CloudAISettings(), CloudAISettings(isEnabled: false, provider: .anthropic))
         XCTAssertEqual(route(enabled: false, keys: [:]), .local)

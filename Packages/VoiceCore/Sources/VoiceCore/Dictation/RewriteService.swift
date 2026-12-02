@@ -20,7 +20,7 @@ public enum DictationMode: String, CaseIterable, Sendable {
         }
     }
 
-    var usesLLM: Bool {
+    public var usesLLM: Bool {
         self == .email || self == .bullets
     }
 
@@ -57,12 +57,15 @@ public struct RewriteService: Sendable {
     private let cleaner: @Sendable () -> TextCleaner
     private let llm: @Sendable () -> NotesLLM?
     private let timeout: Duration
+    private let tier: @Sendable () -> Tier
 
     public init(
         cleaner: @escaping @Sendable () -> TextCleaner = { TextCleaner() },
         timeout: Duration = RewriteService.defaultTimeout,
+        tier: @escaping @Sendable () -> Tier = { .pro },
         llm: @escaping @Sendable () -> NotesLLM?
     ) {
+        self.tier = tier
         self.cleaner = cleaner
         self.timeout = timeout
         self.llm = llm
@@ -74,6 +77,10 @@ public struct RewriteService: Sendable {
         }
         let cleaned = cleaner().clean(transcript)
         guard mode.usesLLM, !cleaned.isEmpty else {
+            return RewriteResult(text: cleaned)
+        }
+        // Email and Bullets are Pro: on the free tier the text is cleaned and no LLM is asked.
+        guard FeatureGate.allows(.rewriteModes, tier: tier()) else {
             return RewriteResult(text: cleaned)
         }
         guard let llm = llm() else {

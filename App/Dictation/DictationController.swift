@@ -129,7 +129,7 @@ final class DictationController: ObservableObject {
             return
         }
         let rewriter = services.rewriter
-        let options = Vocabulary.transcriptionOptions()
+        let options = Vocabulary.transcriptionOptions(tier: Licensing.tier)
         work = Task { [weak self] in
             do {
                 let segments = try await transcriber.transcribe(samples: samples, options: options)

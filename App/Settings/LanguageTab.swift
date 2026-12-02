@@ -38,6 +38,11 @@ struct LanguageTab: View {
                     Button("Add", action: addTerm)
                         .disabled(trimmed(newTerm).isEmpty)
                 }
+                if Licensing.tier == .free, vocabulary.terms.count > FeatureGate.freeVocabularyTerms {
+                    Text("Free plan: only the first \(FeatureGate.freeVocabularyTerms) terms are used.")
+                        .font(.caption)
+                        .foregroundStyle(.orange)
+                }
                 if vocabulary.promptTerms().count < Set(vocabulary.terms.map { $0.lowercased() }).count {
                     Text("Too long: only the first \(vocabulary.promptTerms().count) terms are used.")
                         .font(.caption)
@@ -77,6 +82,14 @@ struct LanguageTab: View {
         let term = trimmed(newTerm)
         let isKnown = vocabulary.terms.contains { $0.lowercased() == term.lowercased() }
         guard !term.isEmpty, !isKnown else {
+            return
+        }
+        guard FeatureGate.allows(
+            .customVocabulary,
+            tier: Licensing.tier,
+            usage: Usage(vocabularyTerms: vocabulary.terms.count)
+        ) else {
+            PaywallWindow.show(.vocabulary)
             return
         }
         vocabulary.terms.append(term)

@@ -70,9 +70,24 @@ final class MeetingController: ObservableObject {
         }
     }
 
+    /// The free plan's monthly allowance. Asked only at start: a recording in progress is never
+    /// stopped.
+    private func mayStartAnotherMeeting(_ store: MeetingStore) -> Bool {
+        let used = (try? MeetingQuota().used(in: store)) ?? 0
+        return FeatureGate.allows(
+            .meetingRecording,
+            tier: Licensing.tier,
+            usage: Usage(meetingsThisMonth: used)
+        )
+    }
+
     /// Only ever called from a user action: a menu click or the "Record" button of a prompt.
     func start(sourceApp: String? = nil) {
         guard !isRecording, !isChangingState, let store = services.meetings else {
+            return
+        }
+        guard mayStartAnotherMeeting(store) else {
+            PaywallWindow.show(.meetingQuota)
             return
         }
         isChangingState = true

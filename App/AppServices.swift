@@ -74,7 +74,8 @@ final class AppServices {
         localClient: { [models, localLLM] in
             let variant = models.selectedLLMVariant
             return models.isLLMDownloaded(variant) ? localLLM.client(for: models.llmFolder(variant)) : nil
-        }
+        },
+        tier: { Licensing.tier }
     )
     private let localLLM = LocalLLMCache()
 
@@ -107,6 +108,7 @@ final class AppServices {
     private(set) lazy var dictations = database.map(DictationStore.init(database:))
     private(set) lazy var rewriter = RewriteService(
         cleaner: { Vocabulary.load().cleaner },
+        tier: { Licensing.tier },
         llm: { [router] in router.notesLLM(for: .dictation) }
     )
 
@@ -127,7 +129,7 @@ final class AppServices {
             transcriber: modelHost,
             archiveAudio: true,
             diarizer: FluidAudioDiarizer(paths: paths),
-            options: { Vocabulary.transcriptionOptions() },
+            options: { Vocabulary.transcriptionOptions(tier: Licensing.tier) },
             notesLLM: { [router] in router.notesLLM() },
             jobs: jobs
         )

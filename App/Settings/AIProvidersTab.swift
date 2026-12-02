@@ -46,13 +46,20 @@ struct AIProvidersTab: View {
                 Toggle("Use cloud AI", isOn: Binding(
                     get: { useCloud },
                     set: { isOn in
-                        if isOn {
+                        if isOn, !FeatureGate.allows(.cloudAI, tier: Licensing.tier) {
+                            PaywallWindow.show(.cloudAI)
+                        } else if isOn {
                             confirmEnable = true
                         } else {
                             useCloud = false
                         }
                     }
                 ))
+                if useCloud, Licensing.tier == .free {
+                    Text("Free plan: cloud AI is not used. Notes are written on this Mac.")
+                        .font(.caption)
+                        .foregroundStyle(.orange)
+                }
                 Text("Off: notes and rewrites are written on this Mac and nothing is sent anywhere.")
                     .font(.caption)
                     .foregroundStyle(.secondary)

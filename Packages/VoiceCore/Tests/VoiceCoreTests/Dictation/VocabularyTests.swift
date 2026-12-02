@@ -60,6 +60,17 @@ final class VocabularyTests: XCTestCase {
         XCTAssertEqual(Vocabulary.load(defaults), vocabulary)
     }
 
+    func testFreeTierUsesOnlyTheFirstTenTerms() throws {
+        let defaults = try makeDefaults()
+        let terms = (1...12).map { "Name\($0)" }
+        Vocabulary(terms: terms).save(defaults)
+        let free = Vocabulary.transcriptionOptions(defaults, tier: .free)
+        XCTAssertEqual(free.vocabulary, Array(terms.prefix(10)))
+        XCTAssertEqual(Vocabulary.transcriptionOptions(defaults, tier: .pro).vocabulary, terms)
+        // Nothing is deleted: the stored list is untouched.
+        XCTAssertEqual(Vocabulary.load(defaults).terms, terms)
+    }
+
     func testTranscriptionOptionsFollowTheSettings() throws {
         let defaults = try makeDefaults()
         XCTAssertEqual(Vocabulary.transcriptionOptions(defaults), TranscriptionOptions())

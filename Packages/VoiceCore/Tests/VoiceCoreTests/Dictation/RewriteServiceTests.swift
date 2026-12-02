@@ -86,6 +86,29 @@ final class RewriteServiceTests: XCTestCase {
         XCTAssertEqual(result.text, "Open the Voice.")
     }
 
+    func testFreeTierFallsBackToCleanWithoutAskingTheLLM() async {
+        let client = FakeLLMClient(["Hi Asha,\n\nThe report is ready."])
+        let service = RewriteService(
+            tier: { .free },
+            llm: { NotesLLM(client: client, provider: "local", maxChunkTokens: 2500) }
+        )
+        for mode in [DictationMode.email, .bullets] {
+            let result = await service.rewrite("um hi asha the report is ready", mode: mode)
+            XCTAssertEqual(result.text, "Hi asha the report is ready.")
+            XCTAssertFalse(result.rewriteSkipped)
+            XCTAssertNil(result.provider)
+        }
+        XCTAssertTrue(client.requests.isEmpty)
+    }
+
+    func testFreeTierKeepsRawAndClean() async {
+        let service = RewriteService(tier: { .free }, llm: { nil })
+        let raw = await service.rewrite(" um raw ", mode: .raw)
+        XCTAssertEqual(raw.text, " um raw ")
+        let clean = await service.rewrite("um this is clean", mode: .clean)
+        XCTAssertEqual(clean.text, "This is clean.")
+    }
+
     func testTheModeIsSticky() throws {
         let name = "voice.test.\(UUID().uuidString)"
         let defaults = try XCTUnwrap(UserDefaults(suiteName: name))

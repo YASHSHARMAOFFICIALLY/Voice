@@ -638,3 +638,19 @@ Needs a Dodo Payments test-mode product and key (M11.6). Put the test business a
    activated.
 
 Result: _pending_
+
+## M11.4 Gates
+
+On a build with the free plan (Debug → "Force Pro tier" off, no license):
+
+1. Debug → "Seed 100 fake meetings" does not matter here: only meetings started this month count.
+   Record five short meetings, then start a sixth. Expected: the paywall "You have used this
+   month's 5 free meetings" appears and no recording starts. The five earlier meetings still open.
+2. Start the fifth meeting, and while it records open the paywall from Debug. Expected: the
+   recording keeps running until you stop it.
+3. Menu → Dictation Mode → Email. Expected: the paywall appears and the mode stays Clean.
+4. Settings → AI Providers → "Use cloud AI". Expected: the paywall, and the toggle stays off.
+5. Settings → Language: add an 11th vocabulary term. Expected: the paywall, and no term is added.
+6. Debug → "Force Pro tier" on: all four work.
+
+Result: _pending_

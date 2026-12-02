@@ -17,7 +17,7 @@ struct MenuBarView: View {
         Button("Paste Last Dictation") {
             DictationController.shared.pasteLast()
         }
-        Picker("Dictation Mode", selection: $dictationMode) {
+        Picker("Dictation Mode", selection: DictationModeGate.gated($dictationMode)) {
             ForEach(DictationMode.allCases, id: \.rawValue) { mode in
                 Text(mode.title).tag(mode.rawValue)
             }
