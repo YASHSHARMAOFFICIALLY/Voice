@@ -59,6 +59,8 @@ struct SettingsView: View {
         switch tab {
         case .general:
             GeneralTab()
+        case .dictation:
+            DictationTab()
         default:
             SettingsPlaceholder(title: tab.title)
         }

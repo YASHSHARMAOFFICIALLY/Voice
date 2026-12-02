@@ -416,3 +416,15 @@ Use a build in /Applications; login items of apps run from a build folder are un
    with it on, the panel appears when the recording starts.
 
 Result: _pending_
+
+## M8.3 Hotkeys and dictation settings
+
+1. Settings → Dictation → record a new dictation shortcut (for example ⌃⌥D). Expected: without
+   relaunching, the new shortcut starts dictation and ⌃⌥Space no longer does.
+2. Choose "Shortcut only". Expected: holding Right ⌥ no longer starts dictation; choosing "Hold Right ⌥
+   alone" brings it back at once.
+3. Choose "Press to start, press to stop". Expected: one press starts, the next press stops and inserts.
+4. Press ⌃⌥R. Expected: a meeting recording starts; pressing it again stops it.
+5. Change the default rewrite mode. Expected: the menu bar's Dictation Mode shows the same choice.
+
+Result: _pending_

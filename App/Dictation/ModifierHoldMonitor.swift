@@ -16,6 +16,16 @@ final class ModifierHoldMonitor {
     private var timer: Timer?
     private var isDown = false
 
+    /// Off when the user chose "Shortcut only". The monitor keeps running for Escape.
+    var rightOptionEnabled = true {
+        didSet {
+            timer?.invalidate()
+            timer = nil
+            logic = ModifierHoldLogic()
+            isDown = false
+        }
+    }
+
     var isRunning: Bool {
         !monitors.isEmpty
     }
@@ -53,7 +63,12 @@ final class ModifierHoldMonitor {
             if event.keyCode == Self.escapeKeyCode {
                 DictationController.shared.cancel()
             }
+            guard rightOptionEnabled else {
+                return
+            }
             apply(.otherKeyDown)
+        case .flagsChanged where !rightOptionEnabled:
+            break
         case .flagsChanged where event.keyCode == Self.rightOptionKeyCode:
             // Right ⌥ alone: option is the only modifier held.
             let flags = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
