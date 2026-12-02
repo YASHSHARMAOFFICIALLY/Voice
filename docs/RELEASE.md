@@ -160,3 +160,35 @@ build has a DSN. Put the DSN in `Config/Release.xcconfig` as `VOICE_SENTRY_DSN` 
 What is configured in `App/Crash/CrashReporting.swift`: `sendDefaultPii = false`; no breadcrumbs,
 sessions, tracing, hang or network tracking; `beforeSend` removes extras, breadcrumbs, the user and
 the host name, and drops any message or exception text longer than 200 characters.
+
+## Release CI
+
+`.github/workflows/release.yml` runs on a tag `v<version>` (the tag must equal `MARKETING_VERSION`
+in `project.yml`, so run `scripts/bump-version.sh` and push that commit first):
+
+```sh
+scripts/bump-version.sh 0.1.0 && git commit -am "chore: version 0.1.0" && git push
+git tag v0.1.0 && git push origin v0.1.0
+```
+
+It imports the certificate into a temporary keychain, runs `scripts/release.sh`, attaches the DMG
+to a GitHub Release (a prerelease when the version has a `-suffix`), commits `site/appcast.xml` to
+`main`, and always deletes the keychain and key files at the end.
+
+Repository **secrets** (Settings → Secrets and variables → Actions):
+
+| Secret | Value |
+| --- | --- |
+| `DEVELOPER_ID_P12_BASE64` | `base64 -i DeveloperID.p12` of the exported "Developer ID Application" certificate with its private key |
+| `DEVELOPER_ID_P12_PASSWORD` | The password chosen when exporting the `.p12` |
+| `DEVELOPMENT_TEAM` | The 10-character Apple team ID |
+| `ASC_KEY_P8_BASE64` | `base64 -i AuthKey_XXXX.p8`, an App Store Connect API key (Users and Access → Integrations) |
+| `ASC_KEY_ID` | That key's ID |
+| `ASC_ISSUER_ID` | The issuer ID shown on the same page |
+| `SPARKLE_PRIVATE_KEY` | Contents of the file from `generate_keys -x private-key-file` |
+| `VOICE_SENTRY_DSN` | Optional. Sentry DSN |
+
+Repository **variables** (same page, Variables tab): `VOICE_BUNDLE_ID`, `VOICE_FEED_URL`,
+`VOICE_SPARKLE_PUBLIC_KEY`.
+
+If `main` is a protected branch, the appcast commit step needs permission to push to it.

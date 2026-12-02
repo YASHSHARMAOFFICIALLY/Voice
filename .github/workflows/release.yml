@@ -1,0 +1,140 @@
+name: Release
+
+# A tag v<version> builds, signs, notarizes and publishes Voice-<version>.dmg.
+# The secrets it needs are listed in docs/RELEASE.md ("Release CI").
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: macos-26
+    timeout-minutes: 90
+    env:
+      KEYCHAIN_PATH: ${{ runner.temp }}/release.keychain-db
+      NOTARY_KEY: ${{ runner.temp }}/AuthKey.p8
+      SPARKLE_KEY_FILE: ${{ runner.temp }}/sparkle_private_key
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Select latest Xcode
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+
+      - name: Check that the tag matches project.yml
+        run: |
+          version="$(sed -nE 's/^ +MARKETING_VERSION: "?([^"]+)"?$/\1/p' project.yml)"
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "error: tag $GITHUB_REF_NAME but project.yml says $version. Run scripts/bump-version.sh first." >&2
+            exit 1
+          fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+
+      - name: Import the Developer ID certificate into a temporary keychain
+        env:
+          CERTIFICATE_P12_BASE64: ${{ secrets.DEVELOPER_ID_P12_BASE64 }}
+          CERTIFICATE_PASSWORD: ${{ secrets.DEVELOPER_ID_P12_PASSWORD }}
+        run: |
+          [ -n "$CERTIFICATE_P12_BASE64" ] || { echo "error: secret DEVELOPER_ID_P12_BASE64 is not set." >&2; exit 1; }
+          keychain_password="$(openssl rand -base64 24)"
+          certificate="$RUNNER_TEMP/certificate.p12"
+          echo "$CERTIFICATE_P12_BASE64" | base64 --decode > "$certificate"
+          security create-keychain -p "$keychain_password" "$KEYCHAIN_PATH"
+          security set-keychain-settings -lut 21600 "$KEYCHAIN_PATH"
+          security unlock-keychain -p "$keychain_password" "$KEYCHAIN_PATH"
+          security import "$certificate" -P "$CERTIFICATE_PASSWORD" -A -t cert -f pkcs12 -k "$KEYCHAIN_PATH"
+          security set-key-partition-list -S apple-tool:,apple: -k "$keychain_password" "$KEYCHAIN_PATH" > /dev/null
+          security list-keychains -d user -s "$KEYCHAIN_PATH" login.keychain-db
+          rm -f "$certificate"
+
+      - name: Write the notarization and Sparkle keys
+        env:
+          ASC_KEY_P8_BASE64: ${{ secrets.ASC_KEY_P8_BASE64 }}
+          SPARKLE_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
+        run: |
+          umask 077
+          echo "$ASC_KEY_P8_BASE64" | base64 --decode > "$NOTARY_KEY"
+          printf '%s' "$SPARKLE_PRIVATE_KEY" > "$SPARKLE_KEY_FILE"
+
+      - name: Write Config/Release.xcconfig
+        env:
+          DEVELOPMENT_TEAM: ${{ secrets.DEVELOPMENT_TEAM }}
+          VOICE_BUNDLE_ID: ${{ vars.VOICE_BUNDLE_ID }}
+          VOICE_FEED_URL: ${{ vars.VOICE_FEED_URL }}
+          VOICE_SPARKLE_PUBLIC_KEY: ${{ vars.VOICE_SPARKLE_PUBLIC_KEY }}
+          VOICE_SENTRY_DSN: ${{ secrets.VOICE_SENTRY_DSN }}
+        run: |
+          # "//" starts a comment in xcconfig files, so URLs are written as https:/$()/host.
+          escape() { printf '%s' "$1" | sed 's#//#/$()/#g'; }
+          {
+            echo "DEVELOPMENT_TEAM = $DEVELOPMENT_TEAM"
+            echo "VOICE_BUNDLE_ID = $VOICE_BUNDLE_ID"
+            echo "CODE_SIGN_IDENTITY = Developer ID Application"
+            echo "OTHER_CODE_SIGN_FLAGS = --timestamp"
+            echo "VOICE_FEED_URL = $(escape "$VOICE_FEED_URL")"
+            echo "VOICE_SPARKLE_PUBLIC_KEY = $VOICE_SPARKLE_PUBLIC_KEY"
+            echo "VOICE_SENTRY_DSN = $(escape "$VOICE_SENTRY_DSN")"
+          } > Config/Release.xcconfig
+
+      - name: Bootstrap
+        run: ./scripts/bootstrap.sh
+
+      - name: Build, sign, notarize, package
+        env:
+          NOTARY_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          NOTARY_ISSUER: ${{ secrets.ASC_ISSUER_ID }}
+        run: ./scripts/release.sh
+
+      - name: Upload the DMG as a workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Voice-${{ env.VERSION }}
+          path: dist/Voice-${{ env.VERSION }}.dmg
+          if-no-files-found: error
+
+      - name: Create the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          awk -v heading="## $VERSION" '
+            $0 == heading { found = 1; next }
+            found && /^## / { exit }
+            found { print }
+          ' docs/CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          prerelease=()
+          case "$VERSION" in *-*) prerelease=(--prerelease) ;; esac
+          gh release create "$GITHUB_REF_NAME" "dist/Voice-$VERSION.dmg" \
+            --title "Voice $VERSION" --notes-file "$RUNNER_TEMP/notes.md" ${prerelease[@]+"${prerelease[@]}"}
+
+      - name: Commit site/appcast.xml to main
+        run: |
+          cp site/appcast.xml "$RUNNER_TEMP/appcast.xml"
+          git fetch origin main
+          git checkout -B main origin/main
+          mkdir -p site
+          cp "$RUNNER_TEMP/appcast.xml" site/appcast.xml
+          git add site/appcast.xml
+          if git diff --cached --quiet; then
+            echo "appcast unchanged"
+          else
+            git -c user.name="github-actions[bot]" \
+                -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+                commit -m "chore(release): appcast for $VERSION"
+            git push origin main
+          fi
+
+      - name: Delete the temporary keychain and key files
+        if: always()
+        run: |
+          security delete-keychain "$KEYCHAIN_PATH" || true
+          rm -f "$NOTARY_KEY" "$SPARKLE_KEY_FILE" Config/Release.xcconfig
