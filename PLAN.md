@@ -294,7 +294,7 @@ Each task uses this format: **ID Title.** Description. *Files:* the files it lik
 
 ### M2 — Mic and system audio capture to file
 
-- [ ] **M2.1 AppPaths.** Add the root directory (default Application Support/Voice), `recordingsDir(meetingID)`, `modelsDir`, `databaseURL`, and `relative(_:)`/`absolute(_:)` helpers. Directories are created lazily.
+- [x] **M2.1 AppPaths.** Add the root directory (default Application Support/Voice), `recordingsDir(meetingID)`, `modelsDir`, `databaseURL`, and `relative(_:)`/`absolute(_:)` helpers. Directories are created lazily.
   - *Files:* `VoiceCore/Support/AppPaths.swift`, tests
   - *Done when:* tests prove that relative and absolute paths round-trip when the root is a temp directory.
 - [ ] **M2.2 AudioFileWriter.** Accepts an `AVAudioPCMBuffer` in any format. It converts with `AVAudioConverter` to 16 kHz mono Int16 and appends to a `.caf` file on its own serial queue. It exposes `framesWritten` and `close()`. Mono downmix averages the channels.
