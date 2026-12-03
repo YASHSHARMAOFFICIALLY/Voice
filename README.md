@@ -39,6 +39,8 @@ The app appears as a waveform icon in the menu bar; it has no Dock icon until yo
 | `scripts/test.sh` | Runs the VoiceCore unit tests (`swift test`); no network or models needed. `--integration` adds the tests that run real models (downloads Whisper tiny, about 77 MB, and the diarization models) |
 | `scripts/lint.sh` | Runs `swiftlint --strict` |
 | `scripts/make-fixtures.sh` | Regenerates the `say`-based test audio fixtures (`--force` to overwrite) |
+| `scripts/bump-version.sh` | Sets `MARKETING_VERSION` and the build number in `project.yml` |
+| `scripts/release.sh` | Builds, signs, notarizes and packages the DMG (`--dry-run` skips signing; see `docs/RELEASE.md`) |
 
 `Voice.xcodeproj` is generated and git-ignored. Never edit it by hand: change `project.yml`, then rerun
 `bootstrap.sh`. Rerun it too after adding or removing files under `App/`.
@@ -52,7 +54,7 @@ PLAN.md                  plan, architecture, task list (source of truth for prog
 project.yml              XcodeGen project definition
 .swiftlint.yml           lint rules
 .github/workflows/       CI: bootstrap, lint, build, test
-scripts/                 bootstrap, build, test, lint
+scripts/                 bootstrap, build, test, lint, fixtures, version bump, release
 App/                     app target: SwiftUI, AppKit glue, system integration
   MenuBar/ History/      menu bar extra, main window
   Meeting/ Dictation/    live meeting mode, voice keyboard
