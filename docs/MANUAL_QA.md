@@ -120,6 +120,8 @@ Still to check by hand, on a real call with two or more remote speakers:
    `You`, and most segments carry the right speaker.
 4. Turn the setting off and record again. Expected: remote speech is labeled `Others`.
 
+Result: _pending_
+
 ## M4.1 MeetingController and menu bar controls
 
 Needs microphone permission and a downloaded speech model (finish onboarding first).
@@ -140,6 +142,8 @@ Needs microphone permission and a downloaded speech model (finish onboarding fir
    transcribe this meeting.", the row stays `transcribing`, and it becomes `ready` on the next launch
    after the model is downloaded.
 
+Result: _pending_
+
 ## M4.2 Live notes panel
 
 1. Start a recording, then choose "Show Live Notes" in the menu. Expected: a small floating window appears
@@ -155,6 +159,8 @@ Needs microphone permission and a downloaded speech model (finish onboarding fir
    Expected: the title and notes you typed.
 5. "Hide Live Notes" and the window's close button both hide the panel; the recording continues.
 
+Result: _pending_
+
 ## M4.3 MicUsageMonitor
 
 1. Run the app from Xcode or watch its log:
@@ -163,6 +169,8 @@ Needs microphone permission and a downloaded speech model (finish onboarding fir
    `Mic in use by: us.zoom.xos`.
 3. Leave the call. Expected: within 3 s the log shows `Mic in use by: nobody`.
 4. Start a Voice recording with no call open. Expected: no line naming `com.example.voice`.
+
+Result: _pending_
 
 ## M4.5 Call-detected prompt and auto-stop
 
@@ -180,6 +188,8 @@ Allow notifications for Voice when asked on first launch.
    `defaults write com.example.voice promptOnCallDetected -bool NO` and
    `defaults write com.example.voice autoStopWhenCallEnds -bool NO`. Expected: no prompt, no auto-stop.
 
+Result: _pending_
+
 ## M4.6 Live transcription
 
 Needs the speech model downloaded and an Apple Silicon Mac (the target is an M1).
@@ -189,6 +199,8 @@ Needs the speech model downloaded and an Apple Silicon Mac (the target is an M1)
 3. Stop the recording and time how long the menu shows "Transcribing…". Expected: the meeting's `status` is `ready` within 60 s.
 4. Read the transcript segments around a few chunk boundaries (every 25–35 s). Expected: no sentence is repeated or missing at a boundary.
 
+Result: _pending_
+
 ## M4.7 Crash recovery
 
 1. Start a recording and talk for about 30 s.
@@ -197,6 +209,8 @@ Needs the speech model downloaded and an Apple Silicon Mac (the target is an M1)
 4. Check the row: `sqlite3 ~/Library/Application\ Support/Voice/voice.sqlite "select status, endedAt from meetings order by startedAt desc limit 1"`. Expected: `ready` once transcription ends, with `endedAt` about 30 s after the start, and the meeting has transcript segments.
 
 Known limit: the track offsets are only known from the last live pass, so in a recovered meeting "You" and "Others" can be up to a few hundred milliseconds out of step.
+
+Result: _pending_
 
 ## M4.8 Device-change resilience
 
